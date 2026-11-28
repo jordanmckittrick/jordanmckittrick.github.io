@@ -429,7 +429,7 @@ def _add_growth_convergence_panel(
     converging to. Break-even is drawn first, and lighter: it is a reference the
     eye should find without competing with periwinkle where the two run close
     together (they nearly touch in the optimal-CRP panel, whose asymptote is
-    only 0.018 bits).
+    only 0.013 nats).
     """
     _add_spaghetti(fig, simulations, row, col, max_paths=max_paths, seed=seed,
                    identify=True, hovertemplate=hovertemplate)
@@ -465,7 +465,7 @@ def create_growth_rate_convergence_plot(
     dash). Top is the risky asset alone; bottom is the growth-optimal CRP.
 
     The panels carry independent y-ranges, which is forced rather than chosen:
-    the two asymptotes are -0.161 and +0.018 bits, so a range wide enough for
+    the two asymptotes are -0.112 and +0.013 nats, so a range wide enough for
     the risky asset would put the optimal CRP's asymptote a couple of percent of
     the panel height off break-even, fusing it with the break-even line. The
     cost of independent ranges is that the reader cannot compare *levels* across
@@ -513,23 +513,16 @@ def create_growth_rate_convergence_plot(
         defaults to 5% of the horizon, which clears the early blow-up on both
         panels. Ignored for a panel given an explicit range.
     y_range_risky, y_range_optimal
-        Explicit ``(low, high)`` overrides, in bits/period.
+        Explicit ``(low, high)`` overrides, in nats/period.
 
     Returns
     -------
     go.Figure
         The assembled two-panel figure.
     """
-    # Everything arrives in nats; convert at the display boundary. Copy the
-    # summaries so the caller's frames are untouched.
-    asymptote_risky = float(coin_flip_model.growth_rate(weights_risky)) / _LN2
-    asymptote_optimal = float(coin_flip_model.growth_rate(weights_optimal)) / _LN2
-    simulations_risky = simulations_risky / _LN2
-    simulations_optimal = simulations_optimal / _LN2
-    summary_risky = summary_risky.copy()
-    summary_optimal = summary_optimal.copy()
-    summary_risky[["CI Lower", "CI Upper"]] /= _LN2
-    summary_optimal[["CI Lower", "CI Upper"]] /= _LN2
+    # Everything arrives in nats and is drawn in nats, as the post quotes it.
+    asymptote_risky = float(coin_flip_model.growth_rate(weights_risky))
+    asymptote_optimal = float(coin_flip_model.growth_rate(weights_optimal))
 
     if from_period is None:
         from_period = max(10, int(round(0.05 * len(summary_risky))))
@@ -554,7 +547,7 @@ def create_growth_rate_convergence_plot(
     )
 
     # Each asymptote is labelled on the side away from break-even, so the tag
-    # never lands in the gap between the two lines -- a gap only 0.018 bits wide
+    # never lands in the gap between the two lines -- a gap only 0.013 nats wide
     # in the lower panel. The label rides over the spaghetti at the right-hand
     # end, so it needs a scrim to stay legible against the cloud.
     #
@@ -567,7 +560,7 @@ def create_growth_rate_convergence_plot(
         fig.add_annotation(
             xref=f"x{row if row > 1 else ''} domain", x=0.99,
             yref=f"y{row if row > 1 else ''}", y=asymptote,
-            text=f"asymptotic growth = {asymptote:.3f} bits / period",
+            text=f"asymptotic growth = {asymptote:.3f} nats / period",
             xanchor="right", yanchor="top" if asymptote < 0 else "bottom",
             yshift=-4 if asymptote < 0 else 4,
             showarrow=False, font=dict(size=12, color=HERO),
@@ -589,7 +582,7 @@ def create_growth_rate_convergence_plot(
         )
     fig.update_xaxes(title_text="Period", row=2, col=1)
     fig.update_layout(
-        title=dict(text="Growth rate (bits / period)", x=0.5, xanchor="center",
+        title=dict(text="Growth rate (nats / period)", x=0.5, xanchor="center",
                    font=dict(size=18, color=INK)),
         # "closest", not "x unified": every path is its own trace, so a unified
         # hover would try to list all 300 of them at once. The linked-hover
