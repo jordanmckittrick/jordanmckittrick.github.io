@@ -14,15 +14,15 @@ class CoinFlipWithRisklessAssetModel:
     one riskless asset and one risky asset, which is modeled as a coin flip.
     The risky asset has two possible gross returns, gamma_heads and gamma_tails,
     which occur with probabilities p and 1 - p, respectively. The riskless asset
-    has a gross return of r. The parameter alpha determines the risky asset's
-    tails gross return via gamma_tails = alpha / gamma_heads.
+    has a gross return of r.
 
-    Equivalently, alpha = gamma_heads * gamma_tails is the gross return of a
-    single heads-then-tails round trip, so alpha = 1 is the "fair" coin
-    (gamma_heads * gamma_tails = 1, i.e. the risky asset has zero geometric
-    drift when p = 1/2), and larger alpha is a more favourable risky asset. We
-    require 0 < alpha < gamma_heads**2 so that gamma_tails > 0 and
-    gamma_heads > gamma_tails.
+    The tails gross return is given either directly, as gamma_tails, or through
+    alpha = gamma_heads * gamma_tails, the gross return of a single
+    heads-then-tails round trip: alpha = 1 is the "fair" coin (the risky asset
+    has zero geometric drift when p = 1/2), and larger alpha is a more
+    favourable risky asset. Give one or the other (both only if they agree);
+    with neither, alpha = 1. After construction both are set. We require
+    0 < gamma_tails < gamma_heads, i.e. 0 < alpha < gamma_heads**2.
 
     We consider the random variable
     X = (gross_return_of_riskless_asset, gross_return_of_risky_asset). The portfolio
@@ -37,13 +37,24 @@ class CoinFlipWithRisklessAssetModel:
 
     gamma_heads: float # gross returns of heads
     p: float # probability of heads
-    alpha: float=1.0 # determines the gross return of tails via gamma_tails = alpha/gamma_heads
+    alpha: float | None = None # round trip gamma_heads*gamma_tails; give this or gamma_tails (neither: 1.0)
     r: float=1.0 # gross returns of riskless asset
+    gamma_tails: float | None = None # gross returns of tails; give this or alpha
 
     def __post_init__(self):
 
         if not self.gamma_heads > 0:
             raise ValueError(f"gamma_heads must be greater than 0, but got {self.gamma_heads}.")
+        # Fill in whichever of alpha and gamma_tails was not given. The dataclass
+        # is frozen, hence object.__setattr__.
+        if self.gamma_tails is None:
+            alpha = 1.0 if self.alpha is None else self.alpha
+            object.__setattr__(self, "alpha", alpha)
+            object.__setattr__(self, "gamma_tails", alpha/self.gamma_heads)
+        elif self.alpha is None:
+            object.__setattr__(self, "alpha", self.gamma_heads*self.gamma_tails)
+        elif not np.isclose(self.alpha, self.gamma_heads*self.gamma_tails):
+            raise ValueError(f"alpha ({self.alpha}) and gamma_tails ({self.gamma_tails}) disagree: alpha must equal gamma_heads*gamma_tails = {self.gamma_heads*self.gamma_tails}. Give one or the other.")
         if not self.gamma_heads > 1:
             warnings.warn(f"gamma_heads is {self.gamma_heads}, which is not greater than 1. Typically, gamma_heads should be greater than 1. Are you sure you want to proceed?")
         if not 0 <= self.p <= 1:
@@ -62,10 +73,6 @@ class CoinFlipWithRisklessAssetModel:
             if self.alpha <= min_alpha_for_favourable_risky:
                 warnings.warn(f"When gamma_heads < r/p, alpha must be greater than {min_alpha_for_favourable_risky} for the expected gross return of the risky asset to be greater than r, but got {self.alpha}. Are you sure you want to proceed?")
 
-    @property
-    def gamma_tails(self) -> float:
-        '''Returns alpha / gamma_heads.'''
-        return self.alpha/self.gamma_heads
     @property
     def probabilities_vector(self) -> NDArray[np.float64]:
         '''Returns [1 - p, p].'''

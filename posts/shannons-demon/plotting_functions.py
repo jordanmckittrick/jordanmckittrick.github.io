@@ -34,7 +34,6 @@ from blogkit.brand_plotly import HERO, SECONDARY, ACCENT, INK, LABEL, with_alpha
 from blogkit.plotly_html import fig_alt, page_figure  # noqa: F401  (fig_alt: the post imports it from here)
 
 GOLDEN_RATIO = (1 + np.sqrt(5)) / 2
-_LN2 = np.log(2.0)
 
 # Part-opaque white, for a label that has to sit on top of the spaghetti cloud:
 # enough to lift the text off the lines, sheer enough to still read as one of
@@ -771,7 +770,7 @@ def create_arithmetic_vs_geometric_plot(
     """Two-panel arithmetic-vs-geometric figure with the compounding drag.
 
     Top: gross returns (levels). Bottom: the same two quantities in log space
-    (growth rate, bits/period), the shaded band being the drag
+    (growth rate, nats/period), the shaded band being the drag
     ``log E[Y] - E[log Y]`` (leading term the volatility drag sigma^2/2, but
     carrying every higher cumulant too).
 
@@ -784,14 +783,13 @@ def create_arithmetic_vs_geometric_plot(
     """
     f = df.index.to_numpy()
     f_star = float(opt_result_for_CRP.x)
-    growth_star_nats = -float(opt_result_for_CRP.fun)
-    geometric_star = float(np.exp(growth_star_nats))
-    growth_star_bits = growth_star_nats / _LN2
+    growth_star = -float(opt_result_for_CRP.fun)   # W(f*), nats per period
+    geometric_star = float(np.exp(growth_star))
 
     arithmetic = df["Arithmetic Gross Return"].to_numpy()
     geometric = df["Geometric Gross Return"].to_numpy()
-    growth_bits = df["Growth Rate"].to_numpy() / _LN2
-    ceiling_bits = df["Growth Rate Ceiling"].to_numpy() / _LN2
+    growth = df["Growth Rate"].to_numpy()             # E[ln Y], nats per period
+    ceiling = df["Growth Rate Ceiling"].to_numpy()    # ln E[Y], nats per period
     zeros = _interior_growth_rate_zeros(f, df["Growth Rate"].to_numpy())
 
     # Curves are tagged here rather than at f = 1: the two series have separated
@@ -809,7 +807,7 @@ def create_arithmetic_vs_geometric_plot(
     compact = {}
 
     # No subplot titles: each panel's y-axis already names it ("Gross return per
-    # period", "Growth rate (bits / period)"), so headings would just repeat it.
+    # period", "Growth rate (nats / period)"), so headings would just repeat it.
     # The "bottom is the log of the top" note lives in the figure caption instead.
     fig = make_subplots(
         rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.10,
@@ -871,25 +869,25 @@ def create_arithmetic_vs_geometric_plot(
 
     # ---- Bottom: log space. Opaque fill first (beneath), crisp lines on top ----
     fig.add_trace(  # invisible upper boundary for the fill
-        go.Scatter(x=f, y=ceiling_bits, line=dict(width=0),
+        go.Scatter(x=f, y=ceiling, line=dict(width=0),
                    showlegend=False, hoverinfo="skip"),
         row=2, col=1,
     )
     fig.add_trace(  # fill between growth and the ceiling boundary = the drag band
-        go.Scatter(x=f, y=growth_bits, fill="tonexty", fillcolor=_DRAG_FILL,
+        go.Scatter(x=f, y=growth, fill="tonexty", fillcolor=_DRAG_FILL,
                    line=dict(width=0), showlegend=False, hoverinfo="skip"),
         row=2, col=1,
     )
     fig.add_trace(  # visible ceiling line, on top of the fill
-        go.Scatter(x=f, y=ceiling_bits, line=dict(color=SECONDARY, width=2),
+        go.Scatter(x=f, y=ceiling, line=dict(color=SECONDARY, width=2),
                    name="ceiling", showlegend=False,
-                   hovertemplate="<b>ceiling:</b> %{y:.3f}<extra></extra>"),
+                   hovertemplate="<b>ceiling:</b> %{y:.4f}<extra></extra>"),
         row=2, col=1,
     )
     fig.add_trace(  # visible growth line, on top of the fill
-        go.Scatter(x=f, y=growth_bits, line=dict(color=HERO, width=3),
+        go.Scatter(x=f, y=growth, line=dict(color=HERO, width=3),
                    name="growth rate", showlegend=False,
-                   hovertemplate="<b>growth rate:</b> %{y:.3f}<extra></extra>"),
+                   hovertemplate="<b>growth rate:</b> %{y:.4f}<extra></extra>"),
         row=2, col=1,
     )
     # The growth curve steepens as it falls, so it closes on the tag's trailing
@@ -899,18 +897,18 @@ def create_arithmetic_vs_geometric_plot(
     # curve; "growth rate" at the very end, below the curve's lowest point, so
     # it stays clear of the right-hand "growth = 0" callout.
     i = len(fig.layout.annotations)
-    _direct_label(fig, label_x, ceiling_bits[at_label], "ceiling", SECONDARY, 2, 1, above=True)
-    _direct_label(fig, label_x, growth_bits[at_label], "growth rate", HERO, 2, 1,
+    _direct_label(fig, label_x, ceiling[at_label], "ceiling", SECONDARY, 2, 1, above=True)
+    _direct_label(fig, label_x, growth[at_label], "growth rate", HERO, 2, 1,
                   above=False, xshift=-7)
     compact[f"annotations[{i}]"] = _compact_curve_label(
-        f, ceiling_bits, "ceiling", SECONDARY, at=0.92, reach=0.75, side="above", xref="x2", yref="y2")
+        f, ceiling, "ceiling", SECONDARY, at=0.92, reach=0.75, side="above", xref="x2", yref="y2")
     compact[f"annotations[{i + 1}]"] = _compact_curve_label(
-        f, growth_bits, "growth rate", HERO, at=1.0, reach=0.72, side="below", xref="x2", yref="y2")
+        f, growth, "growth rate", HERO, at=1.0, reach=0.72, side="below", xref="x2", yref="y2")
 
     fig.add_hline(y=0.0, line_width=1.5, line_dash="dash", line_color="black",
                   row=2, col=1)
     fig.add_trace(
-        go.Scatter(x=[f_star], y=[growth_star_bits], mode="markers",
+        go.Scatter(x=[f_star], y=[growth_star], mode="markers",
                    marker=dict(color=ACCENT, size=13, symbol="star"),
                    hoverinfo="skip", showlegend=False, zorder=5),
         row=2, col=1,
@@ -923,20 +921,20 @@ def create_arithmetic_vs_geometric_plot(
     # Centred between the axis and the f* guide, which it clears at 360 px.
     i = len(fig.layout.annotations)
     fig.add_annotation(
-        x=f_star, y=growth_star_bits,
-        text=f"max growth = {growth_star_bits:.3f} bits at f* = {f_star:.3f}",
+        x=f_star, y=growth_star,
+        text=f"max growth = {growth_star:.4f} nats at f* = {f_star:.3f}",
         showarrow=True, arrowhead=3, standoff=_ARROW_STANDOFF, ax=-70, ay=-56,
         font=dict(size=12), bgcolor=_CALLOUT_BG,
         bordercolor=_CALLOUT_BORDER, borderwidth=1, row=2, col=1,
     )
     compact.update({
-        f"annotations[{i}].text": f"max growth<br>= {growth_star_bits:.3f} bits",
+        f"annotations[{i}].text": f"max growth<br>= {growth_star:.4f} nats",
         f"annotations[{i}].axref": "x2", f"annotations[{i}].ax": 0.45 * f_star,
-        f"annotations[{i}].ayref": "y2", f"annotations[{i}].ay": 0.65 * float(ceiling_bits.max()),
+        f"annotations[{i}].ayref": "y2", f"annotations[{i}].ay": 0.65 * float(ceiling.max()),
     })
     label_i = int(np.argmin(np.abs(f - 0.8)))   # "drag" tag out near f=0.8, in the bulk of the band
     fig.add_annotation(
-        x=f[label_i], y=0.5 * ceiling_bits[label_i],   # halfway between break-even (0) and the ceiling
+        x=f[label_i], y=0.5 * ceiling[label_i],   # halfway between break-even (0) and the ceiling
         text="drag", showarrow=False, font=dict(size=12, color=_DRAG_LABEL),
         row=2, col=1,
     )
@@ -961,7 +959,7 @@ def create_arithmetic_vs_geometric_plot(
         compact.update({
             f"annotations[{i}].text": f"growth = 0<br>at f = {fz:.3f}",
             f"annotations[{i}].axref": "x2", f"annotations[{i}].ax": fz,
-            f"annotations[{i}].ayref": "y2", f"annotations[{i}].ay": float(growth_bits[0]) - 0.055,
+            f"annotations[{i}].ayref": "y2", f"annotations[{i}].ay": float(growth[0]) - 0.038,
         })
 
     # f* guide BELOW the traces so the stars always sit on top of it.
@@ -969,7 +967,7 @@ def create_arithmetic_vs_geometric_plot(
                   layer="below", row="all", col=1)
 
     fig.update_yaxes(title_text="Gross return per period", hoverformat=".3f", row=1, col=1)
-    fig.update_yaxes(title_text="Growth rate (bits / period)", hoverformat=".3f", row=2, col=1)
+    fig.update_yaxes(title_text="Growth rate (nats / period)", hoverformat=".4f", row=2, col=1)
     fig.update_xaxes(title_text="Fraction f invested in the risky asset",
                      hoverformat=".3f", row=2, col=1)
     fig.update_layout(

@@ -3,6 +3,7 @@ title: "1: Shannon's Demon, Made Exact"
 subtitle: "How to make an exponential amount of money from a portfolio of lemons without shorting anything"
 description: "How to make an exponential amount of money from a portfolio of lemons without shorting anything"
 date: 2026-08-20
+date-modified: 2026-12-02
 categories: [quantitative finance, information theory, Kelly criterion, risk-neutral measure, log-optimal investing, volatility harvesting]
 image: fallen-angel.jpg
 
@@ -19,9 +20,8 @@ draft: false
 
 
 ## Introduction
-If intuition is any guide, it shouldn't be possible for a long-only portfolio to be profitable when each of its component assets is a lemon, unless, of course, one is clairvoyant and can predict those fleeting moments when random chance will favor each asset. Yet, as I'll demonstrate in this post, not only is it possible to do this without any clairvoyance whatsoever, but also an investor can (almost surely) guarantee an exponential amount of money in the long run from an appropriately constructed portfolio of such lemons, at least under certain conditions that this post makes exact. It turns out that information theory provides a lovely explanation for why this is possible. The culmination of this post is a simple, closed-form formula for the excess growth rate of a portfolio over the risk-free rate, for a two-state, two-asset complete market. This formula is expressed as the difference between two Kullback-Leibler divergences. 
+If intuition is any guide, it shouldn't be possible for a long-only portfolio to be profitable when each of its component assets is a lemon, unless, of course, one is clairvoyant and can predict those fleeting moments when random chance will favor each asset. Yet, as I'll demonstrate in this post, not only is it possible to do this without any clairvoyance whatsoever, but also an investor can (almost surely) guarantee an exponential amount of money in the long run from an appropriately constructed portfolio of such lemons, at least under certain conditions that this post makes exact. The simple reason for this is that long-run performance is determined by a concave -- not linear -- function of the portfolio's weights. Information theory provides a lovely complementary explanation for why this is possible. The culmination of this post is a simple, closed-form formula for the excess growth rate of a portfolio over the risk-free rate, for a two-state, two-asset complete market. This formula is expressed as the difference between two Kullback-Leibler divergences. 
 
-INSERT THESIS THAT THE CONCAVITY OF THE LOGARITHM IS BEHIND EVERYTHING WITHOUT SPOILING ANYTHING ELSE.
 
 ![Vincent van Gogh, _Still Life with Lemons on a Plate_, 1887. Van Gogh Museum.](still-life-with-lemons-on-a-plate-1887.jpg){#fig-van_gogh width="100%" fig-align="center" fig-alt="A post-impressionist painting by Vincent van Gogh depicting several bright yellow lemons piled on a simple ceramic plate against a textured, light-colored background."} 
 
@@ -30,11 +30,8 @@ INSERT THESIS THAT THE CONCAVITY OF THE LOGARITHM IS BEHIND EVERYTHING WITHOUT S
 ## Maxwell's demon and Shannon's demon
 Named after the legendary physicist James Clerk Maxwell, Maxwell's demon is a thought experiment in physics in which a hypothetical demon controls a microscopic, frictionless door separating two chambers of gas. The demon selectively sorts fast and slow molecules in the gas to pass through the door so that the fast molecules go to one chamber and the slow molecules go to the other, thereby creating a temperature difference without expending any of the system's energy. This procedure would lead to an increase in the free energy of the system, which could then be used to do useful work, seemingly violating the second law of thermodynamics. Put differently, the demon extracts useful work from heat, which is the random energy of the molecules, all at no apparent thermodynamic cost to the system. This is magic for a physicist, and like magic, it is impossible. The modern resolution of this paradox is that there is in fact a cost to the system, as the demon with its finite memory must eventually erase its records, and erasing information dissipates at least $k_B T \ln 2$ of heat per erased bit, creating entropy in the process [@landauer1961irreversibility; @bennett1982thermodynamics].
 
-In a nod to Maxwell's demon, Shannon's demon, which is named after the founder of information theory, Claude Shannon, is a somewhat analogous thought experiment in investing in which the random up-and-down noise of asset prices (loosely analogous to heat in physics) can seemingly "magically" create wealth by rebalancing one's portfolio in just the right way so as to maximize the long-run growth rate [@cover1998shannon]. It is as if Shannon's demon is able to sort profitable outcomes from unprofitable ones. Unlike Maxwell's demon, however, Shannon's demon exists in the sense that it is a real, mathematically rigorous strategy that does not violate any laws of physics or finance. The connection to thermodynamics is purely one of loose analogy; the actual concepts are information-theoretic.
+In a nod to Maxwell's demon, Shannon's demon, which is named after the founder of information theory, Claude Shannon, is a somewhat analogous thought experiment in investing in which the random up-and-down noise of asset prices (loosely analogous to heat in physics) can seemingly "magically" create wealth by _rebalancing_ one's portfolio in just the right way so as to maximize the long-run growth rate [@cover1998shannon]. It is as if Shannon's demon is able to sort profitable outcomes from unprofitable ones. Unlike Maxwell's demon, however, Shannon's demon exists in the sense that it is a real, mathematically rigorous strategy that does not violate any laws of physics or finance. The connection to thermodynamics is purely one of loose analogy; the actual concepts are information-theoretic.
 
-TODO: POTENTIALLY USEFUL MATERIAL THAT HAS BEEN MOVED HERE:
-
-"Though Claude Shannon never published any of his ideas on investing, it is widely claimed that he explained an investing idea, which has since become known as "Shannon's demon", during a lecture at MIT [@cover1998shannon]. During that lecture, Shannon reportedly considered a two-asset portfolio consisting of cash and a coin flip with $\gamma_h = 2$, $\gamma_t = 0.5$, $p_h = 0.5$, and $r = 1$. In that case, we have $\Delta = 0.25$, $a = 1$ and $b = 0.5$, which implies that the optimal fraction to allocate to the risky asset is $f^* = 0.5$. In other words, Shannon's demon would invest half of its money in cash and half in the coin flip, rebalancing after every flip to maintain this allocation."
 
 
 
@@ -47,7 +44,7 @@ I have chosen this post's example to be as simple as possible in order to most c
 
 
 ### The market
-There are only two assets to invest in. The first is a risk-free asset ("cash") with gross return $r$. The second is a risky asset, modeled by a coin flip, with random gross return $\gamma \geq 0$, which equals $\gamma_h$ (with probability $0 < p_h < 1$) or $\gamma_t$ (with probability $p_t = 1 - p_h$). By a gross return, I mean that if you invest $\$N$ separately in cash and the risky asset, then you will have $\$N r$ and $\$N \gamma$ respectively after one period. We can collect these gross returns into a matrix:
+There are only two assets to invest in. The first is a risk-free asset ("cash") with gross return $r$. The second is a risky asset, modeled by a coin flip, with random gross return $\gamma \geq 0$, which equals $\gamma_h$ (with probability $0 < p_h < 1$) or $\gamma_t$ (with probability $p_t = 1 - p_h$). By a gross return, I mean that if one invests $\$N$ separately in cash and the risky asset, then one will have $\$N r$ and $\$N \gamma$ respectively after one period. We can collect these gross returns into a matrix:
 $$
 G =
 \begin{pmatrix}
@@ -57,11 +54,11 @@ r & \gamma_t
 $$
 The rows represent contingent states (heads or tails); the columns represent assets (cash or the risky asset). 
 
-I will assume $\gamma_t < r < \gamma_h$. If $r$ were not strictly between $\gamma_h$ and $\gamma_t$, then there would be an _arbitrage opportunity_, the technical term for free money: it would be possible to construct a position in which you never lose money, you sometimes make money, and yet you never have to invest any capital. Because $G$ is a surjective map (indeed it's invertible), the market is _complete_, meaning that for every desired payoff $y$ in the codomain, there exists some $x$ in $\mathbb{R}^2$ (a vector of dollar holdings of the two assets) that can achieve that payoff, i.e. $Gx = y$. I discuss market completeness and the consequences of incompleteness in much more depth in [Stranded](../stranded/index.qmd).
+I will assume $\gamma_t < r < \gamma_h$. If $r$ were not strictly between $\gamma_h$ and $\gamma_t$, then there would be an _arbitrage opportunity_, the technical term for free money: it would be possible to construct a position that never loses money, sometimes makes money, and requires no investment of capital. Because $G$ is a surjective map (indeed it's invertible), the market is _complete_, meaning that for every desired payoff $y$ in the codomain, there exists some $x$ in $\mathbb{R}^2$ (a vector of dollar holdings of the two assets) that can achieve that payoff, i.e. $Gx = y$. I discuss market completeness and the consequences of incompleteness in much more depth in [Stranded](../stranded/index.qmd).
 
 
 ### Portfolios {#sec-portfolios}
-Let $S_0$ denote our initial wealth and $f$ the fraction of our money that we allocate to the risky asset. Our portfolio (normalized holdings) is $w^T = (1 - f, f)$. A long-only portfolio has $f \geq 0$, and an unleveraged one $f \leq 1$. The portfolio's random gross return over each period, $Y(f)$, is either $Y_h(f) = (1-f)r + f\gamma_h$ for heads or $Y_t(f) = (1-f)r + f\gamma_t$ for tails. Observe that $Gw = \left( Y_h(f), Y_t(f) \right)^T.$ Throughout this post I will assume that $f$ is chosen so that $Gw > 0$, i.e. the portfolio's gross return is strictly positive for both heads and tails.
+Let $S_0$ denote our initial wealth and $f$ the fraction of our money that we allocate to the risky asset. Our portfolio (normalized holdings) is $w^T = (1 - f, f)$. A long-only portfolio has $f \geq 0$, and an unleveraged one $f \leq 1$. The portfolio's random gross return over each period, $Y(f)$, is either $Y_h(f) = (1-f)r + f\gamma_h$ for heads or $Y_t(f) = (1-f)r + f\gamma_t$ for tails. Observe that $Gw = \left( Y_h(f), Y_t(f) \right)^T.$ Throughout this post I will assume that $f$ is chosen so that $Gw > 0$ (componentwise), i.e. the portfolio's gross return is strictly positive for both heads and tails.
 
 If after every period we rebalance our portfolio to maintain a fixed $f$, then the wealth after $n$ periods is given by
 $$
@@ -69,7 +66,7 @@ S_n(f) = S_0 \prod_{i=1}^n Y^{(i)}(f),
 $$ 
 where $Y^{(i)}(f)$ is the portfolio's gross return in period $i$. This multiplicative branching of wealth is sketched in @fig-wealth_tree. 
 
-![The first period of the wealth tree. Starting from $S_0$, a heads scales wealth by the portfolio gross return $(1-f)r + f\gamma_h$ and a tails by $(1-f)r + f\gamma_t$. The tree branches this way at every period, compounding multiplicatively.](wealth_tree.svg){#fig-wealth_tree fig-align="center" width="100%" fig-alt="A branching diagram. An orange node on the left, labeled S-zero, splits into two periwinkle nodes at period one: an upper branch labeled 'heads' to a node S-zero times (1 minus f) r plus f gamma-h, and a lower branch labeled 'tails' to a node S-zero times (1 minus f) r plus f gamma-t. The heads node sits slightly farther above S-zero than the tails node sits below it. A horizontal axis beneath is marked Period, at 0 and 1."}
+![The first period of the wealth tree. Starting from $S_0$, a heads scales wealth by the portfolio gross return $(1-f)r + f\gamma_h$ and a tails by $(1-f)r + f\gamma_t$. The tree branches this way at every period, compounding multiplicatively.](wealth_tree.svg){#fig-wealth_tree fig-align="center" width="100%" fig-alt="A branching diagram. A node on the left, labeled S-zero, splits into two nodes at period one: an upper branch labeled 'heads' to a node S-zero times (1 minus f) r plus f gamma-h, and a lower branch labeled 'tails' to a node S-zero times (1 minus f) r plus f gamma-t. The heads node sits slightly farther above S-zero than the tails node sits below it. A horizontal axis beneath is marked Period, at 0 and 1."}
 
 
 ### The goal {#sec-goal}
@@ -91,7 +88,12 @@ We can think of the risk-free asset as vaguely reminiscent of a Swiss bank accou
 
 ```{python}
 from coin_flip_with_riskless_asset_model import CoinFlipWithRisklessAssetModel
-coin_flip_model = CoinFlipWithRisklessAssetModel(r=0.97, gamma_heads=2.0, p=0.5, alpha=0.80)
+coin_flip_model = CoinFlipWithRisklessAssetModel(r=0.97, gamma_heads=2.0, p=0.5, gamma_tails=0.4)
+
+# The figures the prose quotes: -3%, +100% and -60% per period, the round trip and E[gamma]
+assert (round(1 - coin_flip_model.r, 4), round(coin_flip_model.gamma_heads - 1, 4), round(1 - coin_flip_model.gamma_tails, 4)) == (0.03, 1.0, 0.6)
+assert round(coin_flip_model.gamma_heads * coin_flip_model.gamma_tails, 4) == 0.8
+assert round(coin_flip_model.expected_gross_return_of_risky_asset, 4) == 1.2
 ```
 
 
@@ -117,7 +119,13 @@ perf_risky_matrix = crp_performance(weights_for_risky_asset, gross_returns_tenso
 ensemble_risky = EnsembleOfReturnsPaths.from_gross(perf_risky_matrix)
 
 growth_rate_summary_df_risky = ensemble_risky.summarize_across_paths(ensemble_risky.running_growth_rate, threshold=0.0) 
-wealth_summary_df_risky = ensemble_risky.summarize_across_paths(ensemble_risky.running_wealth_ratio, threshold=1.0) 
+wealth_summary_df_risky = ensemble_risky.summarize_across_paths(ensemble_risky.running_wealth_ratio, threshold=1.0)
+
+# The fractions of paths above break-even that the prose quotes
+fraction_above_risky = wealth_summary_df_risky["Fraction Above"]
+assert fraction_above_risky.loc[100] < 0.10             # "fewer than 10%" after 100 flips
+assert 0.010 < fraction_above_risky.loc[250] < 0.020    # "just over 1%" after 250
+assert fraction_above_risky.loc[500] < 0.005            # "essentially zero" after 500
 ```
 
 @fig-risky_wealth summarizes `{python} f"{num_paths:,}"` simulated wealth paths over `{python} num_periods` periods (coin flips) for the risky asset. The shaded region indicates the middle 95% of these wealth paths.
@@ -131,6 +139,8 @@ wealth_summary_df_risky = ensemble_risky.summarize_across_paths(ensemble_risky.r
 
 import pandas as pd
 from plotting_functions import create_wealth_plot, fig_alt
+
+assert (num_paths, num_periods) == (10_000, 500)   # the fig-alt texts quote both
 wealth_paths_risky_asset = pd.DataFrame(
     ensemble_risky.running_wealth_ratio.T,
     index=wealth_summary_df_risky.index,
@@ -147,36 +157,26 @@ Clearly the typical path through log-wealth space is downward sloping in the lon
 
 Indeed, the wealth path for the risky asset tends to zero with probability one. To see this, we begin with the observation that since the sequence of log returns is i.i.d., the strong law of large numbers implies that the empirical growth rate, $W_n(f)$, converges almost surely to the growth rate $W(f)$:
 $$
-\begin{align}
+\begin{aligned}
 W_n(f) &:= \frac{1}{n} \ln \left(\frac{S_n(f)}{S_0}\right) \\
 &= \frac{1}{n} \sum_{i=1}^n \ln Y^{(i)}(f) \\
 &\rightarrow \mathbb{E}\left[\ln Y(f)\right] \\
 &=: W(f),
-\end{align}
+\end{aligned}
 $$ {#eq-empirical_growth_rate_converges_to_growth_rate}
-which defines $W(f)$ in nats per period. Notice that we can always write the wealth in terms of this empirical growth rate, i.e. 
+which defines $W(f)$ in nats per period. Notice that we can always write the wealth in terms of this empirical growth rate:
 $$
 S_n(f) = S_0 e^{n W_n(f)}.
 $$ {#eq-wealth_in_terms_of_the_empirical_growth_rate}
-For the risky asset alone, $f = 1$; hence, using the parameters from our running example,
-$$
-\begin{align}
-W_n(1) &\rightarrow \mathbb{E}\left[\ln Y(1)\right] \\
-&= p_h \ln \gamma_h + p_t \ln \gamma_t \\
-&= \frac{1}{2} \ln \left( \gamma_h \gamma_t \right) \\
-&\approx -0.1116 \\
-&< 0.
-\end{align}
-$$
-By the definition of almost sure convergence, for every $\epsilon > 0$, there exists with probability one some positive integer $N$ such that for all $n > N$, $W_n(f) < W(f) + \epsilon$. This implies that, for our running example, if we choose $\epsilon$ sufficiently small so that $W(1) + \epsilon < 0$, then
+By the definition of almost sure convergence, for every $\epsilon > 0$, there exists with probability one some positive integer $N$ such that for all $n > N$, $W_n(f) < W(f) + \epsilon$. We have a lemon if $W(f) < 0$: for $\epsilon$ sufficiently small and for all $n$ sufficiently large, $W_n(f) < W(f) + \epsilon < 0$; therefore,
 $$
 \begin{aligned}
-S_n(1) &= S_0 e^{n W_n(1)} \\
-&< S_0 e^{n (W(1) + \epsilon)} \\
-&\rightarrow 0
+S_n(f) &= S_0 e^{n W_n(f)} \\
+&< S_0 e^{n (W(f) + \epsilon)} \\
+&\rightarrow 0,
 \end{aligned}
-$$ {#eq-risky_asset_is_a_lemon_almost_surely}
-with probability one, proving the claim that the risky asset is indeed a lemon.
+$$ {#eq-negative_growth_rate_implies_lemon}
+almost surely. For the risky asset alone, $f = 1$, and $W(1) \approx -0.1116 < 0$: the risky asset is a lemon. 
 
 
 
@@ -199,7 +199,16 @@ $$
 &\rightarrow \infty.
 \end{aligned}
 $$ {#eq-mean_of_risky_asset_tends_to_infinity}
-Notice the contrast between @eq-risky_asset_is_a_lemon_almost_surely and @eq-mean_of_risky_asset_tends_to_infinity. The risky asset loses value exponentially fast, at a rate that asymptotically approaches $W(1) \approx -0.1116$, while its expected value increases exponentially at a rate of $\ln 1.2 \approx 0.1823$, a difference of about $0.294$ nats per period. The reason for this difference is simple: ultra-rare paths with enough heads to make a killing more than offset the overwhelming majority of paths, which decay to zero. The expected value path is therefore a mirage.[^not-uniformly-integrable]
+Notice the contrast between @eq-negative_growth_rate_implies_lemon and @eq-mean_of_risky_asset_tends_to_infinity. The risky asset loses value exponentially fast, at a rate that asymptotically approaches $W(1) \approx -0.1116$, while its expected value increases exponentially at a rate of $\ln 1.2 \approx 0.1823$, a difference of about $0.2939$ nats per period. The reason for this difference is simple: ultra-rare paths with enough heads to make a killing more than offset the overwhelming majority of paths, which decay to zero. In addition, even though $\mathbb{E}[S_{500}(1)] \approx 4 \cdot 10^{39}$, I show in the [Appendix: the probability the risky asset doesn't lose money](#sec-appendix) that $\mathbb{P}(S_{500}(1) \geq 1) \approx 0.001$. So much for the expected value path being representative of the typical outcome.[^not-uniformly-integrable]
+
+```{python}
+#| echo: false
+# The mirage, as quoted above: ln E[Y(1)], phi_mirage(1) and E[S_500(1)]
+ln_E_Y1 = np.log(coin_flip_model.expected_gross_return_of_risky_asset)
+assert round(ln_E_Y1, 4) == 0.1823                                                      # ln 1.2
+assert round(ln_E_Y1 - coin_flip_model.growth_rate(weights_for_risky_asset), 4) == 0.2939   # also in "Dissecting Shannon's demon"
+assert round(coin_flip_model.expected_gross_return_of_risky_asset**num_periods / 1e39) == 4  # 4 * 10^39
+```
 
 [^not-uniformly-integrable]: Consider the stochastic process $Z_n = S_n(1)/\mathbb{E}[S_n(1)]$. Its expected value is one for all $n$, but we see that $Z_n \rightarrow 0$ almost surely; hence, $0 = \mathbb{E}[\lim_n Z_n] < \lim_n \mathbb{E}[Z_n] = 1$. By what is sometimes known as Vitali's convergence theorem, this non-commutativity of the limit and the expectation implies that the sequence $(Z_n)_n$ is not uniformly integrable [@williams1991probability, sec. 13.7].
 
@@ -208,101 +217,50 @@ Notice the contrast between @eq-risky_asset_is_a_lemon_almost_surely and @eq-mea
 
 
 
-
-## The probability the risky asset doesn't lose money
-
-Let's now consider the probability that the path after $n$ periods at least hasn't lost any money, i.e. that $S_n(1) \geq S_0 = 1$. For this simple model, we can actually compute this probability exactly. Letting $k$ denote the number of heads in $n$ flips, we have
-$$
-\begin{aligned}
-\mathbb{P}(S_n(1) \geq 1) &= \mathbb{P}(W_n(1) \geq 0) \\
-&= \mathbb{P}\left(\frac{1}{n} \sum_{i=1}^n \ln \gamma^{(i)} \geq 0\right) \\ 
-&= \mathbb{P}\left(\frac{k}{n} \ln \gamma_h + \frac{n-k}{n} \ln \gamma_t \geq 0\right) \\ 
-&= \mathbb{P}\left(\frac{k}{n} \geq c \right) \\ 
-&= \sum_{\ell =\lceil cn \rceil}^{n} \binom{n}{\ell} p_h^\ell p_t^{n- \ell},
-\end{aligned}
-$$ {#eq-probability_of_not_losing_money_after_n_flips}
-```{python}
-#| echo: false
-cut_off_as_fraction = -np.log(coin_flip_model.gamma_tails) / (np.log(coin_flip_model.gamma_heads) - np.log(coin_flip_model.gamma_tails))
-
-import scipy.stats as ss
-n = num_periods
-m = np.ceil(cut_off_as_fraction*num_periods)
-p_u = coin_flip_model.p
-upper_tail_prob = ss.binom.sf(m - 1, n, p_u)
-```
-
-where the critical fraction $c = \frac{-\ln \gamma_t}{\ln \gamma_h - \ln \gamma_t} \approx{}$ `{python} f'{cut_off_as_fraction:.3f}'` solves $c \ln \gamma_h + (1 - c) \ln \gamma_t = 0$. For $n = 500$, this yields $\mathbb{P}(S_{500}(1) \geq 1) \approx 0.001$. On the other hand, we have $\mathbb{E}[S_{500}(1)] = 1.2^{500} \approx 4 \cdot 10^{39}$. So much for the expected value path being representative of the typical outcome.
-
-The exact sum of @eq-probability_of_not_losing_money_after_n_flips hides the rate at which the probability of not losing money converges to zero as $n$ grows. I will therefore calculate a Chernoff bound on the probability of this tail event. To this end, define the Kullback-Leibler divergence, $D(\mu \| \nu)$, from a model distribution $\nu$ to a true distribution $\mu$ as $D(\mu \| \nu) = \sum_s \mu_s \ln \frac{\mu_s}{\nu_s}$ (in nats). For the Chernoff bound, the divergence is from the generating process, $(p_h, p_t)$, to the nearest "empirical" distribution with a non-negative growth rate, $(c, 1 - c)$:
-$$
-\begin{align}
-D_c &:= D \big( (c, 1 - c) \| (p_h, p_t) \big) \\
-&= c \ln \left(\frac{c}{p_h}\right) + \left(1 - c\right) \ln \left(\frac{1 - c}{p_t}\right) \\
-&\approx 0.00964.
-\end{align}
-$$
-The Chernoff bound is then $\mathbb{P}(S_n(1) \geq 1) \leq e^{-n D_c}$ [@cover2006elements, ch. 11]; in fact, it can be shown that the exponent in the bound is tight.[^chernoff] @fig-no_loss_probability plots the exact tail probability against this bound.
-
-[^chernoff]: INSERT JUSTIFICATION FOR THE CLAIM THAT THE EXPONENT IN THE CHERNOFF BOUND IS TIGHT: SANOV'S THEOREM. BASICALLY, YOU NEED TO REREAD THE RELEVANT SECTION OF COVER AND THOMAS AND FIGURE OUT WHAT TO SAY. LOW PRIORITY: DO THIS LATER.
-
-```{python}
-#| echo: false
-#| label: fig-no_loss_probability
-#| fig-cap: "The probability of the risky asset not having lost money after $n$ coin flips, $\\mathbb{P}(S_n(1) \\geq 1)$, together with its Chernoff upper bound $e^{-n D_c}$. This is the same quantity the bottom panel of @fig-risky_wealth estimates by simulation, resolved far into the tail."
-#| fig-alt: "A chart of the probability of the risky asset not having lost money after n coin flips, for n up to 500. The exact probability falls steadily by nearly three orders of magnitude, and the Chernoff upper bound lies above it at every n, declining exponentially alongside it."
-##### PROBABILITY OF NOT LOSING MONEY (exact vs Chernoff bound) #####
-from plotting_data import generate_no_loss_probability_data
-from plotting_functions import create_no_loss_probability_plot
-
-no_loss_probability_df = generate_no_loss_probability_data(coin_flip_model, num_periods)
-create_no_loss_probability_plot(no_loss_probability_df, alt=fig_alt("fig-no_loss_probability"))
-```
-
-
-
-
-
-
 ## How to salvage a portfolio of lemons
 
 
 ### We have to trade {#sec-we_have_to_trade}
-In [The risky asset is a lemon](#sec-the_risky_asset_is_a_lemon) I showed how the strong law of large numbers implies that the risky asset is a lemon: because its growth rate, $W(1) \approx -0.1116$, is negative, the risky asset will almost surely tend towards a 100% loss in the long run. In addition, for our "Swiss bank account", we have $W_n(0) = W(0) = \ln r \approx -0.0305$, a very different cultivar of lemon, but a lemon nonetheless. Now consider a buy-and-hold strategy for an investor whose initial position is $(1 - f)S_0$ dollars in cash and $fS_0$ in the risky asset. After $n$ periods his wealth is 
+In [The risky asset is a lemon](#sec-the_risky_asset_is_a_lemon) I showed how the strong law of large numbers implies that the risky asset is a lemon: because its growth rate, $W(1) \approx -0.1116$, is negative, the risky asset will almost surely tend towards a $100\%$ loss in the long run. In addition, for our "Swiss bank account", we have $W_n(0) = W(0) = \ln r \approx -0.0305$, a very different cultivar of lemon, but a lemon nonetheless. Suppose, as in the running example, that $W(0) \neq W(1)$, and consider a buy-and-hold strategy whose initial position is $(1 - f)S_0$ dollars in cash and $fS_0$ in the risky asset. After $n$ periods our wealth becomes
 $$
-(1 - f)S_n(0) + fS_n(1) \rightarrow  S_0 \max \lbrace (1 - f) e^{n W_n(0)}, f e^{n W_n(1)} \rbrace,
+(1 - f)S_n(0) + fS_n(1) \sim  S_0 \max \lbrace (1 - f) e^{n W_n(0)}, f e^{n W_n(1)} \rbrace, \quad \text{almost surely as } n \to \infty,
 $$
-the asymptotic growth rate of which is $W_{bh} := \max \lbrace W(0), W(1) \rbrace$. Since for our running example $W_{bh} = W(0)$ < 0 we see that _every buy-and-hold strategy is a lemon_.
+the asymptotic growth rate of which is $W_{\text{bh}} := \max \lbrace W(0), W(1) \rbrace$, so named because $\max \lbrace W(0), W(1) \rbrace$ is the growth rate of a buy-and-hold strategy whenever $0 < f < 1$.  For our running example $W_{\text{bh}} = W(0) < 0$; thus, we see that _every buy-and-hold strategy is a lemon_.
 
-Since every buy-and-hold strategy is a lemon, if it is even possible to make a profit in the long run, then it must come from actively trading the two assets. The question is: what is the optimal way to trade them? In this post, I will consider the strategy of rebalancing our portfolio to some constant value of $f$ after every period, not allowing the relative weights between the two assets to drift as asset prices fluctuate. This is reasonable since the returns are i.i.d. It is straightforward to work out that after one period $f \mapsto f' = \gamma^{(t)} / Y^{(t)}(f)$. Since $f' > f$ after heads and $f' < f$ after tails, in order to maintain a constant $f$ we will have to sell the risky asset whenever the coin lands heads and buy when it lands tails, in a back-and-forth process sometimes known as "volatility harvesting." To be clear, this strategy has nothing to do with mean-reversion strategies, as there is no serial correlation between coin flips to exploit. The portfolio that results from this process, $(1 - f, f)$, is known as a _constant rebalanced portfolio_ (CRP).
+Since every buy-and-hold strategy is a lemon, if it is even possible to make a profit in the long run, then it must come from actively trading the two assets. The question is: what is the optimal way to trade them? 
 
-![Johannes Vermeer, _Woman Holding a Balance_, c. 1664. National Gallery of Art, Washington D.C. [INSERT CAPTION!]{.caption-note}](woman-holding-a-balance.jpg){#fig-woman width="70%" fig-align="center" fig-alt="A seventeenth century, middle class Dutch woman in a blue jacket stands next to a small desk delicately holding a balance, as light shines through the window onto her face and a painting on the wall next to her tells the Biblical story of the Last Judgment."} 
+In this post, I will consider the strategy of rebalancing our portfolio to some constant value of $f$ after every period, not allowing the relative weights between the two assets to drift as asset prices fluctuate. It is reasonable to fix $f$ once and for all since the returns are i.i.d. After one period, the fraction allocated to the risky asset fluctuates as $f \mapsto f' = f\gamma^{(i)} / Y^{(i)}(f)$. Whenever $0 < f < 1$, $f' > f$ after heads and $f' < f$ after tails, so in order to maintain a constant $f$ we will have to sell the risky asset whenever the coin lands heads and buy when it lands tails, in a back-and-forth process sometimes known as "volatility harvesting."[^not_mean_reverting] The portfolio that results from this process, $(1 - f, f)$, is known as a _constant rebalanced portfolio_ (CRP).
+
+[^not_mean_reverting]: To be clear, although this strategy resembles a mean-reversion strategy, it isn't one, as it doesn't exploit any serial correlation between coin flips, which are independent of each other.
+
+![Johannes Vermeer, _Woman Holding a Balance_, c. 1664. National Gallery of Art, Washington D.C.](woman-holding-a-balance.jpg){#fig-woman width="60%" fig-align="center" fig-alt="A seventeenth century, middle class Dutch woman in a blue jacket stands next to a small desk delicately holding a balance, as light shines through the window onto her face and a painting on the wall next to her tells the Biblical story of the Last Judgment."} 
 
 
 ### The optimal constant rebalanced portfolio
-What is the optimal value of $f$? Your intuition might say we should choose $f$ in order to maximize our expected wealth at some time in the future, $\mathbb{E}[S_n(f)]$, which, according to @eq-mean_of_wealth_grows_exponentially, entails maximizing $\mathbb{E}[Y(f)]$. An investor whose utility function is linear in wealth might adopt such an approach. But in our running example, this is maximized when we put all of our money in the risky asset, which, as we've seen, is a lemon -- or a leveraged lemon if leverage is allowed. You might also suggest maximizing the risk-adjusted gross return by maximizing the portfolio's Sharpe ratio, but that won't work either, as the Sharpe ratio is independent of $f$ whenever there is only one risky asset. We need a new idea.
+What is the optimal value of $f$? Your intuition might say we should choose $f$ in order to maximize our expected wealth at some time in the future, $\mathbb{E}[S_n(f)]$, which, according to @eq-mean_of_wealth_grows_exponentially, entails maximizing $\mathbb{E}[Y(f)]$. An investor whose utility function is linear in wealth might adopt such an approach. But in our running example, this is maximized when we put all of our money in the risky asset, which, as we've seen, is a lemon -- or a leveraged lemon if leverage is allowed. You might also suggest maximizing the risk-adjusted return by maximizing the portfolio's Sharpe ratio, but that won't work either, as the Sharpe ratio is independent of $f$ whenever there is only one risky asset and $f$ maintains its sign. We need a new idea.
 
-Instead, let's consider maximizing the growth rate, $W(f).$ To do so, we must solve $W'(f) = 0$ for $f$. Define the excess gross returns $a = \gamma_h - r$, $b = r - \gamma_t$, and $\Delta = \mathbb{E}[\gamma] - r$. In [Portfolios](#sec-portfolios), I mentioned that I am assuming throughout the post that $Gw > 0$, which implies $f \in (-r/a, r/b)$. Because $Gw > 0$ and because $a, b > 0$, we see that
+Instead, let's consider maximizing the growth rate, $W(f).$ To do so, we must solve $W'(f) = 0$ for $f$. Define $a = \gamma_h - r$, $b = r - \gamma_t$, and $\Delta = \mathbb{E}[\gamma] - r$. In [Portfolios](#sec-portfolios), I mentioned that I am assuming throughout the post that $Gw > 0$, which implies $f \in (-r/a, r/b)$. Because $Gw > 0$ and because $a, b > 0$, we see that
 $$
-0 = W'(f) = p_h \frac{\gamma_h -r}{Y_h(f)} - p_t \frac{r - \gamma_t}{Y_t(f)} \Longleftrightarrow 0 = r \Delta - a b f,
+0 = W'(f) = p_h \frac{a}{Y_h(f)} - p_t \frac{b}{Y_t(f)} \Longleftrightarrow 0 = r \Delta - a b f,
 $$
-which is linear in $f$, so, there is exactly one solution[^kelly]:
+which is linear in $f$ with slope $-ab \neq 0$, so there is exactly one solution[^kelly]:
 $$
-\begin{align}
+\begin{aligned}
 f^* = r \frac{\Delta}{ab}.
-\end{align}
+\end{aligned}
 $$
+This solution must be a maximizer of $W$ because $W(f) \rightarrow -\infty$ as $f$ approaches either boundary.
 
 [^kelly]: Our formula for $f^*$ can also be written in a form that is perhaps more recognizable:
 $$
-\begin{align}
+\begin{aligned}
 f^* &= r \frac{p_ha - p_tb}{ab} \\
 &= r \left(\frac{p_h}{b} - \frac{p_t}{a} \right),
-\end{align}
+\end{aligned}
 $$
 which, when $r = 1$, reduces to the familiar Kelly criterion for a single, two-state risky asset that gains $a$ or loses $b$ per dollar wagered. In that context, $\Delta$ is often referred to as the "edge." If we not only let $r = 1$ but also $\gamma_t = 0$ (implying $b=1$), then we recover the Kelly criterion for $a$-to-$1$ odds: $f^* = \frac{p_h a - p_t}{a}$, or "edge over odds" [@kelly1956new].
 
-For i.i.d. returns with known $p$, it can be shown that the CRP with $f = f^*$ is the asymptotically optimal portfolio among all investing strategies that can't see into the future, in the sense that its wealth almost surely dominates that of any other essentially different strategy [@breiman1961optimal]. In [The setup](#sec-goal) I said our goal was to "maximize long-run wealth"; what I really meant was maximizing $W(f)$.
+For i.i.d. returns with known $p$, it can be shown that the CRP with $f = f^*$ is the asymptotically optimal portfolio among all investing strategies that can't see into the future, in the sense that its wealth almost surely dominates that of any other essentially different strategy [@breiman1961optimal]. In [The goal](#sec-goal) I said our goal was to "maximize long-run wealth"; what I really meant was maximizing $W(f)$.
 
 There are five possible regimes:
 
@@ -312,7 +270,9 @@ There are five possible regimes:
 1. $\Delta = ab / r$: $f^* = 1$, so we put all our money in the risky asset
 1. $\Delta > ab / r$: $f^* > 1$, so we leverage the risky asset
 
-Using the parameters from [The example](#sec-the_example), we see that $f^* \approx 0.38$, which defines a long-only, unleveraged portfolio that puts more money in cash than in the risky asset. The maximum growth rate is then $W(f^*) \approx 0.013$ nats per period, implying that the typical path doubles our money every $\ln 2 / 0.013 \approx 55$ periods -- not bad for a portfolio of lemons. 
+The long-only investor clips $f^*$ at $0$ under the first regime, and the unleveraged investor at $1$ under the fifth regime.
+
+Using the parameters from [The example](#sec-the_example), we see that $f^* \approx 0.38$, which defines a long-only, unleveraged portfolio that puts more money in cash than in the risky asset. The maximum growth rate is then $W(f^*) \approx 0.0127$ nats per period, implying that the typical path doubles our money every $\ln 2 / 0.0127 \approx 55$ periods -- not bad for a portfolio of lemons. 
 
 
 ```{python}
@@ -342,6 +302,11 @@ ensemble_optimal_CRP = EnsembleOfReturnsPaths.from_gross(perf_optimal_CRP_matrix
 growth_rate_summary_df_optimal_CRP = ensemble_optimal_CRP.summarize_across_paths(ensemble_optimal_CRP.running_growth_rate, threshold=0.0) # threshold is zero because we want to know the fraction of paths with positive growth rate at each period
 wealth_summary_df_optimal_CRP = ensemble_optimal_CRP.summarize_across_paths(ensemble_optimal_CRP.running_wealth_ratio, threshold=1.0) # threshold is 1 because we want to know the fraction of paths with a positive net return.
 
+# The fractions of paths above and below break-even that the prose and fig-alt quote
+assert 0.62 < wealth_summary_df_optimal_CRP["Fraction Above"].loc[100] < 0.72   # "about two-thirds" above after 100 periods
+assert 0.15 < wealth_summary_df_optimal_CRP["Fraction Below"].loc[500] < 0.20   # "about 17%" below after 500
+assert 0.80 < wealth_summary_df_optimal_CRP["Fraction Above"].loc[500] < 0.85   # fig-alt: "about 83%" above
+
 
 wealth_paths_optimal_CRP = pd.DataFrame(
     ensemble_optimal_CRP.running_wealth_ratio.T,
@@ -355,7 +320,7 @@ create_wealth_plot(
 )
 ```
 
-@fig-growth_convergence shows this convergence happening. Each panel shows the same law at work, though with two very different portfolios: a cloud of empirical growth rates approaching their asymptotic value, the spread decaying as $1/\sqrt{n}$.  For the risky asset, the asymptote is $\frac{1}{2} \ln(\gamma_h \gamma_t) \approx -0.1116$ nats per period, which almost surely guarantees long-run ruin. For the optimal CRP it is $W(f^*) \approx 0.013$ nats per period, and the guarantee reverses: wealth will almost surely tend to infinity. Note, however, that even after `{python} num_periods` periods, a not insignificant proportion (about 17%) of wealth paths for the optimal portfolio are below water. 
+@fig-growth_convergence shows the convergence $W_n(f) \rightarrow W(f)$ happening. Each panel shows the same law at work, though with two very different portfolios: a cloud of empirical growth rates approaching their asymptotic value, the spread decaying as $1/\sqrt{n}$.  For the risky asset, the asymptote is $\frac{1}{2} \ln(\gamma_h \gamma_t) \approx -0.1116$ nats per period, which almost surely guarantees long-run ruin. For the optimal CRP it is $W(f^*) \approx 0.0127$ nats per period, and the guarantee reverses: wealth will almost surely tend to infinity. Note, however, that even after `{python} num_periods` periods, a not insignificant proportion (about 17%) of wealth paths for the optimal portfolio are below water. 
 
 ```{python}
 #| echo: false
@@ -370,7 +335,10 @@ W1 = coin_flip_model.growth_rate(weights_for_risky_asset)
 W_f_star = coin_flip_model.growth_rate(weights_for_optimal_CRP)
 assert round(W1, 4) == -0.1116      # prose: W(1) ≈ -0.1116
 assert round(W1, 2) == -0.11        # fig-alt: about minus 0.11
-assert round(W_f_star, 3) == 0.013  # prose and fig-alt: W(f*) ≈ 0.013
+assert np.isclose(W1, 0.5 * np.log(coin_flip_model.gamma_heads * coin_flip_model.gamma_tails))  # prose: (1/2) ln(gamma_h gamma_t)
+assert round(W_f_star, 4) == 0.0127  # prose: W(f*) ≈ 0.0127
+assert round(W_f_star, 3) == 0.013   # fig-alt: about 0.013
+assert round(np.log(2) / W_f_star) == 55   # prose: doubles every ln 2 / 0.0127 ≈ 55 periods
 
 growth_rate_paths_risky_asset = pd.DataFrame(
     ensemble_risky.running_growth_rate.T,
@@ -504,53 +472,98 @@ create_growth_rate_convergence_plot(
 
 
 ### Concavity rescues the portfolio
-In both academia and in industry, investment performance indicators usually involve, up to an additive constant, the expected gross return on a portfolio, $\mathbb{E}[Y(f)]$. Importantly, $\mathbb{E}[Y(f)]$ is a linear combination of $\mathbb{E}[Y(0)]$ and $\mathbb{E}[Y(1)]$, and it sits between $\mathbb{E}[Y(0)]$ and $\mathbb{E}[Y(1)]$ whenever $0 < f < 1$. This is perfectly intuitive. 
+In both academia and industry, the _ex ante_ investment criteria that are used to construct portfolios usually involve, up to an additive constant, the expected gross return on a portfolio, $\mathbb{E}[Y(f)]$. For example, the Sharpe ratio makes use of the difference between this expectation and $r$. Importantly, $\mathbb{E}[Y(f)] = (1 - f)\mathbb{E}[Y(0)] + f\mathbb{E}[Y(1)]$ for all $f$; therefore, whenever $0 < f < 1$, we find that $\mathbb{E}[Y(f)]$ lies between $\mathbb{E}[Y(0)]$ and $\mathbb{E}[Y(1)]$. This is perfectly intuitive.
 
-On the other hand, the expected _log_ gross return $W(f)$ -- which is the quantity that actually drives long-run performance -- is a strictly concave function of $f$, so it doesn't share this same intuitive feature. This concavity is what allowed us to profitably trade two lemons. The concavity of the growth rate shows the value of diversification in a new light. In traditional mean-variance portfolio theory, diversification is typically justified as a means of reducing risk [@markowitz1952portfolio].[^2] However, in the context of maximizing long-run wealth (our goal), diversification emerges from an attempt to maximize the growth rate, at least whenever $0 < f^* < 1$.
+On the other hand, the growth rate, $W(f) = \mathbb{E}[\ln Y(f)]$ -- which is the quantity that actually drives long-run performance -- is a strictly concave function of $f$, so it doesn't share this same intuitive feature. The strict concavity of the logarithm in the growth rate was necessary for us to profitably trade two lemons. _Unlike the ordinary expected gross return, when $0 < f < 1$, the growth rate is greater than the weighted average of its parts_.
 
-[^2]: Of course, there are other justifications as well. I do not claim that the only justification offered for diversification is risk reduction, though it is likely the most common one. 
-
-All of this is illustrated in the figure below. The values of $f$ that fall between the two marked zero crossings in @fig-arithmetic_vs_geometric are those that yield a positive growth rate, and hence almost surely $S_n(f) \rightarrow \infty$.
-
-
-### Disecting Shannon's demon
-
-TODO: CLEAN THIS SUBSECTION UP SO IT ISN'T SO DRY. PERHAPS CONDENSE IT DOWN AS WELL. TRY TO CONNECT IT TO THE PREVIOUS SUBSECTION.
-
-[Earlier](#sec-the_expected_wealth_of_the_risky_asset_is_a_mirage) I highlighted the contrasting stories told by $\ln \mathbb{E}[Y(f)]$ and $W(f)$ and showed that the latter determines the typical asymptotic behavior of the wealth of a portfolio and reveals the former to be a mirage. In light of this, it is natural to consider their difference,
+Since $(1 - f) W(0) + f W(1)$ defines the chord running between the two growth rates as a function of $f$, I define the difference as
 $$
-\phi_{mirage}(f) = \ln \mathbb{E}[Y(f)] - \mathbb{E}[\ln Y(f)],
-$$ {#eq-drag}
-which is a Jensen gap for the random variable $Y(f)$ with convex function $x \mapsto -\log x$, and is thus non-negative. Recall that we found $\phi_{mirage}(1) \approx 0.294$ nats per period. We can think of $\phi_{mirage}(f)$ as the _drag_ imposed on our mirage growth rate $\ln \mathbb{E}[Y(f)]$. A second-order Taylor approximation for $\phi_{mirage}(f)$ reveals 
+\phi_{\text{chord}}(f) = W(f) - \big((1 - f) W(0) + f W(1) \big),
+$$ {#eq-phi_chord}
+which, for $0 \leq f \leq 1$, is a Jensen gap and is thus non-negative with equality if and only if $f \in \lbrace 0, 1 \rbrace$.
+
+This concavity also shows the value of diversification (choosing $f$ to satisfy $0 < f < 1$) in a different light. In traditional mean-variance portfolio theory, diversification is typically justified as a means of reducing risk or maximizing risk-adjusted returns [@markowitz1952portfolio; @sharpe1994sharpe]. However, in the context of maximizing long-run wealth (our goal), diversification is a by-product of maximizing the growth rate whenever $0 < f^* < 1$.
+
+
+### Dissecting Shannon's demon
+We saw in [We have to trade](#sec-we_have_to_trade) that any buy-and-hold strategy with $0 < f < 1$ achieves a growth rate of $W_{\text{bh}} = \max \lbrace W(0), W(1) \rbrace,$ and, because $f^*$ maximizes $W$, $W(f^*) \geq W_{\text{bh}}$ with equality if and only if $f^* \in \lbrace 0, 1 \rbrace.$ Let 
 $$
-\phi_{mirage}(f) \approx \frac{\sigma_f^2}{2},
+\phi_{\text{demon}}(f) = W(f) - W_{\text{bh}},
+$$ {#eq-phi_demon}
+which, when evaluated at $f^*$, quantifies the excess growth that the optimal CRP strategy contributes above the best-performing asset. In addition, I define
+$$
+\phi_{\text{select}}(f) = W_{\text{bh}} - \big( (1 - f)W(0) + fW(1) \big).
+$$ {#eq-phi_select} 
+Whenever $0 < f < 1$, $\phi_{\text{select}}(f)$ is the excess growth attributable to a buy-and-hold strategy above what intuition might suggest it ought to be, namely the chord. Notice that for all valid $f$, i.e. for all $f \in (-\frac{r}{a}, \frac{r}{b})$, we have $\phi_{\text{demon}}(f) + \phi_{\text{select}}(f) = \phi_{\text{chord}}(f).$
+
+Another Jensen gap reveals itself:
+$$
+\phi_{\text{mirage}}(f) = \ln \mathbb{E}[Y(f)] - \mathbb{E}[\ln Y(f)].
+$$ {#eq-phi_mirage}
+This measures the size of the mirage from [The expected wealth of the risky asset is a mirage](#sec-the_expected_wealth_of_the_risky_asset_is_a_mirage): the rate of growth of our expected wealth minus our actual growth rate. It is positive for all valid values of $f \neq 0$ and zero if $f=0$. We can think of $\phi_{\text{mirage}}(f)$ as the _drag_ imposed on our mirage growth rate $\ln \mathbb{E}[Y(f)]$. Under conditions where $Y(f)$ is tightly distributed around $1$, we can Taylor expand both terms in $\phi_{\text{mirage}}(f)$ around $1$ to second order, yielding
+$$
+\phi_{\text{mirage}}(f) \approx \frac{\sigma(f)^2}{2},
 $$ {#eq-volatility_drag}
-where $\sigma_f$ is the standard deviation (also called the _volatility_) of $Y(f)$. The right-hand side of @eq-volatility_drag is often referred to as the "volatility drag" and is sometimes a useful approximation for the actual drag, $\phi_{mirage}(f)$.
+where $\sigma(f)^2$ is the variance of the portfolio's gross return $Y(f)$. Because $\sigma(f)$ is frequently referred to as the _volatility_ of the portfolio, $\phi_{\text{mirage}}(f)$ is often referred to as the _volatility drag_, though I should emphasize that the approximation @eq-volatility_drag can break down, e.g. for large skewed returns. Recall that in our running example we found $\phi_{\text{mirage}}(1) \approx 0.2939$ nats per period. This Jensen gap is across contingent states (heads and tails), whereas $\phi_{\text{chord}}(f)$ is a Jensen gap across assets (cash and the risky asset).
 
-In addition, whenever $f \in [0, 1]$, I define two other gaps:
-$$
-\phi_{diverse}(f) = W_{bh} - \big((1 - f) W(0) + f W(1) \big)
-$$
-and 
-$$
-\phi_{demon} = W(f) - W_{bh}.
-$$
-The former gap can loosely be thought of as the benefit to the growth rate that comes from diversification as any buy-and-hold strategy with $0 < f < 1$ achieves it asymptotically. It is non-negative by the very definition of $W_{bh}$ as the maximum growth rate among the two assets. On the other hand, while $\phi_{demon}(f)$ may be of either sign, $\phi_{demon}(f^*) \geq 0$, as $f^*$ maximizes the growth rate and so $W(f^*) \geq \max \lbrace W(0), W(1) \rbrace$; hence, $\phi_{demon}(f^*) > 0$ whenever $0 < f^* < 1$. We can think of $\phi_{demon}(f)$ as representing the "gain" (possibly negative) that comes from adopting a CRP strategy compared to a buy-and-hold strategy. It follows that we can always beat a buy-and-hold strategy whenever $0 < f^* < 1$. Because $W(f) = W_{bh} + \phi_{demon}(f)$, we may think of the demon's job as finding the maximizer of $\phi_{demon}(f)$ and then trading by constantly rebalancing back to it. Finally, note that
-$$
-\phi_{chord}(f) := W(f) - \big((1 - f) W(0) + f W(1) \big),
-$$ 
-is another Jensen gap and is therefore non-negative. We have $\phi_{chord}(f) = \phi_{diverse}(f) + \phi_{demon}(f).$
+@tbl-growth_ledger shows these various gaps at work, each evaluated at $f^*.$[^coincidence]
 
+[^coincidence]: You will notice that $\phi_{\text{demon}}(f^*) = \phi_{\text{mirage}}(f^*)$. This is a coincidence that results from the fact that $\phi_{\text{demon}}(f^*) = D(p \| q)$ whenever cash is the better of the two assets (as is our case), and $\phi_{\text{mirage}}(f^*) = D(p \| q)$ whenever it's a fair coin (as is also our case). (I discuss the KL divergence $D(p \| q)$ in [The connection to information theory](#the-connection-to-information-theory).) In general, however, $\phi_{\text{demon}}(f^*) \neq \phi_{\text{mirage}}(f^*).$
+
+```{python}
+#| label: tbl-growth_ledger
+#| tbl-cap: "A ledger for the growth, evaluated at $f^*$, in nats per period. The table shows the growth rate of each rung, and the gap from each rung to the next. The gaps come from unrounded values."
+# The four growth rates at f* (nats per period), and the Jensen gaps between them
+from IPython.display import Markdown
+
+W_0 = coin_flip_model.growth_rate(np.array([1.0, 0.0]))      # cash alone: ln r
+W_1 = coin_flip_model.growth_rate(weights_for_risky_asset)   # the risky asset alone
+W_chord = (1 - f_star) * W_0 + f_star * W_1
+W_bh = max(W_0, W_1)
+W_rebalanced = coin_flip_model.growth_rate(weights_for_optimal_CRP)
+W_mirage = np.log(coin_flip_model.expected_gross_return_of_portfolio(weights_for_optimal_CRP))
+
+phi_select = W_bh - W_chord
+phi_demon = W_rebalanced - W_bh
+phi_mirage = W_mirage - W_rebalanced
+phi_chord = W_rebalanced - W_chord
+
+assert W_bh == W_0   # the row label: W_bh = W(0)
+assert [round(x, 4) for x in (W_chord, W_bh, W_rebalanced, W_mirage)] == [-0.0613, -0.0305, 0.0127, 0.0558]
+assert [round(x, 4) for x in (phi_select, phi_demon, phi_mirage)] == [0.0308, 0.0431, 0.0431]
+assert abs(phi_chord - (phi_select + phi_demon)) < 1e-12
+assert round(phi_chord, 4) == 0.0740
+
+rows = [
+    (r"Chord: $(1-f^*)W(0) + f^*W(1)$", W_chord, rf"$\phi_{{\text{{select}}}}(f^*) = {phi_select:.4f}$"),
+    (r"Buy-and-hold: $W_{\text{bh}} = W(0)$", W_bh, rf"$\phi_{{\text{{demon}}}}(f^*) = {phi_demon:.4f}$"),
+    (r"Rebalanced: $W(f^*)$", W_rebalanced, rf"$\phi_{{\text{{mirage}}}}(f^*) = {phi_mirage:.4f}$"),
+    (r"Mirage: $\ln \mathbb{E}[Y(f^*)]$", W_mirage, "—"),
+]
+table = ["| Rung | Growth rate | Gap to the next rung |", "|:--|--:|:--|"]
+table += [f"| {rung} | ${rate:.4f}$ | {gap} |" for rung, rate, gap in rows]
+Markdown("\n".join(table))
+```
+
+@fig-arithmetic_vs_geometric makes clear the concavity of the growth rate as a function of $f$. The values of $f$ that fall between the two marked zero crossings in @fig-arithmetic_vs_geometric, at approximately $0.171$ and $0.589$, are those that yield a positive growth rate, and hence almost surely $S_n(f) \rightarrow \infty$.
 
 
 ```{python}
 #| echo: false
 #| label: fig-arithmetic_vs_geometric
-#| fig-cap: "Arithmetic and geometric returns as a function of the fraction $f$ allocated to the risky asset. Top: arithmetic and geometric means of the portfolio gross returns $Y(f)$. Bottom: the base-2 logarithm of the curves above, where the log of the geometric mean is the growth rate, and where the shaded band is the compounding drag $\\log_2 \\mathbb{E}[Y] - \\mathbb{E}[\\log_2 Y]$. The growth-optimal allocation $f^*$ is marked."
-#| fig-alt: "Two stacked charts plotted against the fraction of wealth in the risky asset. Top: the arithmetic mean of the portfolio's gross return rises in a straight line, while the geometric mean rises, peaks and falls. Bottom: the base-2 logarithms of both curves. The log of the geometric mean is the growth rate, which is positive only between two marked points and peaks at the growth-optimal fraction, about 0.38; the shaded band between the two curves is the compounding drag."
+#| fig-cap: "Arithmetic and geometric returns as a function of the fraction $f$ allocated to the risky asset. Top: arithmetic and geometric means of the portfolio gross returns $Y(f)$. Bottom: the natural logarithm of the curves above, where the log of the geometric mean is the growth rate, and where the shaded band is $\\phi_{\\text{mirage}}(f) = \\ln \\mathbb{E}[Y] - \\mathbb{E}[\\ln Y]$. The growth-optimal allocation $f^*$ is marked."
+#| fig-alt: "Two stacked charts plotted against the fraction of wealth in the risky asset. Top: the arithmetic mean of the portfolio's gross return rises in a straight line, while the geometric mean rises, peaks and falls. Bottom: the natural logarithms of both curves. The log of the geometric mean is the growth rate, which is positive only between two marked points and peaks at the growth-optimal fraction, about 0.38; the shaded band between the two curves is the drag."
 from plotting_data import generate_arithmetic_vs_geometric_data
 from plotting_functions import create_arithmetic_vs_geometric_plot
 arith_geo_df = generate_arithmetic_vs_geometric_data(coin_flip_model)
+
+# The zero crossings of W that the prose quotes, solved on the model itself
+from scipy.optimize import brentq
+def growth_rate_at(f):
+    return coin_flip_model.growth_rate(np.array([1 - f, f]))
+zero_crossings = [brentq(growth_rate_at, 0.0, f_star), brentq(growth_rate_at, f_star, 1.0)]
+assert [round(z, 3) for z in zero_crossings] == [0.171, 0.589]
+
 create_arithmetic_vs_geometric_plot(arith_geo_df, opt_result_for_CRP, alt=fig_alt("fig-arithmetic_vs_geometric"))
 ```
 
@@ -563,11 +576,9 @@ create_arithmetic_vs_geometric_plot(arith_geo_df, opt_result_for_CRP, alt=fig_al
 
 ## The connection to information theory {#the-connection-to-information-theory}
 
-INSERT: (1) TALK ABOUT HOW DRAG IS A KL DIVERGENCE USING THE TWICE-TILTED DISTRIBUTION AS A MODEL, (2) HOW $\phi_{chord}$ IS A KL DIVERGENCE USING THE UNREBALANCED PORTFOLIO AS A MODEL, (3) HOW THE SECOND KL DIVERGENCE IN THE FORMULA BELOW IS THE GROWTH SHORTFALL,
-
 Since $W(f^*)$ is the best achievable growth rate, let's take a closer look at it. We have
 $$
-\begin{align}
+\begin{aligned}
 W(f^*) &= \mathbb{E}\left[\ln Y \right] \\
 &= p_h \ln \big((1 - f^*)r + f^*\gamma_h\big) + p_t \ln \big((1 - f^*)r + f^*\gamma_t \big) \\
 &= p_h \ln \big(r + af^* \big) + p_t \ln \big(r - bf^* \big) \\
@@ -575,15 +586,17 @@ W(f^*) &= \mathbb{E}\left[\ln Y \right] \\
 &= \ln r + p_h \ln \left(\frac{p_h(a+b)}{b} \right) + p_t \ln \left(\frac{p_t(a+b)}{a} \right) \\
 &= \ln r + p_h \ln \left(\frac{p_h}{q_h} \right) + p_t \ln \left(\frac{p_t}{q_t} \right) \\
 &= \ln r + D\left(p \| q\right), \\
-\end{align}
+\end{aligned}
 $$
-where $q_h = b / (a + b)$ and $q_t = a / (a + b)$ are alternative probabilities of heads and tails, respectively, and where $D(p \| q)$ is the Kullback-Leibler divergence from the model $q = (q_h, q_t)$ to the actual distribution $p = (p_h, p_t)$. Importantly, $q$ is the risk-neutral probability distribution for this setup, i.e. the expected gross return of any portfolio under $q$ is exactly the risk-free return $r$:
+where $q_h = b / (a + b)$ and $q_t = a / (a + b)$ are alternative probabilities of heads and tails, respectively, and where $D(p \| q)$ is the Kullback-Leibler divergence from the model $q = (q_h, q_t)$ to the actual distribution $p = (p_h, p_t)$.[^kl_divergence] Importantly, $q$ is the risk-neutral probability distribution for this setup, i.e. the expected gross return of any portfolio under $q$ is exactly the risk-free return $r$:
 $$
-\begin{align}
+\begin{aligned}
 \mathbb{E}_{q}[Y(f)] &= q_h Y_h(f) + q_t Y_t(f) = r,
-\end{align}
+\end{aligned}
 $$
 which is independent of $f$, a property we will come back to in a moment. 
+
+[^kl_divergence]: Define the Kullback-Leibler divergence, $D(\mu \| \nu)$, from a model distribution $\nu$ to a true distribution $\mu$ as $D(\mu \| \nu) = \sum_s \mu_s \ln \frac{\mu_s}{\nu_s}$ (in nats). The KL divergence measures the discrepancy between two distributions. In particular, after dividing by $\ln 2$, it is the excess number of bits needed to code data generated by $\mu$, on average, using a code optimized for $\nu$. It is zero if and only if the model happens to equal the true distribution.
 
 Using our formula for $W(f^*)$, we see that the optimal portfolio's excess growth rate over the risk-free asset is then equal to $D\left(p \| q\right)$: it is the excess number of nats needed to encode the outcomes drawn from $p$ using a code optimized for the risk-neutral distribution $q$. Since $D\left(p \| q\right) \ge 0$ with equality if and only if $p = q$, we see that, at least for the unconstrained investor, there is an edge whenever the actual distribution of returns differs from the risk-neutral distribution. By "edge" in this context, I mean that the excess growth rate is positive: $W(f^*) - \ln r > 0$. This definition of edge reduces to the usual definition, namely $\Delta > 0$ (implying $f^* > 0$), in the context of long-only portfolios. Nonetheless, the general condition is clear: for the unconstrained investor, there is an edge if and only if $p \neq q$. Importantly, this tells us that, with probability one, in the long run, such an unconstrained investor will always be able to beat the risk-free asset by an exponential amount whenever the actual distribution of returns $p$ differs from the risk-neutral distribution $q$, though for the long-only investor this also requires $f^* > 0$.[^4]
 
@@ -591,19 +604,19 @@ Using our formula for $W(f^*)$, we see that the optimal portfolio's excess growt
 
 We have derived a formula for $W(f^*)$. Let's now try to find a formula for $W(f)$ more generally, i.e. where we no longer require $f = f^*$. To do this, notice that there is another probability distribution hiding in plain sight: since $\mathbb{E}_{q}[Y(f)] = r$ for all $f$, if we simply divide by $r$, we see that we have derived a new probability distribution $m_f = \left(m_h(f), m_t(f) \right)$ that depends on $f$:
 $$
-\begin{align}
+\begin{aligned}
 m_h(f) &= \frac{q_h Y_h(f)}{r}, \quad m_t(f) = \frac{q_t Y_t(f)}{r}.
-\end{align}
+\end{aligned}
 $$
 Observe that $m_f$ is just a tilted (reweighted state-by-state and renormalized) version of the risk-neutral distribution $q$ by the discounted portfolio gross returns $Y(f)$, and that it is indeed a probability distribution since $m_h(f) + m_t(f) = 1$, and both terms are non-negative. 
 
 We can now derive the key result of this post (in nats):
 $$
-\begin{align}
+\begin{aligned}
 W(f) &= p_h \ln Y_h(f) + p_t \ln Y_t(f) \\
 &= p_h \ln \left(\frac{q_h Y_h(f)}{r} \frac{r}{q_h} \right) + p_t \ln \left(\frac{q_t Y_t(f)}{r} \frac{r}{q_t} \right) \\
 &= \ln r + p_h \ln \left(\frac{m_h(f)}{q_h} \right) + p_t \ln \left(\frac{m_t(f)}{q_t} \right), \\
-\end{align}
+\end{aligned}
 $$
 or
 $$
@@ -613,9 +626,9 @@ $$
 Dividing the result by $\ln 2$ re-expresses this in bits. From this result, we see that the excess growth rate, $W(f) - \ln r$, is a purely information-theoretic quantity: it is the difference between the KL divergence from the risk-neutral distribution $q$ to the actual distribution $p$ and the KL divergence from the tilted risk-neutral distribution $m_f$ to the actual distribution $p$. The first term is independent of $f$ and determines an upper bound on the excess growth rate, and this upper bound can always be achieved for the unconstrained investor by choosing $f = f^*$, which makes $m_{f^*} = p$. For the unleveraged, long-only investor, the maximum is achieved by choosing $f$ so as to minimize $D(p \| m_f)$ subject to the constraint $0 \leq f \leq 1$. In either case, we see that a necessary condition for a positive excess growth rate is that the actual distribution of returns $p$ differs from the risk-neutral distribution $q$. Finally, we see that it is possible to guarantee exponentially growing wealth from a portfolio of lemons, provided that
 
 $$
-\begin{align}
+\begin{aligned}
 \inf_{f \in \Omega} D(p \,\|\, m_f) < D(p \,\|\, q) + \ln r,
-\end{align}
+\end{aligned}
 $$
 where $\Omega$ is the set of allowed values of $f$, e.g. $\Omega = [0, 1]$ for an unleveraged, long-only investor. 
 
@@ -628,7 +641,7 @@ Unlike Maxwell's demon, Shannon's demon is, in the sense made clear in this post
 
 1. Long-run performance is determined by the growth rate, $W(f) = \mathbb{E}[\ln Y(f)]$, _not_ the expected return, $\mathbb{E}[Y(f)]$.
 2. Unlike the expected return, which is a _linear_ function of $f$, the growth rate is a _concave_ function of $f$.
-3. Since typically we have $0 < f^* < 1$, diversification is required to maximize the long-run growth of a portfolio. Diversification isn't simply a means of reducing risk.
+3. Whenever $0 < f^* < 1$, diversification is required to maximize the long-run growth of a portfolio. Diversification isn't simply a means of reducing risk.
 4. The excess growth rate for a given investment fraction $f$ is the difference between two measures of information: the KL divergence from the risk-neutral distribution $q$ to the actual distribution $p$, and the KL divergence from the tilted risk-neutral distribution $m_f$ to the actual distribution $p$.
 5. It is necessary for the actual distribution $p$ of returns to differ from the risk-neutral distribution $q$ in order for the excess growth rate to be positive.
 6. The optimal growth rate is achieved when the tilted risk-neutral distribution $m_f$ matches the actual distribution $p$.
@@ -637,12 +650,76 @@ Unlike Maxwell's demon, Shannon's demon is, in the sense made clear in this post
 To make these points, I have had to assume a lot, e.g. I've assumed a simple, two-state model in which $p$ is known; I've assumed $q$ is unique; I've assumed there are no transaction costs, etc. Importantly, even under these idealized assumptions, we saw that around 17% of wealth paths for the optimal CRP were under water after 500 periods. I have also limited us to CRP strategies where $w$ is a fixed constant. Rolling back one or more of these assumptions is a natural next step and could be the subject of one or more future posts.
 
 
-## Provenance and further reading
 
-- Kelly
-- C&T's horse racing
-- Breiman
-- Chernoff bounds
+
+## Appendix: the probability the risky asset doesn't lose money {#sec-appendix}
+
+Let's consider the probability that the path after $n$ periods at least hasn't lost any money, i.e. that $S_n(1) \geq S_0 = 1$. For this simple model, we can actually compute this probability exactly. Letting $k$ denote the number of heads in $n$ flips, we have
+$$
+\begin{aligned}
+\mathbb{P}(S_n(1) \geq 1) &= \mathbb{P}(W_n(1) \geq 0) \\
+&= \mathbb{P}\left(\frac{1}{n} \sum_{i=1}^n \ln \gamma^{(i)} \geq 0\right) \\ 
+&= \mathbb{P}\left(\frac{k}{n} \ln \gamma_h + \frac{n-k}{n} \ln \gamma_t \geq 0\right) \\ 
+&= \mathbb{P}\left(\frac{k}{n} \geq c \right) \\ 
+&= \sum_{\ell =\lceil cn \rceil}^{n} \binom{n}{\ell} p_h^\ell p_t^{n- \ell},
+\end{aligned}
+$$ {#eq-probability_of_not_losing_money_after_n_flips}
+```{python}
+#| echo: false
+cut_off_as_fraction = -np.log(coin_flip_model.gamma_tails) / (np.log(coin_flip_model.gamma_heads) - np.log(coin_flip_model.gamma_tails))
+
+import scipy.stats as ss
+n = num_periods
+m = np.ceil(cut_off_as_fraction*num_periods)
+p_u = coin_flip_model.p
+upper_tail_prob = ss.binom.sf(m - 1, n, p_u)
+
+assert round(cut_off_as_fraction, 4) == 0.5693   # c, quoted to three places below
+assert round(upper_tail_prob, 5) == 0.00100      # P(S_500(1) >= 1) ≈ 0.001, here and in the mirage section
+```
+
+where the critical fraction $c = \frac{-\ln \gamma_t}{\ln \gamma_h - \ln \gamma_t} \approx{}$ `{python} f'{cut_off_as_fraction:.3f}'` solves $c \ln \gamma_h + (1 - c) \ln \gamma_t = 0$. For $n = 500$, the exact sum gives $\mathbb{P}(S_{500}(1) \geq 1) \approx 0.001.$
+
+The exact sum of @eq-probability_of_not_losing_money_after_n_flips hides the rate at which the probability of not losing money converges to zero as $n$ grows. I will therefore calculate a Chernoff bound on the probability of this tail event. For the Chernoff bound, the KL divergence is from the generating process, $(p_h, p_t)$, to the nearest "empirical" distribution with a non-negative growth rate, $(c, 1 - c)$:
+$$
+\begin{aligned}
+D_c &:= D \big( (c, 1 - c) \| (p_h, p_t) \big) \\
+&= c \ln \left(\frac{c}{p_h}\right) + \left(1 - c\right) \ln \left(\frac{1 - c}{p_t}\right) \\
+&\approx 0.00964.
+\end{aligned}
+$$
+The Chernoff bound is then $\mathbb{P}(S_n(1) \geq 1) \leq e^{-n D_c}$ [@cover2006elements, ch. 11]. @fig-no_loss_probability plots the exact tail probability against this bound.
+
+
+```{python}
+#| echo: false
+#| label: fig-no_loss_probability
+#| fig-cap: "The probability of the risky asset not having lost money after $n$ coin flips, $\\mathbb{P}(S_n(1) \\geq 1)$, together with its Chernoff upper bound $e^{-n D_c}$. This is the same quantity the bottom panel of @fig-risky_wealth estimates by simulation, resolved far into the tail."
+#| fig-alt: "A chart of the probability of the risky asset not having lost money after n coin flips, for n up to 500. The exact probability falls steadily by nearly three orders of magnitude, and the Chernoff upper bound lies above it at every n, declining exponentially alongside it."
+##### PROBABILITY OF NOT LOSING MONEY (exact vs Chernoff bound) #####
+from plotting_data import generate_no_loss_probability_data
+from plotting_functions import create_no_loss_probability_plot
+
+no_loss_probability_df = generate_no_loss_probability_data(coin_flip_model, num_periods)
+
+# D_c, the bound's rate, as the prose quotes it; and the fig-alt's "nearly three orders of magnitude"
+D_c = -np.log(no_loss_probability_df["Chernoff bound"].loc[1])   # the bound is exp(-n D_c)
+assert round(D_c, 5) == 0.00964
+exact = no_loss_probability_df["Exact"]
+assert 2.5 < np.log10(exact.loc[1] / exact.loc[num_periods]) < 3
+create_no_loss_probability_plot(no_loss_probability_df, alt=fig_alt("fig-no_loss_probability"))
+```
+
+
+
+
+
+
+
+
+
+
+
 
 
 
