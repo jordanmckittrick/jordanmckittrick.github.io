@@ -159,3 +159,18 @@ def test_contrast_rows_pair_light_with_dark():
     assert paper["flags"] == ["scaffolding contrast +1491%"]       # a white box on the dark page
     md = check_layout.contrast_markdown(rows, [1440])
     assert "fig-a:" in md and "Flagged: 1 row(s)." in md
+    # a flag fails the run on a published page, and is reported only on a draft
+    assert check_layout.contrast_failures(rows, {"p"}) == [
+        "contrast: p fig-a paper: scaffolding contrast +1491% (1.00 → 15.91)"]
+    assert check_layout.contrast_failures(rows, set()) == []
+    assert "(fails the run)" in check_layout.contrast_markdown(rows, [1440], {"p"})
+    assert "(draft: reported only)" in check_layout.contrast_markdown(rows, [1440], set())
+
+
+def test_is_published(tmp_path):
+    (tmp_path / "posts" / "held").mkdir(parents=True)
+    (tmp_path / "posts" / "held" / "index.qmd").write_text("---\ntitle: \"held\"\ndraft: true\n---\n")
+    (tmp_path / "about.qmd").write_text("---\ntitle: \"About\"\n---\n")
+    assert not check_layout.is_published("posts/held/index.html", tmp_path)
+    assert check_layout.is_published("about.html", tmp_path)
+    assert check_layout.is_published("posts/no-source/index.html", tmp_path)

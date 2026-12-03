@@ -14,7 +14,9 @@ and loads each page in headless Chromium (Playwright) at viewport widths of
 1440, 1180, 820, 390 and 360 px, in light mode and in dark mode. Dark mode is
 switched on the way a reader does it: by clicking the navbar toggle (opening
 the collapsed navbar first on narrow screens). Each load is a fresh browser
-context, so nothing carries over between widths or modes.
+context, so nothing carries over between widths or modes, with the system
+colour scheme set to light: a first visit follows the system setting
+(``respect-user-color-scheme`` in ``_quarto.yml``), so this pins light mode.
 
 What it measures, per page, width and mode:
 
@@ -87,8 +89,9 @@ of the brand's three data colours, at any alpha), scaffolding, or page text (a
 caption). It flags scaffolding more than 10% off its light-mode contrast, text
 below 4.5:1 in dark mode that is not below it in light mode, and a label halo
 that is not the colour of the background behind it. Faint lines are also
-listed with the contrast of 1, 5, 20 and 50 overlapping copies. The report is
-not a failure (yet).
+listed with the contrast of 1, 5, 20 and 50 overlapping copies. A flag on a
+published page (its source is not ``draft: true``) fails the run; on a draft
+it is reported only.
 
 It exits 1 if, on any page at any width or mode:
 
@@ -98,7 +101,8 @@ It exits 1 if, on any page at any width or mode:
   of the sweep;
 * MathJax 2 is on the page (a script tag, or ``.MathJax_SVG`` output);
 * plotly.js is loaded more than once;
-* the resize check finds a figure that does not return to its fresh layout.
+* the resize check finds a figure that does not return to its fresh layout;
+* the contrast report flags a colour on a published page.
 
 Console errors are reported but do not fail the run. Needs network access:
 pages load MathJax and plotly.js from their CDNs. Setup, once::
@@ -146,6 +150,15 @@ def default_pages(root: Path) -> list[str]:
     """Slugs of every post whose ``draft:`` is not true."""
     return [q.parent.name for q in sorted((root / "posts").glob("*/index.qmd"))
             if not is_draft(q)]
+
+
+def is_published(path: str, root: Path = REPO_ROOT) -> bool:
+    """Whether the page at the site-relative ``path`` is published: its source
+    (``posts/x/index.html`` from ``posts/x/index.qmd``, ``about.html`` from
+    ``about.qmd``) is not ``draft: true``. A page with no .qmd source counts as
+    published."""
+    qmd = root / Path(path).with_suffix(".qmd")
+    return not qmd.is_file() or not is_draft(qmd)
 
 
 def page_path(spec: str) -> tuple[str, str]:
@@ -1132,18 +1145,28 @@ def _on(e: dict | None) -> str:
     return f"`{e['fg']}` on `{e['bg']}`{halo}"
 
 
-def contrast_markdown(rows: list[dict], widths: list[int]) -> str:
-    """The contrast report: one table per page and figure, then the flags."""
+def contrast_failures(rows: list[dict], published: set[str]) -> list[str]:
+    """One failure for each flagged row on a published page (``published``:
+    page names); a flag on a draft is reported only."""
+    return [f"contrast: {r['page']} {r['figure']} {r['role']}: {'; '.join(r['flags'])} "
+            f"({_ratio(r['light'])} → {_ratio(r['dark'])})"
+            for r in rows if r["flags"] and r["page"] in published]
+
+
+def contrast_markdown(rows: list[dict], widths: list[int], published: set[str] | None = None) -> str:
+    """The contrast report: one table per page and figure, then the flags.
+    A flag on a page in ``published`` fails the run (all pages, if None)."""
     if not rows:
         return ""
-    lines = ["", "## Contrast in dark mode, against light mode (report only)", "",
+    lines = ["", "## Contrast in dark mode, against light mode", "",
              "WCAG 2 contrast of each colour a figure draws against what it is drawn on (the page, the "
              "figure's paper or plot area, an annotation's or label's own box), the colour composited "
              "at its effective alpha. A row merges identical elements; `n` is how many per load. "
              f"Flags: scaffolding more than {SCAFFOLD_TOLERANCE:.0%} off its light-mode contrast "
              "(unless it is lower only because it already has the most contrast its background allows); "
              f"text below {TEXT_MIN_CONTRAST}:1 in dark mode but not in light; a halo not the colour "
-             "of the background behind it.", ""]
+             "of the background behind it. A flag on a published page fails the run; on a draft it "
+             "is reported only.", ""]
     all_w = set(widths)
     for page in dict.fromkeys(r["page"] for r in rows):
         lines += [f"### {page}", ""]
@@ -1174,8 +1197,10 @@ def contrast_markdown(rows: list[dict], widths: list[int]) -> str:
     flagged = [r for r in rows if r["flags"]]
     lines += [f"Flagged: {len(flagged)} row(s).", ""]
     for r in flagged:
+        draft = published is not None and r["page"] not in published
         lines.append(f"- {r['page']} {r['figure']} {r['role']}: {'; '.join(r['flags'])} "
-                     f"({_ratio(r['light'])} → {_ratio(r['dark'])})")
+                     f"({_ratio(r['light'])} → {_ratio(r['dark'])})"
+                     + (" (draft: reported only)" if draft else " (fails the run)"))
     return "\n".join(lines) + "\n"
 
 
@@ -1414,8 +1439,9 @@ def main(argv: list[str] | None = None) -> int:
         (out / "contrast.json").write_text(json.dumps(
             dict(loads=[dict(page=l.page, width=l.width, mode=l.mode, **l.contrast) for l in loads],
                  rows=[dict(r, widths=sorted(r["widths"])) for r in crows]), indent=1))
+    published = {name for name, path in pages if is_published(path)}
     md = summary_markdown(loads) if loads else ""
-    md += contrast_markdown(crows, args.widths)
+    md += contrast_markdown(crows, args.widths, published)
     if swept:
         md += sweep_markdown(swept, 10)
     if resized:
@@ -1435,6 +1461,9 @@ def main(argv: list[str] | None = None) -> int:
     failures = [(l, f) for l in loads for f in l.failures]
     failures += [(None, f) for _, fails in resized.values() for f in fails]
     failures += [(None, f) for rows in swept.values() for r in rows for f in r["failures"]]
+    for f in contrast_failures(crows, published):
+        failures.append((None, f))
+        print(f, file=sys.stderr)
     n_sweep = sum(len(rows) for rows in swept.values())
     print(f"{len(failures)} failure(s) in {len(loads)} page load(s), the resize check"
           + (f" and {n_sweep} sweep load(s)" if swept else "") + f"; output in {out}", file=sys.stderr)

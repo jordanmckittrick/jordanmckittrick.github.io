@@ -67,6 +67,10 @@ format:
     theme:
       light: [cosmo, theme/fonts.scss, theme/listing.scss, theme/light.scss]
       dark:  [darkly, theme/fonts.scss, theme/listing.scss, theme/dark.scss]   # the moon toggle in the navbar switches these
+    # A first visit follows the reader's system setting (prefers-color-scheme);
+    # once the reader presses the toggle, their choice is kept in localStorage
+    # and wins over the system setting.
+    respect-user-color-scheme: true
     css: styles.css
     toc: true
     toc-depth: 3
