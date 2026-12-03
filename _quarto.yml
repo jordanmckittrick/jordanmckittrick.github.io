@@ -57,6 +57,13 @@ format:
     smooth-scroll: true
     grid:
       body-width: 920px
+    # Tells Dark Reader (the browser extension, and the copy bundled in Brave's
+    # Night Mode on iOS) to leave every page alone: the site has its own dark
+    # mode, and Dark Reader's recolouring of the figures makes some of their
+    # text vanish. tools/check_darkreader.py tests it.
+    include-in-header:
+      - text: |
+          <meta name="darkreader-lock">
     # Figure-caption helpers (styled in styles.css). Quarto 1.9 has no option
     # for either, so they run in the browser:
     #  1. bold the "Figure N:" prefix, and the "(a)"-style label on each

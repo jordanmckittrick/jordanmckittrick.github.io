@@ -67,6 +67,24 @@ pixel-diffs each plot against the fresh load's crop. Skip it with
 name in an earlier run and reports the number of differing pixels; nonzero
 diffs are written to ``plots-diff/``. The diff is a report, not a failure.
 
+The contrast report (in ``summary.md``, raw data in ``contrast.json``) lists,
+for each figure, every colour it draws in dark mode next to the same element's
+colour in light mode at the same width, each with its WCAG 2 contrast against
+what it is drawn on: the page, the figure's paper or plot area, or a box of
+its own (an annotation's, a hover label's, a label's background). Colours are
+composited at their effective alpha and rounded to 8 bits, as the browser
+paints them. It covers a Plotly figure's SVG (gridlines, ticks, titles, traces,
+shapes, annotations, and the hover box, read after a hover is triggered on
+it), its paper and mode bar; the simplex's overlay labels, readout, slider
+track and ticks; and any figure caption not in the body text colour (which
+includes the landing page's hand-built ``<figure>``). Each colour is data (one
+of the brand's three data colours, at any alpha), scaffolding, or page text (a
+caption). It flags scaffolding more than 10% off its light-mode contrast, text
+below 4.5:1 in dark mode that is not below it in light mode, and a label halo
+that is not the colour of the background behind it. Faint lines are also
+listed with the contrast of 1, 5, 20 and 50 overlapping copies. The report is
+not a failure (yet).
+
 It exits 1 if, on any page at any width or mode:
 
 * the page is wider than the viewport;
@@ -317,6 +335,308 @@ MEASURE_JS = """
 
 DARK_JS_STATE = "() => document.body.classList.contains('quarto-dark')"
 
+# Every colour a figure draws, and what it is drawn on, for the contrast report
+# (see ``contrast_report``). For each figure (the containers MEASURE_JS finds,
+# plus any hand-built <figure> outside them, such as the landing page's), it
+# lists one item per colour use:
+#
+# * a Plotly figure's SVG: gridlines, zero lines, tick text, titles, shapes,
+#   trace lines, fills, markers and text, annotations (text, box, border,
+#   arrow), and, after a hover is triggered on it, the hover box, its text and
+#   the spike line; plus its paper, and its mode bar's icons;
+# * overlay labels (``OVERLAY_LABELS``), and the simplex's readout border,
+#   slider track and slider ticks;
+# * a figure's caption, where its colour is not the body text's.
+#
+# Each item is [role, kind, colour, background stack, halo, sample text], where
+# kind is text, line or area; colour is the computed colour with its effective
+# alpha (fill- or stroke-opacity times every ancestor's opacity); the stack
+# runs from the page background up to the box directly behind the item (paper,
+# plot area, an annotation's box, a label's own background), each as rgba; and
+# halo is a label's first text-shadow colour. Python composites the stack and
+# computes the contrast. Hover is triggered last, after everything else is
+# read, and undone afterwards.
+CONTRAST_JS = r"""
+async ([overlaySel]) => {
+  const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const parse = (s) => {
+    if (!s || s === 'none' || s === 'transparent' || s.startsWith('url(')) return null;
+    let m = s.match(/^#([0-9a-f]{6})$/i);
+    if (m) return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)).concat([1]);
+    m = s.match(/^rgba?\(([^)]+)\)/);
+    if (m) {
+      const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+      return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+    }
+    m = s.match(/^color\(srgb\s+([^)]+)\)/);
+    if (m) {
+      const p = m[1].split(/[\s\/]+/).filter(Boolean).map(Number);
+      return [p[0] * 255, p[1] * 255, p[2] * 255, p.length > 3 ? p[3] : 1];
+    }
+    return null;
+  };
+  const withAlpha = (c, a) => c ? [c[0], c[1], c[2], c[3] * a] : null;
+  const pageBg = (() => {
+    for (const el of [document.body, document.documentElement]) {
+      const c = parse(getComputedStyle(el).backgroundColor);
+      if (c && c[3] > 0) return [c[0], c[1], c[2], 1];
+    }
+    return [255, 255, 255, 1];
+  })();
+  const bodyColor = getComputedStyle(document.body).color;
+  const center = (el) => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+  const inBox = (pt, b) => pt[0] >= b.left && pt[0] <= b.right && pt[1] >= b.top && pt[1] <= b.bottom;
+  const hidden = (el, stop) => {
+    for (let a = el; a && a !== stop; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (s.display === 'none' || s.visibility === 'hidden') return true;
+    }
+    return false;
+  };
+  const opacityChain = (el, stop) => {
+    let o = 1;
+    for (let a = el; a && a !== stop; a = a.parentElement) o *= +getComputedStyle(a).opacity;
+    return o;
+  };
+  const sample = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const haloOf = (s) => {
+    const t = s.textShadow;
+    if (!t || t === 'none') return null;
+    const m = t.match(/rgba?\([^)]+\)|color\(srgb[^)]+\)/);
+    return m ? parse(m[0]) : null;
+  };
+
+  // The figures: MEASURE_JS's containers, plus hand-built <figure>s outside them.
+  const containers = [...document.querySelectorAll('div[id^="fig-"]')];
+  document.querySelectorAll('.cell-output-display').forEach(d => {
+    if (!d.closest('div[id^="fig-"]') && d.querySelector('.plotly-graph-div, img')) containers.push(d);
+  });
+  const set = new Set(containers);
+  let handN = 0;
+  document.querySelectorAll('figure').forEach(f => {
+    if (![...set].some(c => c.contains(f))) { f.dataset.layoutFigure = 'figure-' + (++handN); containers.push(f); }
+  });
+  let cellN = 0;
+  const figId = (c) => c.id || c.dataset.layoutFigure || ('cell-' + (++cellN));
+
+  // One Plotly div: the layers behind a point (its paper, and the plot area's
+  // own background if the point is in a plot area), and its SVG items. Plotly
+  // draws no plot-area rect when plot_bgcolor equals the paper, so the plot
+  // areas come from the layout, not the DOM.
+  const plotlyLayers = (gd, pt) => {
+    const fl = gd._fullLayout;
+    const gb = gd.getBoundingClientRect();
+    const paper = parse(getComputedStyle(gd.querySelector('svg.main-svg')).backgroundColor);
+    const layers = paper && paper[3] > 0 ? [paper] : [];
+    for (const k of Object.keys(fl._plots || {})) {
+      const p = fl._plots[k], xa = p.xaxis, ya = p.yaxis;
+      if (!xa || !ya) continue;
+      const box = {left: gb.left + xa._offset, right: gb.left + xa._offset + xa._length,
+                   top: gb.top + ya._offset, bottom: gb.top + ya._offset + ya._length};
+      if (inBox(pt, box)) {
+        const pc = parse(fl.plot_bgcolor);
+        if (pc && pc[3] > 0) layers.push(pc);
+        break;
+      }
+    }
+    return layers;
+  };
+  const roleOf = (e) => {
+    if (e.closest('defs, clipPath, .draglayer, .zoomlayer, .menulayer, .selectionlayer')) return null;
+    if (e.closest('.hoverlayer')) {
+      if (e.closest('.spikeline')) return 'spike line';
+      if (e.tagName === 'text') return 'hover text';
+      if (e.closest('.legendpoints')) return 'hover swatch';
+      if (e.matches('.hovertext > path, .axistext > path, .legend rect.bg')) return 'hover box';
+      return null;
+    }
+    if (e.closest('.annotation')) {
+      if (e.closest('.annotation-arrow-g')) return 'annotation arrow';
+      if (e.tagName === 'text') return 'annotation text';
+      if (e.matches('rect.bg')) return 'annotation box';
+      return null;
+    }
+    if (e.closest('.gridlayer, .minor-gridlayer')) return 'gridline';
+    if (e.closest('.zerolinelayer, .zerolinelayer-above')) return 'zero line';
+    if (e.tagName === 'text' && e.closest('.g-gtitle')) return 'title';
+    if (e.tagName === 'text' && e.closest('[class*="title"]')) return 'axis title';
+    if (e.tagName === 'text' && e.closest('[class*="tick"]')) return 'tick text';
+    if (e.closest('.shapelayer')) return 'shape';
+    if (e.closest('.legend')) return e.tagName === 'text' ? 'legend text' : 'legend';
+    if (e.closest('.trace')) {
+      if (e.matches('path.js-line')) return 'trace line';
+      if (e.matches('path.js-fill')) return 'trace fill';
+      if (e.tagName === 'text') return 'trace text';
+      if (e.closest('.points')) return 'marker';
+      return null;
+    }
+    if (/lines-(above|below)/.test(e.getAttribute('class') || '')) return 'axis line';
+    return null;
+  };
+  const svgItems = (gd, hoverOnly) => {
+    const out = [];
+    const sel = hoverOnly ? '.hoverlayer path, .hoverlayer rect, .hoverlayer line, .hoverlayer text'
+                          : 'svg.main-svg path, svg.main-svg rect, svg.main-svg line, svg.main-svg text, svg.main-svg circle';
+    for (const e of gd.querySelectorAll(sel)) {
+      if (!hoverOnly && e.closest('.hoverlayer')) continue;
+      const role = roleOf(e);
+      if (!role) continue;
+      const b = e.getBoundingClientRect();
+      if (b.width === 0 && b.height === 0) continue;
+      if (hidden(e, gd)) continue;
+      const s = getComputedStyle(e);
+      const op = opacityChain(e, gd);
+      const pt = center(e);
+      let layers = plotlyLayers(gd, pt);
+      // Text in an annotation or a hover box sits on that box.
+      if (role === 'annotation text' || role === 'hover text') {
+        const box = role === 'annotation text'
+          ? e.closest('.annotation-text-g') && e.closest('.annotation-text-g').querySelector('rect.bg')
+          : (e.closest('.hovertext, .axistext') ? e.closest('.hovertext, .axistext').querySelector(':scope > path')
+             : e.closest('.legend') && e.closest('.legend').querySelector('rect.bg'));
+        if (box) {
+          const bs = getComputedStyle(box);
+          const bf = withAlpha(parse(bs.fill), +bs.fillOpacity * opacityChain(box, gd));
+          if (bf && bf[3] > 0) layers = layers.concat([bf]);
+        }
+      }
+      const txt = e.tagName === 'text';
+      // A path with no fill of its own (a gridline, an arrow's shaft) computes
+      // to SVG's default black fill, which paints nothing on a line: only a
+      // fill set on the element or an ancestor counts.
+      let filled = txt;
+      for (let a = e; !filled && a && a !== gd; a = a.parentElement) filled = !!(a.style && a.style.fill) || a.hasAttribute('fill');
+      const fill = filled ? withAlpha(parse(s.fill), +s.fillOpacity * op) : null;
+      const stroke = parseFloat(s.strokeWidth) > 0 ? withAlpha(parse(s.stroke), +s.strokeOpacity * op) : null;
+      // Names for the fill and the stroke of shapes that have both.
+      const asFill = {'annotation box': 'annotation box', 'hover box': 'hover box', 'marker': 'marker',
+                      'trace fill': 'trace fill', 'hover swatch': 'hover swatch',
+                      'annotation arrow': 'annotation arrowhead'};
+      const asStroke = {'annotation box': 'annotation border', 'hover box': 'hover border',
+                        'marker': 'marker outline', 'trace fill': 'trace fill edge'};
+      if (fill && fill[3] > 0) {
+        out.push([txt ? role : (asFill[role] || role + ' fill'), txt ? 'text' : 'area', fill, layers, null,
+                  txt ? sample(e) : '']);
+      }
+      if (stroke && stroke[3] > 0 && !txt) out.push([asStroke[role] || role, 'line', stroke, layers, null, '']);
+    }
+    return out;
+  };
+
+  const figs = [];
+  const hoverTargets = [];
+  for (const c of containers) {
+    const id = figId(c);
+    const items = [];
+    const gds = [...c.querySelectorAll('.plotly-graph-div')];
+    for (const gd of gds) {
+      if (!gd._fullLayout) continue;
+      const paper = parse(getComputedStyle(gd.querySelector('svg.main-svg')).backgroundColor);
+      if (paper && paper[3] > 0) items.push(['paper', 'area', paper, [], null, '']);
+      items.push(...svgItems(gd, false));
+      // The mode bar (shown on hover, so its opacity is ignored here).
+      const mb = gd.querySelector('.modebar');
+      if (mb && !hidden(mb, gd)) {
+        const grp = mb.querySelector('.modebar-group');
+        const mbg = grp ? parse(getComputedStyle(grp).backgroundColor) : null;
+        const icon = mb.querySelector('.modebar-btn:not(.active) path');
+        const layers = plotlyLayers(gd, [-1e6, -1e6]).concat(mbg && mbg[3] > 0 ? [mbg] : []);
+        if (icon) {
+          const s = getComputedStyle(icon);
+          items.push(['mode bar icon', 'area', withAlpha(parse(s.fill), +s.fillOpacity), layers, null, '']);
+        }
+        if (mbg && mbg[3] > 0) items.push(['mode bar', 'area', mbg, plotlyLayers(gd, [-1e6, -1e6]), null, '']);
+      }
+      if (gd._fullLayout.hovermode !== false) hoverTargets.push([id, gd]);
+    }
+    // HTML overlay labels and the simplex's other HTML scaffolding.
+    // What an HTML element sits on: the Plotly figure, where its centre is over
+    // the plot div (labels are siblings of the plot, not inside it), then any
+    // background of its own or of an ancestor inside the figure.
+    const gd0 = gds[0];
+    const htmlLayers = (el, self = true) => {
+      const pt = center(el);
+      let layers = [];
+      if (gd0 && gd0._fullLayout && inBox(pt, gd0.getBoundingClientRect())) layers = plotlyLayers(gd0, pt);
+      const chain = [];
+      for (let a = self ? el : el.parentElement; a && a !== c.parentElement; a = a.parentElement) {
+        const bg = parse(getComputedStyle(a).backgroundColor);
+        if (bg && bg[3] > 0) chain.unshift(withAlpha(bg, opacityChain(a, c.parentElement)));
+      }
+      return layers.concat(chain);
+    };
+    for (const el of c.querySelectorAll(overlaySel)) {
+      const b = el.getBoundingClientRect();
+      if (b.width === 0 || b.height === 0 || hidden(el, c.parentElement)) continue;
+      const s = getComputedStyle(el);
+      const op = opacityChain(el, c.parentElement);
+      if (op === 0) continue;
+      const cls = el.classList;
+      const role = cls.contains('simplex-contour-label') ? 'contour label'
+        : cls.contains('simplex-readout') ? 'readout text'
+        : cls.contains('simplex-landmark') ? 'slider landmark label'
+        : cls.contains('simplex-q-label') ? 'slider Q label'
+        : cls.contains('simplex-thumb-label') ? 'slider thumb label' : 'overlay label';
+      // A label's own background is what it sits on, not a colour it draws.
+      const layers = htmlLayers(el);
+      items.push([role, 'text', withAlpha(parse(s.color), op), layers, haloOf(s), sample(el)]);
+      if (role === 'readout text') {
+        const bc = withAlpha(parse(s.borderTopColor), op);
+        if (bc && parseFloat(s.borderTopWidth) > 0) items.push(['readout border', 'line', bc, htmlLayers(el, false), null, '']);
+        const bg = parse(s.backgroundColor);
+        if (bg && bg[3] > 0) items.push(['readout box', 'area', withAlpha(bg, op), htmlLayers(el, false), null, '']);
+      }
+      if (role === 'contour label') {
+        const bg = parse(s.backgroundColor);
+        if (bg && bg[3] > 0) items.push(['contour label box', 'area', withAlpha(bg, op), htmlLayers(el, false), null, '']);
+      }
+    }
+    for (const wrap of c.querySelectorAll('.simplex-slider-wrap')) {
+      const layers = htmlLayers(wrap);
+      const tr = parse(getComputedStyle(wrap, '::before').backgroundColor);
+      if (tr) items.push(['slider track', 'line', tr, layers, null, '']);
+      for (const t of wrap.querySelectorAll('.simplex-tick')) {
+        const s = getComputedStyle(t);
+        items.push(['slider tick', 'area', parse(s.backgroundColor), layers, null, '']);
+        items.push(['slider tick ring', 'line', parse(s.borderTopColor), layers, null, '']);
+      }
+    }
+    for (const cap of c.querySelectorAll('figcaption')) {
+      const s = getComputedStyle(cap);
+      if (s.color === bodyColor || hidden(cap, c.parentElement)) continue;
+      items.push(['caption', 'text', withAlpha(parse(s.color), opacityChain(cap, c.parentElement)),
+                  htmlLayers(cap), haloOf(s), sample(cap)]);
+    }
+    figs.push({id, items});
+  }
+
+  // Hover: one point per Plotly figure, its box read, then undone. The hover
+  // is sent as a cursor position (over a point of the first hoverable trace),
+  // as a mouse would, so the figure's own hovermode draws it: a list of points
+  // would get plotly.js's per-point labels whatever the hovermode.
+  for (const [id, gd] of hoverTargets) {
+    const fd = gd._fullData || [];
+    const ci = fd.findIndex(t => t.visible === true && t.hoverinfo !== 'skip' && t.x && t.x.length > 0 &&
+                                (t.mode || '').match(/lines|markers/));
+    if (ci < 0 || !window.Plotly || !Plotly.Fx) continue;
+    const t = fd[ci];
+    const sp = (t.xaxis || 'x') + (t.yaxis || 'y');
+    const pl = gd._fullLayout._plots[sp];
+    if (!pl) continue;
+    const pn = Math.floor((t.x.length - 1) * 0.6);
+    try {
+      Plotly.Fx.hover(gd, {xpx: pl.xaxis.c2p(pl.xaxis.d2c(t.x[pn])), ypx: pl.yaxis.c2p(pl.yaxis.d2c(t.y[pn]))}, sp);
+      await frame();
+      const items = svgItems(gd, true);
+      figs.find(f => f.id === id).items.push(...items);
+    } catch (e) {}
+    try { Plotly.Fx.unhover(gd); } catch (e) {}
+    await frame();
+  }
+  return {page_bg: pageBg, figures: figs};
+}
+"""
+
 # Pin a figure's plot to the top of the viewport, for a crop that can be
 # compared pixel for pixel with the same plot from another build. In place, a
 # plot's pixels depend on where it sits on the page, not only on what is in it:
@@ -371,6 +691,7 @@ class Load:
     data: dict = field(default_factory=dict)
     console_errors: list[str] = field(default_factory=list)
     failures: list[str] = field(default_factory=list)
+    contrast: dict = field(default_factory=dict)
 
 
 def _switch_to_dark(page) -> None:
@@ -450,6 +771,8 @@ def measure(browser, base_url: str, name: str, path: str, width: int, mode: str,
         load.data = page.evaluate(MEASURE_JS, [TOLERANCE_PX, OVERLAY_LABELS])
         if shots:
             _shoot(page, load, out, load.data["figures"], load.data["column"], load.data["scrollWidth"])
+        # Last: it triggers a hover on each Plotly figure.
+        load.contrast = page.evaluate(CONTRAST_JS, [OVERLAY_LABELS])
     finally:
         ctx.close()
 
@@ -637,6 +960,200 @@ def resize_check(browser, base_url: str, name: str, path: str, loads: list[Load]
     finally:
         ctx.close()
     return log, failures
+
+
+# --------------------------------------------------------------------------- #
+#  Contrast: each figure's colours in dark mode, against light mode
+# --------------------------------------------------------------------------- #
+# The brand's data colours (blogkit.brand_plotly: HERO, SECONDARY, ACCENT). A
+# colour use is data if its colour, alpha aside, is one of these; everything
+# else a figure draws is scaffolding.
+DATA_COLORS = {"#7575f7": "periwinkle", "#84cc16": "lime", "#f4511e": "orange"}
+SCAFFOLD_TOLERANCE = 0.10      # scaffolding keeps its light-mode contrast within 10%
+TEXT_MIN_CONTRAST = 4.5        # WCAG 2 AA, normal text
+OVERLAPS = (1, 5, 20, 50)      # stacked copies of a faint line, for the overlap table
+FAINT_ALPHA = 0.25             # a line at or below this alpha is reported with its overlaps
+
+
+def composite(fg, bg) -> tuple[int, int, int]:
+    """``fg`` (r, g, b, alpha in 0-1) drawn over the opaque ``bg`` (r, g, b), in sRGB,
+    rounded to 8 bits per channel as the browser paints it (so ink at 55% on
+    white is #828285, 3.83:1, not the unrounded 3.82:1)."""
+    a = fg[3] if len(fg) > 3 else 1.0
+    return tuple(int(a * f + (1 - a) * b + 0.5) for f, b in zip(fg[:3], bg[:3]))
+
+
+def flatten(page_bg, layers) -> tuple[float, float, float]:
+    """The opaque colour of the page background with ``layers`` drawn over it in order."""
+    c = tuple(page_bg[:3])
+    for layer in layers:
+        c = composite(layer, c)
+    return c
+
+
+def relative_luminance(rgb) -> float:
+    def lin(v):
+        v /= 255.0
+        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (lin(float(v)) for v in rgb[:3])
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast_ratio(a, b) -> float:
+    """WCAG 2 contrast ratio of two opaque colours, 1 to 21."""
+    la, lb = relative_luminance(a), relative_luminance(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def hex_of(rgb) -> str:
+    return "#" + "".join(f"{min(255, max(0, round(v))):02x}" for v in rgb[:3])
+
+
+def color_label(rgba) -> str:
+    """``#rrggbb``, with `` @alpha`` when the colour is not opaque."""
+    if rgba is None:
+        return "-"
+    a = rgba[3] if len(rgba) > 3 else 1.0
+    return hex_of(rgba) + ("" if a >= 0.9995 else f" @{a:.3g}")
+
+
+def color_class(rgba, role: str = "") -> str:
+    """'data' for a brand data colour (at any alpha); 'page text' for a caption,
+    which is the page's text (the theme's, or its own) rather than something the
+    figure draws; else 'scaffolding'."""
+    if role == "caption":
+        return "page text"
+    return "data" if hex_of(rgba) in DATA_COLORS else "scaffolding"
+
+
+def evaluate_item(page_bg, item) -> dict:
+    """One colour use from CONTRAST_JS, with its background flattened and its contrast."""
+    role, kind, fg, layers, halo, text = item
+    bg = flatten(page_bg, layers)
+    out = dict(role=role, kind=kind, cls=color_class(fg, role), fg=color_label(fg), bg=hex_of(bg),
+               alpha=fg[3], contrast=contrast_ratio(composite(fg, bg), bg), text=text,
+               halo=color_label(halo) if halo else None)
+    out["halo_matches_bg"] = None if not halo else hex_of(composite(halo, bg)) == hex_of(bg)
+    if kind == "line" and fg[3] <= FAINT_ALPHA:
+        out["overlaps"] = [contrast_ratio(composite((*fg[:3], 1 - (1 - fg[3]) ** n), bg), bg) for n in OVERLAPS]
+    return out
+
+
+def contrast_flags(light: dict | None, dark: dict | None) -> list[str]:
+    """What the report flags for one colour use (the light and dark evaluations)."""
+    if not light or not dark:
+        return ["no counterpart in " + ("dark" if light else "light") + " mode"]
+    flags = []
+    if light["cls"] == "scaffolding":
+        change = dark["contrast"] / light["contrast"] - 1
+        if abs(change) > SCAFFOLD_TOLERANCE:
+            flags.append(f"scaffolding contrast {change:+.0%}")
+    if dark["kind"] == "text" and dark["contrast"] < TEXT_MIN_CONTRAST <= light["contrast"]:
+        flags.append(f"text below {TEXT_MIN_CONTRAST}:1")
+    if dark["halo_matches_bg"] is False:
+        flags.append("halo ≠ background")
+    return flags
+
+
+def contrast_rows(loads: list[Load]) -> list[dict]:
+    """Every colour use in dark mode, paired with the same element in light mode.
+
+    Pairs the light and dark loads of each page at each width; within a figure
+    an element is matched by its role and its order among elements of that
+    role (the two loads have the same DOM). Identical pairs are merged across
+    elements and widths, with a count and the widths they occur at.
+    """
+    by = {(l.page, l.width, l.mode): l for l in loads if l.contrast}
+    rows: dict[tuple, dict] = {}
+    for (page, width, mode), light in by.items():
+        dark = by.get((page, width, "dark"))
+        if mode != "light" or dark is None:
+            continue
+        lfigs = {f["id"]: f["items"] for f in light.contrast["figures"]}
+        dfigs = {f["id"]: f["items"] for f in dark.contrast["figures"]}
+        for fid in dict.fromkeys(list(lfigs) + list(dfigs)):
+            def keyed(items, page_bg):
+                seen: dict[str, int] = {}
+                out = {}
+                for it in items or []:
+                    n = seen[it[0]] = seen.get(it[0], -1) + 1
+                    out[(it[0], n)] = evaluate_item(page_bg, it)
+                return out
+            L = keyed(lfigs.get(fid), light.contrast["page_bg"])
+            D = keyed(dfigs.get(fid), dark.contrast["page_bg"])
+            per_width: dict[tuple, int] = {}
+            for k in dict.fromkeys(list(L) + list(D)):
+                l, d = L.get(k), D.get(k)
+                ref = l or d
+                key = (page, fid, ref["role"], ref["cls"], ref["kind"],
+                       l and l["fg"], l and l["bg"], l and l["halo"],
+                       d and d["fg"], d and d["bg"], d and d["halo"])
+                per_width[key] = per_width.get(key, 0) + 1
+                if key not in rows:
+                    rows[key] = dict(page=page, figure=fid, role=ref["role"], cls=ref["cls"], kind=ref["kind"],
+                                     light=l, dark=d, flags=contrast_flags(l, d), widths=set(), count=0,
+                                     text=(l or d)["text"])
+            for key, n in per_width.items():
+                rows[key]["widths"].add(width)
+                rows[key]["count"] = max(rows[key]["count"], n)
+    return list(rows.values())
+
+
+def _ratio(e: dict | None) -> str:
+    return "-" if not e else f"{e['contrast']:.2f}"
+
+
+def _on(e: dict | None) -> str:
+    if not e:
+        return "-"
+    halo = f", halo {e['halo']}" if e.get("halo") else ""
+    return f"`{e['fg']}` on `{e['bg']}`{halo}"
+
+
+def contrast_markdown(rows: list[dict], widths: list[int]) -> str:
+    """The contrast report: one table per page and figure, then the flags."""
+    if not rows:
+        return ""
+    lines = ["", "## Contrast in dark mode, against light mode (report only)", "",
+             "WCAG 2 contrast of each colour a figure draws against what it is drawn on (the page, the "
+             "figure's paper or plot area, an annotation's or label's own box), the colour composited "
+             "at its effective alpha. A row merges identical elements; `n` is how many per load. "
+             f"Flags: scaffolding more than {SCAFFOLD_TOLERANCE:.0%} off its light-mode contrast; "
+             f"text below {TEXT_MIN_CONTRAST}:1 in dark mode but not in light; a halo not the colour "
+             "of the background behind it.", ""]
+    all_w = set(widths)
+    for page in dict.fromkeys(r["page"] for r in rows):
+        lines += [f"### {page}", ""]
+        for fid in dict.fromkeys(r["figure"] for r in rows if r["page"] == page):
+            mine = [r for r in rows if r["page"] == page and r["figure"] == fid]
+            lines += [f"{fid}:", "",
+                      "| role | class | light | contrast | dark | contrast | change | widths | n | flags |",
+                      "|:--|:--|:--|--:|:--|--:|--:|:--|--:|:--|"]
+            for r in mine:
+                l, d = r["light"], r["dark"]
+                change = f"{d['contrast'] / l['contrast'] - 1:+.0%}" if l and d else "-"
+                ws = "all" if r["widths"] >= all_w else ", ".join(map(str, sorted(r["widths"], reverse=True)))
+                what = r["role"] + (f" ({r['text']!r})" if r["text"] and r["kind"] == "text" and r["count"] == 1 else "")
+                lines.append(f"| {what} | {r['cls']} | {_on(l)} | {_ratio(l)} | {_on(d)} | {_ratio(d)} "
+                             f"| {change} | {ws} | {r['count']} | {'; '.join(r['flags'])} |")
+            lines.append("")
+        faint = [r for r in rows if r["page"] == page and r["light"] and r["light"].get("overlaps")]
+        if faint:
+            lines += ["Faint lines: contrast of n stacked copies, at alpha 1 − (1 − a)ⁿ "
+                      f"(n = {', '.join(map(str, OVERLAPS))}), light → dark. (The browser stacks "
+                      "copies one at a time, rounding each to 8 bits, so many copies come out a "
+                      "little lower: 50 of post 1's paths are 5.68:1 on white, not 5.77.)", ""]
+            for r in faint:
+                lo = " / ".join(f"{c:.2f}" for c in r["light"]["overlaps"])
+                do = " / ".join(f"{c:.2f}" for c in r["dark"]["overlaps"]) if r["dark"] and r["dark"].get("overlaps") else "-"
+                lines.append(f"- {r['figure']} {r['role']} `{r['light']['fg']}`: {lo} → {do}")
+            lines.append("")
+    flagged = [r for r in rows if r["flags"]]
+    lines += [f"Flagged: {len(flagged)} row(s).", ""]
+    for r in flagged:
+        lines.append(f"- {r['page']} {r['figure']} {r['role']}: {'; '.join(r['flags'])} "
+                     f"({_ratio(r['light'])} → {_ratio(r['dark'])})")
+    return "\n".join(lines) + "\n"
 
 
 # --------------------------------------------------------------------------- #
@@ -867,7 +1384,13 @@ def main(argv: list[str] | None = None) -> int:
               failures=l.failures, **l.data) for l in loads], indent=1))
     if swept:
         (out / "sweep.json").write_text(json.dumps(swept, indent=1))
+    crows = contrast_rows(loads)
+    if loads:
+        (out / "contrast.json").write_text(json.dumps(
+            dict(loads=[dict(page=l.page, width=l.width, mode=l.mode, **l.contrast) for l in loads],
+                 rows=[dict(r, widths=sorted(r["widths"])) for r in crows]), indent=1))
     md = summary_markdown(loads) if loads else ""
+    md += contrast_markdown(crows, args.widths)
     if swept:
         md += sweep_markdown(swept, 10)
     if resized:

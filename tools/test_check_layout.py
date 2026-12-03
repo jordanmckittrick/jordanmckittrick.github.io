@@ -74,3 +74,82 @@ def test_diff_against(tmp_path):
     assert res["same.png"] == "identical"
     assert res["changed.png"].startswith("1 pixel(s) differ (max channel delta 5)")
     assert res["resized.png"].startswith("size differs")
+
+
+# --------------------------------------------------------------------------- #
+#  Contrast
+# --------------------------------------------------------------------------- #
+def test_contrast_ratio_known_values():
+    cr = check_layout.contrast_ratio
+    assert round(cr((255, 255, 255), (0, 0, 0)), 2) == 21.0
+    assert round(cr((0x1c, 0x1c, 0x22), (255, 255, 255)), 2) == 16.95     # ink on white
+    assert round(cr((255, 255, 255), (0x22, 0x22, 0x22)), 2) == 15.91     # white on the dark page
+    assert round(cr((0x84, 0xcc, 0x16), (0x22, 0x22, 0x22)), 2) == 8.05   # lime on the dark page
+    assert cr((10, 20, 30), (200, 100, 50)) == cr((200, 100, 50), (10, 20, 30))
+
+
+def test_composite_rounds_like_the_browser():
+    # ink at 55% on white paints as #828285: 3.83:1, where unrounded maths gives 3.82
+    assert check_layout.composite((28, 28, 34, 0.55), (255, 255, 255)) == (0x82, 0x82, 0x85)
+    assert check_layout.flatten((255, 255, 255, 1), []) == (255, 255, 255)
+    assert check_layout.flatten((255, 255, 255, 1), [(0, 0, 0, 1), (255, 255, 255, 0.5)]) == (128, 128, 128)
+
+
+def test_color_label_and_class():
+    assert check_layout.color_label((117, 117, 247, 1)) == "#7575f7"
+    assert check_layout.color_label((91, 95, 102, 0.06)) == "#5b5f66 @0.06"
+    assert check_layout.color_class((117, 117, 247, 0.13)) == "data"           # the band
+    assert check_layout.color_class((91, 95, 102, 1)) == "scaffolding"
+    assert check_layout.color_class((91, 95, 102, 1), "caption") == "page text"
+
+
+def _item(role, kind, fg, layers=(), halo=None):
+    return [role, kind, list(fg), [list(x) for x in layers], halo and list(halo), ""]
+
+
+def test_contrast_flags():
+    white, dark = (255, 255, 255, 1), (34, 34, 34, 1)
+    ev, flags = check_layout.evaluate_item, check_layout.contrast_flags
+    light = ev(white, _item("tick text", "text", (91, 95, 102, 1)))
+    # tick text on the dark page, unchanged: off by far more than 10%, and below 4.5:1
+    assert flags(light, ev(dark, _item("tick text", "text", (91, 95, 102, 1)))) == [
+        "scaffolding contrast -61%", "text below 4.5:1"]
+    # remapped to #a5a5a5: same contrast, within 1%
+    assert flags(light, ev(dark, _item("tick text", "text", (0xa5, 0xa5, 0xa5, 1)))) == []
+    # on a white paper in dark mode: nothing changes
+    assert flags(light, ev(dark, _item("tick text", "text", (91, 95, 102, 1), [white]))) == []
+    # data colours keep their hue, whatever their contrast does
+    lime_l = ev(white, _item("trace line", "line", (132, 204, 22, 1)))
+    assert flags(lime_l, ev(dark, _item("trace line", "line", (132, 204, 22, 1)))) == []
+    # a white halo on the dark page
+    label_l = ev(white, _item("overlay label", "text", (28, 28, 34, 1), halo=(255, 255, 255, 1)))
+    label_d = ev(dark, _item("overlay label", "text", (255, 255, 255, 1), halo=(255, 255, 255, 1)))
+    assert flags(label_l, label_d) == ["halo ≠ background"]
+    assert flags(light, None) == ["no counterpart in dark mode"]
+
+
+def test_faint_line_overlaps():
+    # post 1's spaghetti: 20 overlapping paths reach 3.32:1 on white
+    e = check_layout.evaluate_item((255, 255, 255, 1), _item("trace line", "line", (91, 95, 102, 0.06)))
+    assert [round(c, 2) for c in e["overlaps"]] == [1.09, 1.48, 3.32, 5.77]
+    opaque = check_layout.evaluate_item((255, 255, 255, 1), _item("trace line", "line", (91, 95, 102, 1)))
+    assert "overlaps" not in opaque
+
+
+def test_contrast_rows_pair_light_with_dark():
+    def load(mode, page_bg, items):
+        l = check_layout.Load("p", 1440, mode)
+        l.contrast = {"page_bg": list(page_bg), "figures": [{"id": "fig-a", "items": items}]}
+        return l
+    light = load("light", (255, 255, 255, 1), [_item("gridline", "line", (0xe9, 0xeb, 0xef, 1))] * 3
+                 + [_item("paper", "area", (255, 255, 255, 1))])
+    dark = load("dark", (34, 34, 34, 1), [_item("gridline", "line", (0x30, 0x30, 0x30, 1))] * 3
+                + [_item("paper", "area", (255, 255, 255, 1))])
+    rows = check_layout.contrast_rows([light, dark])
+    grid = next(r for r in rows if r["role"] == "gridline")
+    assert grid["count"] == 3 and grid["widths"] == {1440} and grid["flags"] == []
+    assert grid["light"]["fg"] == "#e9ebef" and grid["dark"]["fg"] == "#303030"
+    paper = next(r for r in rows if r["role"] == "paper")
+    assert paper["flags"] == ["scaffolding contrast +1491%"]       # a white box on the dark page
+    md = check_layout.contrast_markdown(rows, [1440])
+    assert "fig-a:" in md and "Flagged: 1 row(s)." in md
