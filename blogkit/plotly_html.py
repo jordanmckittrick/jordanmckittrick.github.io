@@ -359,6 +359,37 @@ def _dark_spec(fig_dict: dict, dark: dict | None, roles) -> dict:
     }
 
 
+def role_edits(fig_dict: dict, roles) -> dict:
+    """Dark mode's colour edits, for a figure whose HTML :func:`figure_html` does
+    not write (Stranded's simplex writes its own): every colour the figure sets
+    to one of ``roles``' light values, with the role's dark value.
+
+    ``traces`` is laid out like :func:`_dark_spec`'s: for each attribute, the
+    traces it changes on (``indices``) and its light (``off``) and dark (``on``)
+    value on each. ``layout`` maps each layout attribute string to
+    ``[light, dark]``; the template and ``meta`` are left alone, and so are
+    layout arrays (annotations, shapes), which such a figure would have to
+    handle itself.
+    """
+    cmap = {r.light: r.dark for r in roles}
+
+    def swap(value):
+        return [cmap.get(x, x) for x in value] if isinstance(value, list) else cmap.get(value, value)
+
+    edits: dict[str, dict[int, tuple]] = {}
+    for i, trace in enumerate(fig_dict.get("data", [])):
+        for path, value in _color_paths(trace):
+            if swap(value) != value:
+                edits.setdefault(path, {})[i] = (value, swap(value))
+    traces = {attr: {"indices": sorted(e), "off": [e[i][0] for i in sorted(e)],
+                     "on": [e[i][1] for i in sorted(e)]}
+              for attr, e in sorted(edits.items())}
+    layout = {k: v for k, v in fig_dict.get("layout", {}).items() if k not in ("template", "meta")}
+    return {"traces": traces,
+            "layout": {path: [value, swap(value)] for path, value in _color_paths(layout)
+                       if swap(value) != value}}
+
+
 def _figure_spec(fig_dict: dict, compact: dict | None, fit_column: bool,
                  dark: dict | None, roles) -> dict:
     """What the switching script needs for one figure: the touch interaction,

@@ -7,6 +7,7 @@ Usage::
     uv run python tools/check_layout.py --pages shannons-demon stranded
     uv run python tools/check_layout.py --out _layout/after --diff-against _layout/before
     uv run python tools/check_layout.py --sweep-only --pages stranded   # every 10 px, 320-1440
+    uv run python tools/check_layout.py --sweep-only --modes dark       # the sweep in one mode
 
 It serves ``_site/`` (build it first: ``uv run quarto render``) on a local port
 and loads each page in headless Chromium (Playwright) at viewport widths of
@@ -50,11 +51,15 @@ git-ignored):
 
 The width sweep (``--sweep``, or ``--sweep-only``) loads each page afresh at
 every viewport width from 320 to 1440 px in steps of 10 (``SWEEP_WIDTHS``), in
-light mode, and measures only: no screenshots. It applies the same width
-checks as above (page width; plot, caption and overlay labels inside the
-column), so a band of widths between the five fixed ones can't hide a failure,
-and reports the failing widths as bands. It takes several minutes, so it is
-not part of the default run.
+each mode of ``--modes`` (both, by default), and measures only: no
+screenshots. It applies the same width checks as above (page width; plot,
+caption and overlay labels inside the column), so a band of widths between the
+five fixed ones can't hide a failure, and reports the failing widths as bands.
+Dark mode is loaded as a returning reader's saved choice loads it, with
+Quarto's ``quarto-color-scheme`` key set in localStorage before the page loads,
+so the sweep also covers each figure's first draw in dark mode (the five fixed
+widths cover the toggle). It takes several minutes per mode, so it is not part
+of the default run.
 
 The resize check loads each page at the widest width, resizes the viewport
 down through the other widths and back up, and compares every figure's plot
@@ -820,15 +825,23 @@ def bands(widths: list[int], step: int) -> str:
     return ", ".join(f"{r[0]}–{r[-1]}" if len(r) > 1 else f"{r[0]}" for r in runs)
 
 
-def sweep(browser, base_url: str, name: str, path: str, widths) -> list[dict]:
-    """Load one page afresh at each width (light mode) and apply the width checks.
+# Quarto's saved colour-scheme choice: "alternate" is the dark theme.
+DARK_INIT_JS = "try { localStorage.setItem('quarto-color-scheme', 'alternate'); } catch (e) {}"
+LIGHT_INIT_JS = "try { localStorage.removeItem('quarto-color-scheme'); } catch (e) {}"
 
-    One browser context per page, so plotly.js and MathJax come from its HTTP
-    cache after the first load; each width is a new page. Returns, per width,
-    the viewport and column widths and the failures.
+
+def sweep(browser, base_url: str, name: str, path: str, widths, mode: str = "light") -> list[dict]:
+    """Load one page afresh at each width, in one mode, and apply the width checks.
+
+    One browser context per page and mode, so plotly.js and MathJax come from
+    its HTTP cache after the first load; each width is a new page. Dark mode is
+    the saved choice in localStorage, set before each load (see the module
+    docstring). Returns, per width, the viewport and column widths and the
+    failures.
     """
     ctx = browser.new_context(viewport={"width": widths[0], "height": VIEWPORT_HEIGHT},
                               device_scale_factor=1, color_scheme="light")
+    ctx.add_init_script(DARK_INIT_JS if mode == "dark" else LIGHT_INIT_JS)
     rows = []
     try:
         for w in widths:
@@ -844,8 +857,11 @@ def sweep(browser, base_url: str, name: str, path: str, widths) -> list[dict]:
             finally:
                 page.close()
             col = d["column"]
-            rows.append(dict(width=w, column=round(col["right"] - col["left"], 1) if col else None,
-                             scrollWidth=d["scrollWidth"], failures=width_failures(d), errors=errors,
+            fails = width_failures(d)
+            if bool(d.get("dark")) != (mode == "dark"):
+                fails.insert(0, f"loaded in {'dark' if d.get('dark') else 'light'} mode, not {mode}")
+            rows.append(dict(width=w, mode=mode, column=round(col["right"] - col["left"], 1) if col else None,
+                             scrollWidth=d["scrollWidth"], failures=fails, errors=errors,
                              figures={f["id"]: dict(plot=f["plot"], caption=f["caption"], labels=f["labels"],
                                                     labels_outside=f["labels_outside"])
                                       for f in d["figures"]}))
@@ -856,7 +872,7 @@ def sweep(browser, base_url: str, name: str, path: str, widths) -> list[dict]:
 
 def sweep_markdown(results: dict[str, list[dict]], step: int) -> str:
     lines = ["", "## Width sweep", "",
-             f"Fresh loads every {step} px, light mode, measurements only.", ""]
+             f"Fresh loads every {step} px, in each mode, measurements only.", ""]
     for name, rows in results.items():
         bad = [r for r in rows if r["failures"]]
         lines.append(f"{name}: {len(rows)} widths, {rows[0]['width']}–{rows[-1]['width']} px: "
@@ -1341,7 +1357,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="skip resizing each page down through the widths and back")
     ap.add_argument("--sweep", action="store_true",
                     help="also load each page at every width from 320 to 1440 px in 10 px steps "
-                         "(light mode, measurements only); takes several minutes")
+                         "(in each of --modes, measurements only); takes several minutes per mode")
     ap.add_argument("--sweep-only", action="store_true", help="run only the width sweep")
     args = ap.parse_args(argv)
 
@@ -1363,10 +1379,12 @@ def main(argv: list[str] | None = None) -> int:
         try:
             if args.sweep or args.sweep_only:
                 for name, path in pages:
-                    swept[name] = sweep(browser, srv.url, name, path, list(SWEEP_WIDTHS))
-                    bad = [r["width"] for r in swept[name] if r["failures"]]
-                    print(f"{name} sweep: " + ("ok" if not bad else f"fails at {bands(bad, 10)} px"),
-                          file=sys.stderr)
+                    for m in args.modes:
+                        key = f"{name} ({m})"
+                        swept[key] = sweep(browser, srv.url, name, path, list(SWEEP_WIDTHS), m)
+                        bad = [r["width"] for r in swept[key] if r["failures"]]
+                        print(f"{key} sweep: " + ("ok" if not bad else f"fails at {bands(bad, 10)} px"),
+                              file=sys.stderr)
             for name, path in ([] if args.sweep_only else pages):
                 for w in args.widths:
                     for m in args.modes:

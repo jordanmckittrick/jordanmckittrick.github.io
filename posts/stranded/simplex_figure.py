@@ -30,7 +30,9 @@ example is baked in. Colour follows ``_brand.yml``: orange ("look here") for
 ``q~`` and ``m~``, navy (neutral-but-coloured) for the KL contour family, and
 ink (scaffolding) for ``Q``, ``M_wstar`` and the moving pair ``q``/``m`` -- with
 the pointers from ``p`` (dashed to ``q*`` and ``m``, dotted to ``q``) and the
-triangle frame a reduced-opacity tint of ink.
+triangle frame a reduced-opacity tint of ink. In the site's dark mode the data
+colours stay and the scaffolding (ink, paper, the tint, the contours and their
+labels) takes each role's dark value; see "Figure styling" below.
 """
 
 from __future__ import annotations
@@ -44,7 +46,9 @@ import scipy.optimize as opt
 # Importing the brand module registers "plotly_white+blog" as the default
 # template (font, ink, paper, gridless neutrals) and gives us the semantic
 # palette. HERO is the house periwinkle, ACCENT the burnt orange.
-from blogkit.brand_plotly import HERO, SECONDARY, ACCENT, HERMES, INK, LABEL, PAPER, with_alpha
+from blogkit.brand_plotly import (HERO, SECONDARY, ACCENT, HERMES, INK, with_alpha,
+                                  Role, TEXT, MUTED_TEXT, BACKGROUND)
+from blogkit.plotly_html import role_edits
 
 _LN2 = np.log(2.0)
 
@@ -284,18 +288,39 @@ _P_COLOR = ACCENT                      # orange, "look here": p
 _QSTAR_COLOR = HERO                    # periwinkle, "attainable reality": q*
 _UNATTAIN = SECONDARY                  # lime, "unattainable": q~ and m~
 _CONTOUR = HERMES                      # navy, neutral-but-coloured: contours + labels
-_NEUTRAL = INK                         # ink scaffolding: Q, M_wstar, and moving q, m
-_SCAFFOLD = with_alpha(INK, 0.35)      # ink at 35%: the legs from p + triangle frame
 
-# A white ring around every point marker, so a dot sitting on a dark line
+# The scaffolding, each colour a Role: its light value (what the figure has
+# always drawn) and its dark value, for the site's dark mode (page #222, text
+# #fff). Each dark value has the light one's WCAG contrast against its page (#fff,
+# then #222), as blogkit's roles do; ink, which nothing on #222 can match, takes
+# the page's text colour. The data colours above are the same in both modes.
+_NEUTRAL = TEXT                        # ink: Q, M_wstar, moving q, m, the point and line labels
+_SCAFFOLD = Role(with_alpha(INK, 0.35), "#565656")  # ink at 35%: legs from p, frame, borders: 2.17 -> 2.17
+_PAPER = BACKGROUND                    # paper, marker rings, halos, label and readout backgrounds
+_VERTEX = MUTED_TEXT                   # the vertex labels delta_i: 6.42 -> 6.46
+
+# A ring in the paper colour around every point marker, so a dot sitting on a line
 # (q, q~ on Q; m, m~ on M_wstar) reads as a separate object, not a thickening.
 # Set to 0.0 to drop it everywhere without touching anything else.
 MARKER_OUTLINE_PX = 1.5
 
-_CONTOUR_FAINT = with_alpha(_CONTOUR, 0.40)
-_CONTOUR_TANGENT = with_alpha(_CONTOUR, 0.70)
-_CONTOUR_LABEL = with_alpha(_CONTOUR, 0.60)
-_CONTOUR_LABEL_TANGENT = with_alpha(_CONTOUR, 0.85)
+# The contours keep their navy hue in dark mode: lighter blues of hermes's hue
+# (224 degrees) at each light colour's saturation, opaque, at its contrast.
+_CONTOUR_FAINT = Role(with_alpha(_CONTOUR, 0.40), "#445483")          # 2.16 -> 2.15
+_CONTOUR_TANGENT = Role(with_alpha(_CONTOUR, 0.70), "#7687b8")        # 4.50 -> 4.49
+_CONTOUR_LABEL = Role(with_alpha(_CONTOUR, 0.60), "#5f73ac")          # 3.46 -> 3.44
+_CONTOUR_LABEL_TANGENT = Role(with_alpha(_CONTOUR, 0.85), "#99a9d5")  # 6.79 -> 6.81
+# The slider's track: the theme's border colour, which darkly keeps light
+# (#dee2e6, 12.22 on #222), so dark mode pins its own.
+_TRACK = Role("var(--bs-border-color, #cfd3d8)", "#353535")            # 1.30 -> 1.30
+
+# Where each role is used. The Plotly figure's colours are found by value
+# (blogkit.plotly_html.role_edits); the HTML overlay's are CSS custom properties
+# on .simplex-scale (--sx-<name>), switched by the page's quarto-dark class.
+_PLOT_ROLES = (_NEUTRAL, _SCAFFOLD, _PAPER, _CONTOUR_FAINT, _CONTOUR_TANGENT)
+_CSS_ROLES = {"paper": _PAPER, "ink": _NEUTRAL, "muted": _VERTEX, "scaffold": _SCAFFOLD,
+              "contour-label": _CONTOUR_LABEL, "contour-label-tangent": _CONTOUR_LABEL_TANGENT,
+              "track": _TRACK}
 
 # Overlay-label font sizes (px). One scale, three tiers: 19 for every symbol the
 # reader reads (point labels, the two line labels, the three slider labels and
@@ -570,7 +595,7 @@ def build_simplex_figure(
         tangent = mult == 1.0
         fig.add_trace(go.Scatter(
             x=curve[:, 0], y=curve[:, 1], mode="lines",
-            line=dict(color=_CONTOUR_TANGENT if tangent else _CONTOUR_FAINT,
+            line=dict(color=_CONTOUR_TANGENT.light if tangent else _CONTOUR_FAINT.light,
                       width=1.4 if tangent else 1.0),
             hoverinfo="skip", showlegend=False, name=""))
 
@@ -586,7 +611,7 @@ def build_simplex_figure(
     # Triangle outline -- ink at 35% (scaffolding).
     tri = barycentric_to_cartesian(np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]]))
     fig.add_trace(go.Scatter(x=tri[:, 0], y=tri[:, 1], mode="lines",
-        line=dict(color=_SCAFFOLD, width=1.2), hoverinfo="skip", showlegend=False))
+        line=dict(color=_SCAFFOLD.light, width=1.2), hoverinfo="skip", showlegend=False))
 
     # ------------------------------------------------------------------ #
     #  (3) M_wstar -- two solid ink segments with a gap, and the p -> m leg in
@@ -614,9 +639,9 @@ def build_simplex_figure(
     # them (every label is an HTML overlay above the plot anyway). Thin ink at
     # 35%, one width: p -> q* (fixed) and p -> m (in the M_wstar gap) share the
     # dash; p -> q (an ordinary chord, since p is not on Q) is dotted.
-    fig.add_trace(_seg((xy_p, xy_qstar), _SCAFFOLD, 1.1, "dash"))
-    fig.add_trace(_seg(leg_pm_0, _SCAFFOLD, 1.1, "dash")); idx_leg_pm = len(fig.data) - 1
-    fig.add_trace(_seg((xy_p, st0["xq"]), _SCAFFOLD, 1.1, "dot")); idx_leg_pq = len(fig.data) - 1
+    fig.add_trace(_seg((xy_p, xy_qstar), _SCAFFOLD.light, 1.1, "dash"))
+    fig.add_trace(_seg(leg_pm_0, _SCAFFOLD.light, 1.1, "dash")); idx_leg_pm = len(fig.data) - 1
+    fig.add_trace(_seg((xy_p, st0["xq"]), _SCAFFOLD.light, 1.1, "dot")); idx_leg_pq = len(fig.data) - 1
 
     # ------------------------------------------------------------------ #
     #  (6) Q -- solid ink. Same weight as M_wstar now that the outside labels
@@ -624,10 +649,10 @@ def build_simplex_figure(
     #  Then the two M_wstar pieces. Both go on top of the legs.
     # ------------------------------------------------------------------ #
     fig.add_trace(go.Scatter(x=[xy_A[0], xy_B[0]], y=[xy_A[1], xy_B[1]], mode="lines",
-        line=dict(color=_NEUTRAL, width=1.5), hoverinfo="skip", showlegend=False, name="Q"))
+        line=dict(color=_NEUTRAL.light, width=1.5), hoverinfo="skip", showlegend=False, name="Q"))
     idx_Q = len(fig.data) - 1
-    fig.add_trace(_seg(seg1_0, _NEUTRAL, 1.5)); idx_seg1 = len(fig.data) - 1
-    fig.add_trace(_seg(seg2_0, _NEUTRAL, 1.5)); idx_seg2 = len(fig.data) - 1
+    fig.add_trace(_seg(seg1_0, _NEUTRAL.light, 1.5)); idx_seg1 = len(fig.data) - 1
+    fig.add_trace(_seg(seg2_0, _NEUTRAL.light, 1.5)); idx_seg2 = len(fig.data) - 1
 
     # ------------------------------------------------------------------ #
     #  Contour + line label annotations (constant every frame; rotated, with a
@@ -703,16 +728,16 @@ def build_simplex_figure(
             tex=f"{mult * d_star:.2f}", fb=f"{mult * d_star:.2f}",
             xy=[float(px), float(py)], angle=float(_tangent_angle(curve, idx)),
             place="rotated", size=_CONTOUR_FONT,
-            color=_CONTOUR_LABEL_TANGENT if tangent else _CONTOUR_LABEL))
+            color=_CONTOUR_LABEL_TANGENT.light if tangent else _CONTOUR_LABEL.light))
 
     _EDGE_NORMAL = np.array([-np.sqrt(3.0) / 2.0, 0.5])   # outward unit normal
     def _line_anchor(exit_xy):
         return [float(v) for v in np.asarray(exit_xy) + _LINE_LABEL_OFFSET * _EDGE_NORMAL]
     line_labels = [
         dict(tex=r"\mathcal{Q}", fb="\U0001D4AC", xy=_line_anchor(xy_A),
-             place="outside-right", size=_LINE_FONT, color=_NEUTRAL),
+             place="outside-right", size=_LINE_FONT, color=_NEUTRAL.light),
         dict(tex=r"\mathcal{M}_{\cdot,\, w^{*}}", fb="ℳ<sub>·, <i>w</i>*</sub>", xy=_line_anchor(xy_mA),
-             place="outside-right", size=_LINE_FONT, color=_NEUTRAL),
+             place="outside-right", size=_LINE_FONT, color=_NEUTRAL.light),
     ]
 
     # ------------------------------------------------------------------ #
@@ -728,7 +753,7 @@ def build_simplex_figure(
         fig.add_trace(go.Scatter(
             x=[xy[0]], y=[xy[1]], mode="markers",
             marker=dict(color=color, size=_MARKER_SIZE, symbol="circle",
-                        line=dict(color=PAPER, width=MARKER_OUTLINE_PX)),
+                        line=dict(color=_PAPER.light, width=MARKER_OUTLINE_PX)),
             customdata=[list(map(float, bary))], hovertemplate=_hover(sym),
             showlegend=False))
         return len(fig.data) - 1
@@ -741,8 +766,8 @@ def build_simplex_figure(
     def _add_moving(xy, bary, sym):
         fig.add_trace(go.Scatter(
             x=[xy[0]], y=[xy[1]], mode="markers",
-            marker=dict(color=_NEUTRAL, size=_MARKER_SIZE, symbol="circle",
-                        line=dict(color=PAPER, width=MARKER_OUTLINE_PX)),
+            marker=dict(color=_NEUTRAL.light, size=_MARKER_SIZE, symbol="circle",
+                        line=dict(color=_PAPER.light, width=MARKER_OUTLINE_PX)),
             customdata=[list(map(float, bary))], hovertemplate=_hover(sym),
             showlegend=False))
         return len(fig.data) - 1
@@ -758,21 +783,21 @@ def build_simplex_figure(
     # ------------------------------------------------------------------ #
     static_labels = [
         dict(key="p", tex="p", fb="<i>p</i>", xy=[float(v) for v in xy_p],
-             place="below", size=_POINT_FONT, color=INK, ink=_INK_INSETS_EM["p"]),
+             place="below", size=_POINT_FONT, color=_NEUTRAL.light, ink=_INK_INSETS_EM["p"]),
         dict(key="qstar", tex="q^{*}", fb="<i>q</i><sup>*</sup>",
              xy=[float(v) for v in xy_qstar], place="below", size=_POINT_FONT,
-             color=INK, dx=-_QSTAR_NUDGE_PX, ink=_INK_INSETS_EM["qstar"]),  # nudged LEFT off q's path
+             color=_NEUTRAL.light, dx=-_QSTAR_NUDGE_PX, ink=_INK_INSETS_EM["qstar"]),  # nudged LEFT off q's path
         dict(key="qtilde", tex=r"\tilde{q}", fb="<i>q&#771;</i>",
              xy=[float(v) for v in xy_qtilde], place="bottomleft", size=_POINT_FONT,
-             color=INK, dx=-_QTILDE_LEFT_PX, ink=_INK_INSETS_EM["qtilde"]),  # below-left, away from Q
+             color=_NEUTRAL.light, dx=-_QTILDE_LEFT_PX, ink=_INK_INSETS_EM["qtilde"]),  # below-left, away from Q
         dict(key="mtilde", tex=r"\tilde{m}", fb="<i>m&#771;</i>",
-             xy=[float(v) for v in xy_mtilde], place="below", size=_POINT_FONT, color=INK,
+             xy=[float(v) for v in xy_mtilde], place="below", size=_POINT_FONT, color=_NEUTRAL.light,
              ink=_INK_INSETS_EM["mtilde"]),
     ]
     moving_labels = dict(
         q=dict(key="q", tex="q", fb="<i>q</i>", place="topright", size=_POINT_FONT,
-               color=INK, ink=_INK_INSETS_EM["q"]),
-        m=dict(key="m", tex="m", fb="<i>m</i>", size=_POINT_FONT, color=INK,
+               color=_NEUTRAL.light, ink=_INK_INSETS_EM["q"]),
+        m=dict(key="m", tex="m", fb="<i>m</i>", size=_POINT_FONT, color=_NEUTRAL.light,
                ink=_INK_INSETS_EM["m"]),  # place per _M_FLIP
     )
     vx = barycentric_to_cartesian(np.eye(3))
@@ -782,13 +807,13 @@ def build_simplex_figure(
     vertex_labels = [
         dict(tex=rf"\delta_{{1}}\,(a_{{1}} = {_fmt_a(a[0])})", fb=_vfb(1),
              xy=[float(vx[0, 0]), float(vx[0, 1] - 0.02)], place="vbl",
-             size=_VERTEX_FONT, color=LABEL),
+             size=_VERTEX_FONT, color=_VERTEX.light),
         dict(tex=rf"\delta_{{2}}\,(a_{{2}} = {_fmt_a(a[1])})", fb=_vfb(2),
              xy=[float(vx[1, 0]), float(vx[1, 1] - 0.02)], place="vbr",
-             size=_VERTEX_FONT, color=LABEL),
+             size=_VERTEX_FONT, color=_VERTEX.light),
         dict(tex=rf"\delta_{{3}}\,(a_{{3}} = {_fmt_a(a[2])})", fb=_vfb(3),
              xy=[float(vx[2, 0]), float(vx[2, 1] + 0.018)], place="vtc",
-             size=_VERTEX_FONT, color=LABEL),
+             size=_VERTEX_FONT, color=_VERTEX.light),
     ]
 
     # ------------------------------------------------------------------ #
@@ -861,10 +886,10 @@ def build_simplex_figure(
     fig.update_layout(
         autosize=True, height=_figure_height(),
         margin=dict(l=_MARGIN_PX, r=_MARGIN_PX, t=_MARGIN_PX, b=_MARGIN_PX),
-        paper_bgcolor=PAPER, plot_bgcolor=PAPER,
+        paper_bgcolor=_PAPER.light, plot_bgcolor=_PAPER.light,
         hovermode="closest",
-        hoverlabel=dict(bgcolor=PAPER, bordercolor=with_alpha(INK, 0.35),
-                        font=dict(size=11, color=INK)),
+        hoverlabel=dict(bgcolor=_PAPER.light, bordercolor=_SCAFFOLD.light,
+                        font=dict(size=11, color=_NEUTRAL.light)),
         dragmode=False, showlegend=False,   # no Plotly annotations: every label is an overlay
         # The slider places each tick/label at its landmark's INDEX FRACTION F =
         # idx/(n_frames-1); the CSS turns F into a pixel position that accounts
@@ -921,6 +946,14 @@ def simplex_figure_html(fig: go.Figure, alt: str | None = None) -> str:
 
     The label widths are measured in the browser, so these thresholds are
     worked out there, not fixed here.
+
+    Dark mode (``quarto-dark`` on ``<body>``) changes colours only. The Plotly
+    figure is drawn in the page's mode from the start (its one ``Plotly.newPlot``
+    goes through ``simplexNewPlot``, which swaps in the :data:`_PLOT_ROLES` dark
+    values) and is switched in place when the mode changes. The HTML overlay --
+    labels, halos, the contour labels' and readout's backgrounds, the slider's
+    track and thumb label -- reads its colours from ``--sx-*`` custom properties
+    on ``.simplex-scale``, one per entry of :data:`_CSS_ROLES`, light and dark.
     """
     import html
     import json
@@ -987,10 +1020,23 @@ def simplex_figure_html(fig: go.Figure, alt: str | None = None) -> str:
         fig, include_plotlyjs="cdn", full_html=False, div_id=div_id,
         auto_play=False,   # otherwise the frames run once on load, off the open frame
         config={"displayModeBar": False, "scrollZoom": False})
+    # Dark mode for the Plotly part: Plotly's own script draws the figure, so its
+    # one Plotly.newPlot call goes through simplexNewPlot (defined just before it),
+    # which draws it in the page's mode from the start and switches it when the
+    # mode changes. Only colours change; the frames carry positions only, so the
+    # slider never puts a light colour back.
+    assert fig_html.count("Plotly.newPlot(") == 1, "expected one Plotly.newPlot call"
+    fig_html = fig_html.replace("Plotly.newPlot(", "window.simplexNewPlot(")
+    dark_json = json.dumps(role_edits(fig.to_dict(), _PLOT_ROLES), separators=(",", ":"))
+    # The overlay's colours: one custom property per role, light then dark.
+    css_light = " ".join(f"--sx-{k}: {r.light};" for k, r in _CSS_ROLES.items())
+    css_dark = " ".join(f"--sx-{k}: {r.dark};" for k, r in _CSS_ROLES.items())
+    color_vars_json = json.dumps({r.light: f"var(--sx-{k})" for k, r in _CSS_ROLES.items()},
+                                 separators=(",", ":"))
 
-    # The track is a straightened copy of Q: the thumb is q (ink dot, white ring
-    # -- it already matches the simplex q marker), the two landmark ticks are
-    # coloured dots (lime q~, periwinkle q*) with white rings like the simplex
+    # The track is a straightened copy of Q: the thumb is q (ink dot, ring in the
+    # page colour -- it already matches the simplex q marker), the two landmark ticks
+    # are coloured dots (lime q~, periwinkle q*) with page-coloured rings like the simplex
     # markers, their labels are ink like the simplex point labels, and a "Q"
     # label sits to the left. The ticks/labels/label are absolutely positioned so
     # the wrapper's JS-set width and centring are untouched.
@@ -999,6 +1045,46 @@ def simplex_figure_html(fig: go.Figure, alt: str | None = None) -> str:
     return f"""<div class="simplex-scale"><div class="simplex-scale-inner">
 <div class="simplex-readout-slot"></div>
 <div class="simplex-fig-wrap"{img_attrs}>
+<script>
+// The figure's dark mode (see simplex_figure_html): the trace and layout colours
+// to change, light (off) and dark (on). The first draw takes the page's mode;
+// afterwards a change of <body>'s class switches it.
+window.simplexNewPlot = function (id, data, layout, config) {{
+  var DARK = {dark_json};
+  function isDark() {{ return document.body.classList.contains("quarto-dark"); }}
+  function setPath(obj, path, v) {{
+    var t = path.split(".");
+    for (var j = 0; j < t.length - 1; j++) obj = obj[t[j]] = obj[t[j]] || {{}};
+    obj[t[t.length - 1]] = v;
+  }}
+  var dark = isDark();
+  if (dark) {{
+    Object.keys(DARK.traces).forEach(function (a) {{
+      var e = DARK.traces[a];
+      e.indices.forEach(function (i, j) {{ setPath(data[i], a, e.on[j]); }});
+    }});
+    Object.keys(DARK.layout).forEach(function (a) {{ setPath(layout, a, DARK.layout[a][1]); }});
+  }}
+  return Plotly.newPlot(id, data, layout, config).then(function (gd) {{
+    new MutationObserver(function () {{
+      if (isDark() === dark) return;
+      dark = isDark();
+      var seen = {{}}, edits = {{}}, lay = {{}};
+      Object.keys(DARK.traces).forEach(function (a) {{
+        DARK.traces[a].indices.forEach(function (i) {{ seen[i] = 1; }});
+      }});
+      var idx = Object.keys(seen).map(Number).sort(function (x, y) {{ return x - y; }});
+      Object.keys(DARK.traces).forEach(function (a) {{
+        var e = DARK.traces[a], v = dark ? e.on : e.off;
+        edits[a] = idx.map(function (i) {{ var j = e.indices.indexOf(i); return j < 0 ? undefined : v[j]; }});
+      }});
+      Object.keys(DARK.layout).forEach(function (a) {{ lay[a] = DARK.layout[a][dark ? 1 : 0]; }});
+      Plotly.update(gd, edits, lay, idx);
+    }}).observe(document.body, {{attributes: true, attributeFilter: ["class"]}});
+    return gd;
+  }});
+}};
+</script>
 {fig_html}
 <div class="simplex-label-layer"></div>
 <div class="simplex-readout-layer"><div class="simplex-readout" id="simplex-readout">{fallback_html}</div></div>
@@ -1015,6 +1101,11 @@ def simplex_figure_html(fig: go.Figure, alt: str | None = None) -> str:
 </div>
 </div></div>
 <style>
+/* The overlay's colours, one custom property per scaffolding role (_CSS_ROLES),
+   on the box that holds the figure and its slider, so every label's halo and
+   background matches what lies behind it. Dark mode swaps them all. */
+.simplex-scale {{ {css_light} }}
+body.quarto-dark .simplex-scale {{ {css_dark} }}
 /* The scaled layout (a column too narrow for the 552px layout and its labels):
    fit() gives the inner box the width of that layout and scales it; the inner
    box contains its children's margins, so its height is the whole figure's, and
@@ -1032,13 +1123,14 @@ def simplex_figure_html(fig: go.Figure, alt: str | None = None) -> str:
 /* The figure lives in a position:relative wrapper (centred, width set by fit()).
    The readout is a SIBLING of the graph div -- Plotly owns the graph div's
    children -- in an overlay that covers the plot and lets clicks/hover through. */
-.simplex-fig-wrap {{ position: relative; margin: 0 auto; --sx-paper: {PAPER}; }}
+.simplex-fig-wrap {{ position: relative; margin: 0 auto; }}
 .simplex-readout-layer {{ position: absolute; inset: 0; pointer-events: none; overflow: visible; }}
 .simplex-readout-slot:empty {{ display: none; }}
 /* Every figure label is an HTML element in this layer, typeset by MathJax and
-   positioned from its measured box. A white halo (multi-direction text-shadow in
-   PAPER) erases lines behind the letters, the cartographic treatment, so a label
-   over Q, M_wstar, a leg, a contour or an edge never looks crossed. */
+   positioned from its measured box. A halo (multi-direction text-shadow in the
+   paper colour, --sx-paper) erases lines behind the letters, the cartographic
+   treatment, so a label over Q, M_wstar, a leg, a contour or an edge never looks
+   crossed. The slider's labels get the same halo, on the same paper. */
 .simplex-label-layer {{ position: absolute; inset: 0; pointer-events: none; overflow: visible; }}
 .simplex-olabel {{ position: absolute; left: 0; top: 0; line-height: 1; white-space: nowrap;
   will-change: transform; }}
@@ -1048,16 +1140,16 @@ def simplex_figure_html(fig: go.Figure, alt: str | None = None) -> str:
     -1.1px -1.1px var(--sx-paper, #fff), 1.1px -1.1px var(--sx-paper, #fff),
     -1.1px 1.1px var(--sx-paper, #fff), 1.1px 1.1px var(--sx-paper, #fff); }}
 .simplex-olabel mjx-container {{ margin: 0 !important; }}
-/* Contour labels sit ON their curve: a solid PAPER background (rotates with the
+/* Contour labels sit ON their curve: a solid paper background (rotates with the
    label) cuts a clean gap in the line; no halo (the background does its job). */
-.simplex-contour-label {{ background: {PAPER}; padding: 2px; text-shadow: none; }}
-/* The readout box: a real CSS border in the triangle-outline colour/width, PAPER
-   fill, INK text set explicitly (the site has a dark mode; the figure stays a
-   white card, but text would otherwise inherit a light page colour). Font size
+.simplex-contour-label {{ background: var(--sx-paper); padding: 2px; text-shadow: none; }}
+/* The readout box: a real CSS border in the triangle-outline colour/width, paper
+   fill, ink text, all set explicitly from the figure's roles (so in dark mode
+   too they are the figure's colours, not whatever the page passes down). Font size
    1rem matches the body math. Position (overlay) or centring (block) is set by
    fit()/roPlace(); block mode drops it into normal flow above the figure. */
 .simplex-readout {{ box-sizing: border-box; white-space: nowrap;
-  border: 1.2px solid {_SCAFFOLD}; background: {PAPER}; color: {INK};
+  border: 1.2px solid var(--sx-scaffold); background: var(--sx-paper); color: var(--sx-ink);
   padding: {_READOUT_PAD_PX:.0f}px; font-size: {_READOUT_FONT}px; line-height: 1; }}
 .simplex-readout mjx-container {{ margin: 0 !important; }}
 .simplex-readout .ro-fallback {{ display: inline-block; text-align: left; font-style: normal; }}
@@ -1073,7 +1165,7 @@ def simplex_figure_html(fig: go.Figure, alt: str | None = None) -> str:
   margin: .3rem auto 2.2rem; width: 83%; }}
 .simplex-slider-wrap::before {{ content: ""; position: absolute; left: 0; top: 50%;
   width: 100%; height: 3px; border-radius: 2px; transform: translateY(-50%);
-  background: var(--bs-border-color, #cfd3d8); z-index: 0; }}
+  background: var(--sx-track); z-index: 0; }}
 .simplex-slider {{ -webkit-appearance: none; appearance: none; position: absolute;
   left: 0; top: 50%; width: 100%; height: 28px; transform: translateY(-50%);
   margin: 0; background: transparent; outline: none; cursor: pointer; z-index: 2; }}
@@ -1101,7 +1193,7 @@ def simplex_figure_html(fig: go.Figure, alt: str | None = None) -> str:
    the track -- MathJax, ink colour, halo -- driven per frame by the same rAF that
    moves the readout and the simplex q/m labels. */
 .simplex-thumb-label {{ position: absolute; left: 0; top: 0; line-height: 1; white-space: nowrap;
-  will-change: transform; font-size: {_POINT_FONT}px; font-style: italic; color: {INK};
+  will-change: transform; font-size: {_POINT_FONT}px; font-style: italic; color: var(--sx-ink);
   pointer-events: none; }}
 .simplex-q-label {{ position: absolute; right: 100%; top: 50%; transform: translateY(-50%);
   margin-right: 12px; font-size: {_LINE_FONT}px;
@@ -1234,6 +1326,7 @@ def simplex_figure_html(fig: go.Figure, alt: str | None = None) -> str:
   // ---- Overlay labels: every figure label, typeset by MathJax, placed from its
   //      measured box; a white halo (CSS) erases lines behind the letters ----
   var SPEC = {label_spec_json};
+  var COLOR_VARS = {color_vars_json};       // a label colour (light value) -> its custom property
   var GAP = SPEC.gap, RAD = SPEC.radius, MFLIP = SPEC.m_flip;
   var MSEG = SPEC.mseg, QCO = SPEC.q_coords, MCO = SPEC.m_coords;
   var labelLayer = figWrap.querySelector(".simplex-label-layer");
@@ -1247,7 +1340,7 @@ def simplex_figure_html(fig: go.Figure, alt: str | None = None) -> str:
     // label gets a halo, for lines that merely pass behind it.
     el.className = "simplex-olabel" + (spec.place === "rotated" ? " simplex-contour-label" : "");
     el.style.fontSize = spec.size + "px";
-    el.style.color = spec.color;
+    el.style.color = COLOR_VARS[spec.color] || spec.color;   // its role's --sx-* property
     el.innerHTML = spec.fb;                    // fallback until MathJax is ready
     labelLayer.appendChild(el);
     return {{el: el, spec: spec, w: 0, h: 0}};
