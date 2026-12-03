@@ -8,7 +8,14 @@ registers the default Plotly template, so nothing here hard-codes a hex value:
     SECONDARY  lime        -- its Jensen-overstating sibling (arithmetic mean /
                              ceiling), shown only in contrast to periwinkle
     ACCENT     orange      -- optima and "look here" marks (never a whole series)
-    INK/LABEL/GRID         -- neutrals for axes, guides, and the data cloud
+    roles                  -- the scaffolding (text, guides, reference lines, the
+                             data cloud, label backings), each a light value and
+                             a dark one (``brand_plotly.Role``)
+
+A figure uses a role's ``.light`` where it is built; in dark mode
+``blogkit.plotly_html`` swaps in its ``.dark``. The data colours are the same in
+both modes. Colours only one figure uses are roles of that figure's own, defined
+next to it and passed to ``page_figure`` with ``roles=``.
 
 The two Monte-Carlo figures (wealth, growth-rate convergence) share a skeleton
 -- faint spaghetti under a percentile band, across stacked panels on a common
@@ -30,21 +37,26 @@ import scipy.optimize as opt
 
 from coin_flip_with_riskless_asset_model import CoinFlipWithRisklessAssetModel
 
-from blogkit.brand_plotly import HERO, SECONDARY, ACCENT, INK, LABEL, with_alpha
+from blogkit.brand_plotly import (
+    HERO, SECONDARY, ACCENT, Role, with_alpha,
+    TEXT, STRONG, REFERENCE_LINE, GUIDE_LINE, SPIKE_LINE, FAINT_PATH,
+    LABEL_BACKING, CALLOUT_BACKING, CALLOUT_BORDER,
+)
 from blogkit.plotly_html import fig_alt, page_figure  # noqa: F401  (fig_alt: the post imports it from here)
 
 GOLDEN_RATIO = (1 + np.sqrt(5)) / 2
 
-# Part-opaque white, for a label that has to sit on top of the spaghetti cloud:
-# enough to lift the text off the lines, sheer enough to still read as one of
-# them underneath.
-_LABEL_SCRIM = "rgba(255, 255, 255, 0.72)"
+# Part-opaque paper (white, or the dark page in dark mode), for a label that has
+# to sit on top of the spaghetti cloud: enough to lift the text off the lines,
+# sheer enough to still read as one of them underneath.
+_LABEL_SCRIM = LABEL_BACKING.light
 
 
 # --------------------------------------------------------------------------- #
 #  How the figures reach the page
 # --------------------------------------------------------------------------- #
-def _with_alt(fig: go.Figure, alt: str | None, compact: dict | None = None) -> go.Figure:
+def _with_alt(fig: go.Figure, alt: str | None, compact: dict | None = None, *,
+              dark: dict | None = None, roles: tuple[Role, ...] = ()) -> go.Figure:
     """``fig`` itself (not a copy), written to the page by ``blogkit.plotly_html``.
 
     That writes the figure's HTML itself rather than through Plotly's notebook
@@ -56,8 +68,12 @@ def _with_alt(fig: go.Figure, alt: str | None, compact: dict | None = None) -> g
     ``compact`` is the figure's compact override, the layout it takes while its
     plot is narrower than 576 px (a phone; see ``blogkit.plotly_html``). Each
     builder writes its own next to the desktop layout it changes.
+
+    ``dark`` and ``roles`` are its dark mode (see ``blogkit.plotly_html``):
+    ``roles`` for scaffolding colours only this figure uses, ``dark`` for any
+    other dark-mode edit, in the same format as ``compact``.
     """
-    return page_figure(fig, alt=alt, compact=compact)
+    return page_figure(fig, alt=alt, compact=compact, dark=dark, roles=roles)
 
 
 # --------------------------------------------------------------------------- #
@@ -114,14 +130,13 @@ def _add_spaghetti(
     row: int,
     col: int,
     *,
-    color: str = LABEL,
-    alpha: float = 0.06,
+    faint: Role = FAINT_PATH,
     max_paths: int = 300,
     seed: int = 0,
     identify: bool = False,
     hovertemplate: str | None = None,
 ) -> int:
-    """Draw the raw simulation paths as a faint cloud.
+    """Draw the raw simulation paths as a faint cloud, each path in ``faint``.
 
     Caps the number of drawn lines at ``max_paths`` (a uniform random subset,
     reproducible via ``seed``) so the figure stays light no matter how many
@@ -144,7 +159,7 @@ def _add_spaghetti(
     if len(cols) > max_paths:
         rng = np.random.default_rng(seed)
         cols = list(rng.choice(cols, size=max_paths, replace=False))
-    line = dict(color=with_alpha(color, alpha), width=0.6)
+    line = dict(color=faint.light, width=0.6)
     for c in cols:
         hover = (
             dict(meta=dict(path=int(c)), uid=f"p{int(c)}r{row}",
@@ -211,7 +226,7 @@ def _add_fraction_panel(
         row=row, col=col,
     )
     fig.add_hline(y=0.5, line_width=1.0, line_dash="dot",
-                  line_color=with_alpha(LABEL, 0.7), row=row, col=col)
+                  line_color=GUIDE_LINE.light, row=row, col=col)
     fig.update_yaxes(range=[0, 1], tickformat=".0%",
                      title_text="", row=row, col=col)
 
@@ -220,7 +235,7 @@ def _apply_spikes(fig: go.Figure) -> None:
     """Vertical cursor spike that spans both panels (reads with x-unified hover)."""
     fig.update_xaxes(showspikes=True, spikemode="across", spikesnap="cursor",
                      spikedash="dot", spikethickness=1,
-                     spikecolor=with_alpha(LABEL, 0.6))
+                     spikecolor=SPIKE_LINE.light)
 
 
 # --------------------------------------------------------------------------- #
@@ -345,7 +360,7 @@ def create_wealth_plot(
     # Dashed guide at break-even (wealth = 1), no label: the line plus the 10^0
     # tick already say "break-even", so the text was redundant ink.
     fig.add_hline(y=1.0, line_width=1.2, line_dash="dash",
-                  line_color=with_alpha(INK, 0.55), row=1, col=1)
+                  line_color=REFERENCE_LINE.light, row=1, col=1)
 
     # ---- Bottom: fraction of paths above break-even ----
     _add_fraction_panel(fig, summary, 2, 1)
@@ -434,7 +449,7 @@ def _add_growth_convergence_panel(
                    identify=True, hovertemplate=hovertemplate)
     _add_percentile_band(fig, summary, row, col)
     fig.add_hline(y=0.0, line_width=1.2, line_dash="dash",
-                  line_color=with_alpha(INK, 0.55), row=row, col=col)
+                  line_color=REFERENCE_LINE.light, row=row, col=col)
     fig.add_hline(y=asymptote, line_width=3.0, line_dash="dash",
                   line_color=HERO, row=row, col=col)
 
@@ -582,7 +597,7 @@ def create_growth_rate_convergence_plot(
     fig.update_xaxes(title_text="Period", row=2, col=1)
     fig.update_layout(
         title=dict(text="Growth rate (nats / period)", x=0.5, xanchor="center",
-                   font=dict(size=18, color=INK)),
+                   font=dict(size=18, color=TEXT.light)),
         # "closest", not "x unified": every path is its own trace, so a unified
         # hover would try to list all 300 of them at once. The linked-hover
         # script keys off layout.meta to find this figure among the page's other
@@ -606,7 +621,13 @@ def create_growth_rate_convergence_plot(
     #
     # Compact layout: shorter, with the asymptote labels shortened (see above).
     compact_layout.update({"height": 600, "margin.t": 54, "margin.r": _COMPACT_MARGIN_R})
-    return _with_alt(fig, alt, {"layout": compact_layout})
+    # Dark mode: the readout's text. Plotly gives a "closest" readout the
+    # hovered trace's colour over the paper as its box, and #444 or white text,
+    # whichever contrasts more: #444 on the faint path's near-white box in light
+    # mode (8.94), but white on its near-#222 box in dark mode. #c9c9c9 keeps
+    # light mode's contrast to within 2% (8.79 on the faint path's #292929 box).
+    dark = {"layout": {"hoverlabel.font.color": "#c9c9c9"}}
+    return _with_alt(fig, alt, {"layout": compact_layout}, dark=dark)
 
 
 # --------------------------------------------------------------------------- #
@@ -717,11 +738,14 @@ def create_no_loss_probability_plot(
 # --------------------------------------------------------------------------- #
 #  Arithmetic vs geometric, and the drag
 # --------------------------------------------------------------------------- #
-_DRAG_FILL = "rgba(235, 236, 245, 1.0)"
-_DRAG_LABEL = "#555a61"
-_GUIDE = "#aab0b7"
-_CALLOUT_BG = "rgba(255, 255, 255, 0.95)"   # opaque so it never veils a curve
-_CALLOUT_BORDER = "rgba(120, 120, 120, 0.4)"
+# This figure's own scaffolding, light and dark (contrast against the page, #fff
+# then #222, composited as the browser paints it). The drag band is opaque, and
+# keeps its slight blue tint in both modes.
+_DRAG_FILL = Role("rgba(235, 236, 245, 1.0)", "#2d2e37")   # 1.18 -> 1.18
+_DRAG_LABEL = Role("#555a61", "#acacac")                   # on the band: 5.91 -> 5.94
+_GUIDE = Role("#aab0b7", "#575757")                        # the f* guide: 2.19 -> 2.20
+_CALLOUT_BG = CALLOUT_BACKING.light   # opaque so it never veils a curve
+_CALLOUT_BORDER = CALLOUT_BORDER.light
 _ARROW_STANDOFF = 8
 
 
@@ -840,7 +864,7 @@ def create_arithmetic_vs_geometric_plot(
     compact[f"annotations[{i + 1}]"] = _compact_curve_label(
         f, geometric, "geometric mean", HERO, at=0.92, reach=0.52, side="below")
 
-    fig.add_hline(y=1.0, line_width=1.5, line_dash="dash", line_color="black",
+    fig.add_hline(y=1.0, line_width=1.5, line_dash="dash", line_color=STRONG.light,
                   row=1, col=1)
     fig.add_trace(
         go.Scatter(x=[f_star], y=[geometric_star], mode="markers",
@@ -874,7 +898,7 @@ def create_arithmetic_vs_geometric_plot(
         row=2, col=1,
     )
     fig.add_trace(  # fill between growth and the ceiling boundary = the drag band
-        go.Scatter(x=f, y=growth, fill="tonexty", fillcolor=_DRAG_FILL,
+        go.Scatter(x=f, y=growth, fill="tonexty", fillcolor=_DRAG_FILL.light,
                    line=dict(width=0), showlegend=False, hoverinfo="skip"),
         row=2, col=1,
     )
@@ -905,7 +929,7 @@ def create_arithmetic_vs_geometric_plot(
     compact[f"annotations[{i + 1}]"] = _compact_curve_label(
         f, growth, "growth rate", HERO, at=1.0, reach=0.72, side="below", xref="x2", yref="y2")
 
-    fig.add_hline(y=0.0, line_width=1.5, line_dash="dash", line_color="black",
+    fig.add_hline(y=0.0, line_width=1.5, line_dash="dash", line_color=STRONG.light,
                   row=2, col=1)
     fig.add_trace(
         go.Scatter(x=[f_star], y=[growth_star], mode="markers",
@@ -935,7 +959,7 @@ def create_arithmetic_vs_geometric_plot(
     label_i = int(np.argmin(np.abs(f - 0.8)))   # "drag" tag out near f=0.8, in the bulk of the band
     fig.add_annotation(
         x=f[label_i], y=0.5 * ceiling[label_i],   # halfway between break-even (0) and the ceiling
-        text="drag", showarrow=False, font=dict(size=12, color=_DRAG_LABEL),
+        text="drag", showarrow=False, font=dict(size=12, color=_DRAG_LABEL.light),
         row=2, col=1,
     )
     # Interior growth-rate zeros: labelled BELOW the break-even line.
@@ -946,7 +970,7 @@ def create_arithmetic_vs_geometric_plot(
     for fz in zeros:
         fig.add_trace(
             go.Scatter(x=[fz], y=[0.0], mode="markers",
-                       marker=dict(color="black", size=11, symbol="x"),
+                       marker=dict(color=STRONG.light, size=11, symbol="x"),
                        hoverinfo="skip", showlegend=False, zorder=5),
             row=2, col=1,
         )
@@ -963,7 +987,7 @@ def create_arithmetic_vs_geometric_plot(
         })
 
     # f* guide BELOW the traces so the stars always sit on top of it.
-    fig.add_vline(x=f_star, line_width=1.0, line_dash="dash", line_color=_GUIDE,
+    fig.add_vline(x=f_star, line_width=1.0, line_dash="dash", line_color=_GUIDE.light,
                   layer="below", row="all", col=1)
 
     fig.update_yaxes(title_text="Gross return per period", hoverformat=".3f", row=1, col=1)
@@ -985,4 +1009,4 @@ def create_arithmetic_vs_geometric_plot(
     # the "0" tick label would run into the lower panel's bottom y tick label.
     compact.update({"height": 620, "margin.r": _COMPACT_MARGIN_R,
                     "xaxis2.autorange": False, "xaxis2.range": [-0.05, 1.0]})
-    return _with_alt(fig, alt, {"layout": compact})
+    return _with_alt(fig, alt, {"layout": compact}, roles=(_DRAG_FILL, _DRAG_LABEL, _GUIDE))

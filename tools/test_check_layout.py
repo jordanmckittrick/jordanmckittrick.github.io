@@ -116,6 +116,12 @@ def test_contrast_flags():
         "scaffolding contrast -61%", "text below 4.5:1"]
     # remapped to #a5a5a5: same contrast, within 1%
     assert flags(light, ev(dark, _item("tick text", "text", (0xa5, 0xa5, 0xa5, 1)))) == []
+    # black on white (21:1) becomes white on #222 (15.91:1, the most #222 allows): not flagged
+    black_l = ev(white, _item("shape line", "line", (0, 0, 0, 1)))
+    assert flags(black_l, ev(dark, _item("shape line", "line", (255, 255, 255, 1)))) == []
+    # but a grey that falls as far short of it is
+    assert flags(black_l, ev(dark, _item("shape line", "line", (220, 220, 220, 1)))) == [
+        "scaffolding contrast -45%"]
     # on a white paper in dark mode: nothing changes
     assert flags(light, ev(dark, _item("tick text", "text", (91, 95, 102, 1), [white]))) == []
     # data colours keep their hue, whatever their contrast does

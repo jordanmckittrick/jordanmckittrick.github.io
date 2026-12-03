@@ -105,6 +105,31 @@ The layout still follows the plot's width alone. Like the compact layout,
 the interaction is merged into the figure before its first draw, and is
 switched (and put back to the desktop values) when the input changes, or
 when the compact layout comes or goes.
+
+Dark mode
+---------
+The site's dark mode is Quarto's: the navbar toggle (or a saved choice) puts
+``quarto-dark`` on ``<body>``. In dark mode a figure is drawn in its dark
+colours, which change nothing but colours (see ``blogkit.brand_plotly``):
+
+* the "blog_dark" template is layered on the figure's own template: the page
+  colours, text, axes, and the plotly_white defaults (arrows, hover border,
+  spike line, mode bar);
+* every colour the figure sets to a scaffolding role's light value (a shape,
+  a trace, an annotation's box) takes the role's dark value. The roles are
+  ``brand_plotly.ROLES`` and any the figure passes as ``roles``; only
+  attributes whose names end in ``color`` are matched;
+* ``dark`` holds anything else, as attribute edits in the compact override's
+  format: ``{"layout": {...}, "traces": {index: {...}}}``.
+
+Dark mode is one more state of the same switch: the script works out the
+layout for each state (desktop, compact or not, dark or not, touch or not)
+from the desktop layout, with the compact override applied before the dark
+colours, so a compact figure in dark mode has both, and sends plotly.js only
+what differs between the old state and the new. The first draw already uses
+the page's mode, so a dark page never shows a light figure first; afterwards
+a ``MutationObserver`` on ``<body>``'s class switches the figure when the
+reader presses the toggle.
 """
 
 from __future__ import annotations
@@ -119,8 +144,11 @@ from functools import lru_cache
 from pathlib import Path
 
 import plotly.graph_objects as go
+import plotly.io as pio
 from plotly.io.json import to_json_plotly
 from plotly.offline import get_plotlyjs, get_plotlyjs_version
+
+from blogkit.brand_plotly import ROLES, Role
 
 
 # --------------------------------------------------------------------------- #
@@ -282,91 +310,232 @@ def _compact_spec(fig_dict: dict, compact: dict | None) -> dict:
     }
 
 
-def _figure_spec(fig_dict: dict, compact: dict | None, fit_column: bool) -> dict:
+def _color_paths(obj, prefix: str = ""):
+    """(attribute string, value) for every colour set in a trace: each string (or
+    list of strings) under a key ending in ``color``, at any depth of dicts."""
+    for k, v in obj.items():
+        path = f"{prefix}.{k}" if prefix else k
+        if isinstance(v, dict):
+            yield from _color_paths(v, path)
+        elif k.endswith("color") and (isinstance(v, str) or
+                                      (isinstance(v, list) and all(isinstance(x, str) for x in v))):
+            yield path, v
+
+
+def _dark_spec(fig_dict: dict, dark: dict | None, roles) -> dict:
+    """Dark mode for the script: the template overrides, the role colours, and
+    the figure's own dark edits (see "Dark mode" in the module docstring).
+
+    ``colors`` maps each role's light value to its dark one; the script applies
+    it to the layout in whatever state it is in (compact or not). Trace colours
+    are matched here, since the data are big: ``traces`` holds, for each
+    attribute, the traces it changes on, and its light (``off``) and dark
+    (``on``) value on each (lists aligned with ``indices``), merged with the
+    figure's own ``dark["traces"]``.
+    """
+    dark = dark or {}
+    cmap = {r.light: r.dark for r in (*ROLES, *roles)}
+    data = fig_dict.get("data", [])
+    edits: dict[str, dict[int, tuple]] = {}
+    for i, trace in enumerate(data):
+        for path, value in _color_paths(trace):
+            new = [cmap.get(x, x) for x in value] if isinstance(value, list) else cmap.get(value, value)
+            if new != value:
+                edits.setdefault(path, {})[i] = (value, new)
+    for i, attrs in dark.get("traces", {}).items():
+        for attr, value in attrs.items():
+            edits.setdefault(attr, {})[int(i)] = (_get_path(data[int(i)], attr), value)
+    traces = {}
+    for attr in sorted(edits):
+        indices = sorted(edits[attr])
+        traces[attr] = {"indices": indices,
+                        "off": [edits[attr][i][0] for i in indices],
+                        "on": [edits[attr][i][1] for i in indices]}
+    return {
+        "template": pio.templates["blog_dark"].to_plotly_json(),
+        "colors": cmap,
+        "layout": dark.get("layout", {}),
+        "traces": traces,
+    }
+
+
+def _figure_spec(fig_dict: dict, compact: dict | None, fit_column: bool,
+                 dark: dict | None, roles) -> dict:
     """What the switching script needs for one figure: the touch interaction,
-    and the compact layout (None for a figure not drawn at the column's width)."""
+    the compact layout (None for a figure not drawn at the column's width) and
+    dark mode."""
     return {"touch": _touch_spec(fig_dict.get("layout", {})),
-            "compact": _compact_spec(fig_dict, compact) if fit_column else None}
+            "compact": _compact_spec(fig_dict, compact) if fit_column else None,
+            "dark": _dark_spec(fig_dict, dark, roles)}
+
+
+_SWITCH_JS = r"""
+window.blogkitFigures = window.blogkitFigures || (function () {
+  var css = document.createElement('style');
+  css.textContent = '.plotly-graph-div.blogkit-touch .modebar-container { display: none !important; }';
+  document.head.appendChild(css);
+  function clone(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
+  function isObj(o) { return o !== null && typeof o === 'object' && !Array.isArray(o); }
+  function setPath(obj, path, value) {
+    var t = [];
+    path.replace(/([^.\[\]]+)|\[(\d+)\]/g, function (m, key, i) { t.push(key !== undefined ? key : +i); });
+    for (var j = 0; j < t.length - 1; j++) {
+      if (obj[t[j]] == null) obj[t[j]] = typeof t[j + 1] === 'number' ? [] : {};
+      obj = obj[t[j]];
+    }
+    if (value === null) delete obj[t[t.length - 1]]; else obj[t[t.length - 1]] = clone(value);
+  }
+  function merge(obj, edits) {
+    Object.keys(edits).forEach(function (k) { setPath(obj, k, edits[k]); });
+  }
+  function deepMerge(a, b) {
+    Object.keys(b).forEach(function (k) {
+      if (isObj(a[k]) && isObj(b[k])) deepMerge(a[k], b[k]); else a[k] = clone(b[k]);
+    });
+    return a;
+  }
+  // Swap each colour in `map` (light value -> dark value), under keys ending in
+  // "color", everywhere but the template.
+  function recolor(o, map) {
+    if (Array.isArray(o)) { o.forEach(function (x) { recolor(x, map); }); return; }
+    if (!isObj(o)) return;
+    Object.keys(o).forEach(function (k) {
+      var v = o[k];
+      if (k === 'template') return;
+      if (typeof v === 'string' && /color$/.test(k)) {
+        if (Object.prototype.hasOwnProperty.call(map, v)) o[k] = map[v];
+      } else if (Array.isArray(v) && /color$/.test(k)) {
+        o[k] = v.map(function (x) { return Object.prototype.hasOwnProperty.call(map, x) ? map[x] : x; });
+      } else recolor(v, map);
+    });
+  }
+  function isDark() { return document.body.classList.contains('quarto-dark'); }
+  function state(gd, spec) {
+    var c = spec.compact, w = gd.getBoundingClientRect().width;
+    var compact = !!c && w > 0 && w < c.below;
+    return {compact: compact, touch: compact || window.matchMedia(spec.touch.query).matches,
+            dark: !!spec.dark && isDark()};
+  }
+  // The whole layout for a state, from the desktop layout `base`: the compact
+  // override, then the dark colours over it, then the touch interaction.
+  function layoutFor(spec, base, st) {
+    var L = clone(base);
+    if (st.compact) merge(L, spec.compact.on.layout);
+    if (st.dark) {
+      L.template = deepMerge(clone(base.template) || {}, spec.dark.template);
+      recolor(L, spec.dark.colors);
+      merge(L, spec.dark.layout);
+    }
+    if (st.touch) merge(L, spec.touch.on);
+    return L;
+  }
+  // What Plotly.relayout must change to take layout `a` to layout `b`: leaf
+  // attributes, except that the template, arrays, and the items of
+  // annotations, shapes and images go whole (relayout mis-indexes a mix of a
+  // whole item and an edit to another). null removes an attribute.
+  var WHOLE = {template: 1, annotations: 1, shapes: 1, images: 1};
+  function diff(a, b, prefix, out) {
+    var keys = {};
+    Object.keys(a || {}).concat(Object.keys(b || {})).forEach(function (k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function (k) {
+      var p = prefix ? prefix + '.' + k : k, x = a ? a[k] : undefined, y = b ? b[k] : undefined;
+      if (!(prefix === '' && WHOLE[k]) && isObj(x) && isObj(y)) { diff(x, y, p, out); return; }
+      if (JSON.stringify(x) !== JSON.stringify(y)) out[p] = y === undefined ? null : clone(y);
+    });
+    return out;
+  }
+  // The trace edits from state `a` to state `b`, as Plotly.update takes them:
+  // one list per attribute, aligned with `indices` (undefined: leave as is).
+  function traceEdits(spec, a, b) {
+    var edits = {};
+    function add(attr, i, v) { (edits[attr] = edits[attr] || {})[i] = v; }
+    var c = spec.compact, d = spec.dark;
+    if (c && a.compact !== b.compact) {
+      var s = b.compact ? c.on.traces : c.off.traces;
+      Object.keys(s).forEach(function (attr) {
+        c.indices.forEach(function (i, j) { add(attr, i, s[attr][j]); });
+      });
+    }
+    if (d && a.dark !== b.dark) {
+      Object.keys(d.traces).forEach(function (attr) {
+        var t = d.traces[attr];
+        t.indices.forEach(function (i, j) { add(attr, i, (b.dark ? t.on : t.off)[j]); });
+      });
+    }
+    var seen = {};
+    Object.keys(edits).forEach(function (attr) { Object.keys(edits[attr]).forEach(function (i) { seen[i] = 1; }); });
+    var indices = Object.keys(seen).map(Number).sort(function (x, y) { return x - y; });
+    var update = {};
+    Object.keys(edits).forEach(function (attr) {
+      update[attr] = indices.map(function (i) { return edits[attr].hasOwnProperty(i) ? edits[attr][i] : undefined; });
+    });
+    return {update: update, indices: indices};
+  }
+  function mark(gd, spec, st) {
+    gd.classList.toggle('blogkit-compact', st.compact);
+    gd.classList.toggle('blogkit-touch', st.touch);
+    gd.classList.toggle('blogkit-dark', st.dark);
+    var h = spec.compact && (st.compact ? spec.compact.on : spec.compact.off).height;
+    if (h != null) gd.style.height = h + 'px';
+  }
+  var DESKTOP = {compact: false, touch: false, dark: false};
+  return {
+    state: state,
+    mark: mark,
+    // Before the first draw: the layout for the figure's state, and its
+    // traces set for it, so the first draw is already right.
+    prepare: function (gd, spec, data, layout) {
+      var st = state(gd, spec), base = clone(layout);
+      mark(gd, spec, st);
+      var t = traceEdits(spec, DESKTOP, st);
+      Object.keys(t.update).forEach(function (attr) {
+        t.indices.forEach(function (i, j) {
+          var v = t.update[attr][j];
+          if (v !== undefined) setPath(data[i], attr, v);
+        });
+      });
+      return {st: st, base: base, layout: layoutFor(spec, base, st)};
+    },
+    // Afterwards: switch whenever the state changes (the plot's width crossing
+    // the threshold, the input, or the page's mode).
+    watch: function (gd, spec, fig) {
+      var st = fig.st, base = fig.base;
+      function update() {
+        var want = state(gd, spec);
+        if (want.compact === st.compact && want.touch === st.touch && want.dark === st.dark) return;
+        var layout = diff(layoutFor(spec, base, st), layoutFor(spec, base, want), '', {});
+        // Given a height, relayout also pins the plot's width (see _compact_spec).
+        if ('height' in layout) layout.width = null;
+        // Size the plot to its div now, not at its old width (see the docstring).
+        if (want.compact !== st.compact) layout.autosize = true;
+        var t = traceEdits(spec, st, want);
+        st = want;
+        mark(gd, spec, st);
+        Plotly.update(gd, t.update, layout, t.indices);
+      }
+      if (spec.compact) new ResizeObserver(update).observe(gd);
+      var mq = window.matchMedia(spec.touch.query);
+      if (mq.addEventListener) mq.addEventListener('change', update);
+      if (spec.dark) new MutationObserver(update).observe(document.body, {attributes: true, attributeFilter: ['class']});
+    }
+  };
+})();
+"""
 
 
 def _switch_js() -> str:
     """``window.blogkitFigures``: the switching script, shared by every figure.
 
-    ``state`` says which layout and which interaction a plot div should have:
-    ``compact`` while its width is under the threshold (a div with no width
-    yet, such as one in a hidden tab, is not compact: it switches once it is
-    shown), and ``touch`` (the touch interaction) on a touch screen or while
-    compact. ``mark`` sets the div's classes (``blogkit-touch`` hides the
-    mode bar) and its height; ``prepare`` merges both into the figure before
-    its first draw; ``watch`` switches the drawn figure whenever either
-    changes: its width crossing the threshold, or the input changing.
+    ``state`` says which layout, colours and interaction a plot div should
+    have: ``compact`` while its width is under the threshold (a div with no
+    width yet, such as one in a hidden tab, is not compact: it switches once it
+    is shown), ``touch`` (the touch interaction) on a touch screen or while
+    compact, and ``dark`` while the page is in dark mode. ``mark`` sets the
+    div's classes (``blogkit-touch`` hides the mode bar) and its height;
+    ``prepare`` sets the figure up for its state before its first draw;
+    ``watch`` switches the drawn figure whenever the state changes.
     """
-    return (
-        "window.blogkitFigures = window.blogkitFigures || (function () {\n"
-        "  var css = document.createElement('style');\n"
-        "  css.textContent = '.plotly-graph-div.blogkit-touch .modebar-container { display: none !important; }';\n"
-        "  document.head.appendChild(css);\n"
-        "  function setPath(obj, path, value) {\n"
-        "    var t = [];\n"
-        "    path.replace(/([^.\\[\\]]+)|\\[(\\d+)\\]/g, function (m, key, i) { t.push(key !== undefined ? key : +i); });\n"
-        "    for (var j = 0; j < t.length - 1; j++) {\n"
-        "      if (obj[t[j]] == null) obj[t[j]] = typeof t[j + 1] === 'number' ? [] : {};\n"
-        "      obj = obj[t[j]];\n"
-        "    }\n"
-        "    if (value === null) delete obj[t[t.length - 1]]; else obj[t[t.length - 1]] = value;\n"
-        "  }\n"
-        "  function merge(obj, edits) {\n"
-        "    Object.keys(edits).forEach(function (k) { setPath(obj, k, edits[k]); });\n"
-        "  }\n"
-        "  function state(gd, spec) {\n"
-        "    var c = spec.compact, w = gd.getBoundingClientRect().width;\n"
-        "    var compact = !!c && w > 0 && w < c.below;\n"
-        "    return {compact: compact, touch: compact || window.matchMedia(spec.touch.query).matches};\n"
-        "  }\n"
-        "  function mark(gd, spec, st) {\n"
-        "    gd.classList.toggle('blogkit-compact', st.compact);\n"
-        "    gd.classList.toggle('blogkit-touch', st.touch);\n"
-        "    var h = spec.compact && (st.compact ? spec.compact.on : spec.compact.off).height;\n"
-        "    if (h != null) gd.style.height = h + 'px';\n"
-        "  }\n"
-        "  return {\n"
-        "    state: state,\n"
-        "    mark: mark,\n"
-        "    prepare: function (gd, spec, data, layout) {\n"
-        "      var st = state(gd, spec), c = spec.compact;\n"
-        "      mark(gd, spec, st);\n"
-        "      if (st.compact) {\n"
-        "        merge(layout, c.on.layout);\n"
-        "        Object.keys(c.on.traces).forEach(function (k) {\n"
-        "          c.indices.forEach(function (i, j) { setPath(data[i], k, c.on.traces[k][j]); });\n"
-        "        });\n"
-        "      }\n"
-        "      if (st.touch) merge(layout, spec.touch.on);\n"
-        "      return st;\n"
-        "    },\n"
-        "    watch: function (gd, spec, st) {\n"
-        "      function update() {\n"
-        "        var want = state(gd, spec);\n"
-        "        if (want.compact === st.compact && want.touch === st.touch) return;\n"
-        "        var layout = {}, traces = {}, indices = [];\n"
-        "        if (want.compact !== st.compact) {\n"
-        "          var s = want.compact ? spec.compact.on : spec.compact.off;\n"
-        "          layout = Object.assign({autosize: true}, s.layout);\n"
-        "          traces = s.traces;\n"
-        "          indices = spec.compact.indices;\n"
-        "        }\n"
-        "        if (want.touch !== st.touch) Object.assign(layout, want.touch ? spec.touch.on : spec.touch.off);\n"
-        "        st = want;\n"
-        "        mark(gd, spec, st);\n"
-        "        Plotly.update(gd, traces, layout, indices);\n"
-        "      }\n"
-        "      if (spec.compact) new ResizeObserver(update).observe(gd);\n"
-        "      var mq = window.matchMedia(spec.touch.query);\n"
-        "      if (mq.addEventListener) mq.addEventListener('change', update);\n"
-        "    }\n"
-        "  };\n"
-        "})();\n"
-    )
+    return _SWITCH_JS.lstrip("\n")
 
 
 # --------------------------------------------------------------------------- #
@@ -390,6 +559,8 @@ def figure_html(
     post_script: str | None = None,
     fit_column: bool = True,
     compact: dict | None = None,
+    dark: dict | None = None,
+    roles: tuple[Role, ...] = (),
 ) -> str:
     """The HTML for one figure: an optional labelled wrapper, the plot div, a script.
 
@@ -418,6 +589,13 @@ def figure_html(
         only to a figure drawn at the column's width; one with no override of
         its own still switches to the touch interaction while compact. Every
         figure takes the touch interaction on a touch screen.
+    dark
+        The figure's own dark-mode edits, in the same format, for colours the
+        template and the roles do not reach (see "Dark mode" in the module
+        docstring).
+    roles
+        Scaffolding roles of the figure's own (``brand_plotly.Role``), mapped
+        like ``brand_plotly.ROLES`` in dark mode.
     """
     fig_dict = fig.to_dict()
     layout = fig_dict.get("layout", {})
@@ -432,7 +610,7 @@ def figure_html(
     cfg = {"responsive": True}
     cfg.update(config or {})
     jconfig = json.dumps(cfg)
-    jspec = to_json_plotly(_figure_spec(fig_dict, compact, bool(max_width)))
+    jspec = to_json_plotly(_figure_spec(fig_dict, compact, bool(max_width), dark, roles))
     if div_id is None:
         h = hashlib.sha1((jdata + jlayout + (jframes or "") + jconfig + jspec).encode("utf-8")).hexdigest()
         div_id = f"plotly-{h[:12]}"
@@ -449,9 +627,9 @@ def figure_html(
         then += f".then(function (gd) {{\n{post_script}\n  return gd;\n}})"
     jid = json.dumps(div_id)
     # The div's classes and height are set as soon as it is parsed, so the
-    # page reserves the right space before plotly.js arrives; the layout and
-    # interaction are chosen again at the first draw, in case the width has
-    # changed since.
+    # page reserves the right space before plotly.js arrives; the layout,
+    # colours and interaction are chosen again at the first draw, in case the
+    # width (or the page's mode) has changed since.
     script = (
         "(function () {\n"
         + _loader_js()
@@ -465,9 +643,9 @@ def figure_html(
         "  if (!gd) return;\n"
         f"  var data = {jdata};\n"
         f"  var layout = {jlayout};\n"
-        "  var st = window.blogkitFigures.prepare(gd, spec, data, layout);\n"
-        f"  return Plotly.newPlot(gd, data, layout, {jconfig})"
-        ".then(function (gd) { window.blogkitFigures.watch(gd, spec, st); return gd; })"
+        "  var fig = window.blogkitFigures.prepare(gd, spec, data, layout);\n"
+        f"  return Plotly.newPlot(gd, data, fig.layout, {jconfig})"
+        ".then(function (gd) { window.blogkitFigures.watch(gd, spec, fig); return gd; })"
         f"{then};\n"
         "});\n"
         "})();"
@@ -506,6 +684,8 @@ def page_figure(
     post_script: str | None = None,
     fit_column: bool = True,
     compact: dict | None = None,
+    dark: dict | None = None,
+    roles: tuple[Role, ...] = (),
 ) -> PageFigure:
     """``fig`` itself (not a copy), displayed through :func:`figure_html`.
 
@@ -514,7 +694,7 @@ def page_figure(
     """
     fig.__class__ = PageFigure
     fig._blogkit_html = dict(alt=alt, config=config, post_script=post_script,
-                             fit_column=fit_column, compact=compact)
+                             fit_column=fit_column, compact=compact, dark=dark, roles=roles)
     return fig
 
 

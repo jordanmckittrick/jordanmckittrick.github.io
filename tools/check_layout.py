@@ -1034,6 +1034,8 @@ def evaluate_item(page_bg, item) -> dict:
                alpha=fg[3], contrast=contrast_ratio(composite(fg, bg), bg), text=text,
                halo=color_label(halo) if halo else None)
     out["halo_matches_bg"] = None if not halo else hex_of(composite(halo, bg)) == hex_of(bg)
+    # The most contrast anything can have on this background (white or black on it).
+    out["max_contrast"] = max(contrast_ratio((255, 255, 255), bg), contrast_ratio((0, 0, 0), bg))
     if kind == "line" and fg[3] <= FAINT_ALPHA:
         out["overlaps"] = [contrast_ratio(composite((*fg[:3], 1 - (1 - fg[3]) ** n), bg), bg) for n in OVERLAPS]
     return out
@@ -1046,7 +1048,11 @@ def contrast_flags(light: dict | None, dark: dict | None) -> list[str]:
     flags = []
     if light["cls"] == "scaffolding":
         change = dark["contrast"] / light["contrast"] - 1
-        if abs(change) > SCAFFOLD_TOLERANCE:
+        # Ink or black on white (16.95:1, 21:1) has more contrast than anything
+        # can have on the dark page (15.91:1, white on #222): at that maximum,
+        # dark mode has kept all the contrast it can.
+        at_max = dark["contrast"] >= dark["max_contrast"] - 0.005 and change < 0
+        if abs(change) > SCAFFOLD_TOLERANCE and not at_max:
             flags.append(f"scaffolding contrast {change:+.0%}")
     if dark["kind"] == "text" and dark["contrast"] < TEXT_MIN_CONTRAST <= light["contrast"]:
         flags.append(f"text below {TEXT_MIN_CONTRAST}:1")
@@ -1118,7 +1124,8 @@ def contrast_markdown(rows: list[dict], widths: list[int]) -> str:
              "WCAG 2 contrast of each colour a figure draws against what it is drawn on (the page, the "
              "figure's paper or plot area, an annotation's or label's own box), the colour composited "
              "at its effective alpha. A row merges identical elements; `n` is how many per load. "
-             f"Flags: scaffolding more than {SCAFFOLD_TOLERANCE:.0%} off its light-mode contrast; "
+             f"Flags: scaffolding more than {SCAFFOLD_TOLERANCE:.0%} off its light-mode contrast "
+             "(unless it is lower only because it already has the most contrast its background allows); "
              f"text below {TEXT_MIN_CONTRAST}:1 in dark mode but not in light; a halo not the colour "
              "of the background behind it.", ""]
     all_w = set(widths)

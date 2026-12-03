@@ -15,6 +15,11 @@ format:
 
 draft: false
 
+# Not referenced from the text (a rule beside the figure swaps it in), so it
+# has to be named to be copied into the site.
+resources:
+  - wealth_tree_dark.svg
+
 ---
 
 
@@ -67,6 +72,21 @@ $$
 where $Y^{(i)}(f)$ is the portfolio's gross return in period $i$. This multiplicative branching of wealth is sketched in @fig-wealth_tree. 
 
 ![The first period of the wealth tree. Starting from $S_0$, a heads scales wealth by the portfolio gross return $(1-f)r + f\gamma_h$ and a tails by $(1-f)r + f\gamma_t$. The tree branches this way at every period, compounding multiplicatively.](wealth_tree.svg){#fig-wealth_tree fig-align="center" width="100%" fig-alt="A branching diagram. A node on the left, labeled S-zero, splits into two nodes at period one: an upper branch labeled 'heads' to a node S-zero times (1 minus f) r plus f gamma-h, and a lower branch labeled 'tails' to a node S-zero times (1 minus f) r plus f gamma-t. The heads node sits slightly farther above S-zero than the tails node sits below it. A horizontal axis beneath is marked Period, at 0 and 1."}
+
+```{=html}
+<!--
+  Dark mode for @fig-wealth_tree: the same drawing in dark colours
+  (wealth_tree_dark.svg, written by make_wealth_tree.py with the light one).
+  The image keeps its box, so nothing moves: its own picture is pushed out of
+  the box and the dark one is painted in as its background.
+-->
+<style>
+body.quarto-dark #fig-wealth_tree img.figure-img {
+  object-position: -100000px 0;
+  background: url("wealth_tree_dark.svg") center / 100% 100% no-repeat;
+}
+</style>
+```
 
 
 ### The goal {#sec-goal}
@@ -371,15 +391,20 @@ create_growth_rate_convergence_plot(
 
   Everything style-related comes from the figure (layout.meta for the lit
   color, each path's own SVG for the faint one), so nothing here has to know
-  the brand palette. The figure is found by layout.meta.figure rather than by
-  element id, which Quarto generates.
+  the brand palette, or which mode the page is in. The figure is found by
+  layout.meta.figure rather than by element id, which Quarto generates.
 
   It paints the SVG directly rather than going through Plotly.restyle, which
   costs ~77ms on a figure of this many traces -- five frames, and visibly
   laggy on a mousemove. Writing the stroke costs nothing measurable. Plotly
   applies the faint look as an inline style in three parts (stroke,
   stroke-opacity, stroke-width), and stroke-opacity is the one doing the
-  fading, so all three are captured up front and all three are put back.
+  fading, so all three are captured as a path is lit and all three are put
+  back. They are read then, not once up front, because the faint look changes
+  with the page's mode, and the path's elements are looked up then too, since
+  a redraw (the dark-mode switch, the compact layout) may replace them. A
+  redraw also repaints a lit path faint, in the new mode's colours: the script
+  then puts nothing back, and forgets the path.
 -->
 <script>
 (function () {
@@ -388,31 +413,46 @@ create_growth_rate_convergence_plot(
     var byPath = new Map();   // path key -> one record per panel
     gd.data.forEach(function (t, i) {
       if (!t.meta || t.meta.path === undefined) return;
-      // Plotly classes each trace's <g> as "trace" + uid; the figure pins uid.
-      var g = gd.querySelector("g.trace.trace" + t.uid);
-      var el = g && g.querySelector("path.js-line");
-      if (!el) return;
       if (!byPath.has(t.meta.path)) byPath.set(t.meta.path, []);
       byPath.get(t.meta.path).push({
-        g: g, el: el, i: i,
-        sub: (t.xaxis || "x") + (t.yaxis || "y"),   // "xy" / "x2y2"
-        stroke: el.style.stroke,
-        opacity: el.style.strokeOpacity, width: el.style.strokeWidth
+        uid: t.uid, i: i,
+        sub: (t.xaxis || "x") + (t.yaxis || "y")   // "xy" / "x2y2"
       });
     });
     if (byPath.size === 0) return false;
 
+    // Plotly classes each trace's <g> as "trace" + uid; the figure pins uid.
+    function find(r) {
+      var g = gd.querySelector("g.trace.trace" + r.uid);
+      return g && { g: g, el: g.querySelector("path.js-line") };
+    }
     var on = null, echoed = null;
     function paint(key, up) {
       byPath.get(key).forEach(function (r) {
-        r.el.style.stroke = up ? lit : r.stroke;
-        r.el.style.strokeOpacity = up ? 1 : r.opacity;
-        r.el.style.strokeWidth = up ? litWidth : r.width;
-        // Raise it above the cloud: in the converged region a few hundred
-        // paths overlap, and at 0.06 each they stack to near-opaque, so a lit
-        // line left in place would be painted over. Faint paths are
-        // indistinguishable from one another, so leaving it raised is harmless.
-        if (up) r.g.parentNode.appendChild(r.g);
+        if (up) {
+          var f = find(r);
+          if (!f || !f.el) return;
+          r.g = f.g; r.el = f.el;
+          r.faint = { stroke: r.el.style.stroke, opacity: r.el.style.strokeOpacity,
+                      width: r.el.style.strokeWidth };
+          r.el.style.stroke = lit;
+          r.el.style.strokeOpacity = 1;
+          r.el.style.strokeWidth = litWidth;
+          // Raise it above the cloud: in the converged region a few hundred
+          // paths overlap, and at 0.06 each they stack to near-opaque, so a lit
+          // line left in place would be painted over. Faint paths are
+          // indistinguishable from one another, so leaving it raised is harmless.
+          r.g.parentNode.appendChild(r.g);
+        } else if (r.faint) {
+          // Unless a redraw has already repainted it faint (in the new mode's
+          // colours, which the ones captured here would undo).
+          if (r.el.isConnected && r.el.style.strokeWidth === litWidth) {
+            r.el.style.stroke = r.faint.stroke;
+            r.el.style.strokeOpacity = r.faint.opacity;
+            r.el.style.strokeWidth = r.faint.width;
+          }
+          r.faint = null;
+        }
       });
     }
     function douse() {
@@ -442,6 +482,21 @@ create_growth_rate_convergence_plot(
         recs.map(function (r) { return r.sub; }));
     });
     gd.on("plotly_unhover", douse);
+    // After a redraw the lit path is faint again (Plotly has restyled it, or
+    // replaced it), so there is nothing to put back: forget it.
+    function redrawn() {
+      if (on === null) return;
+      var stale = byPath.get(on).some(function (r) {
+        return r.faint && (!r.el.isConnected || r.el.style.strokeWidth !== litWidth);
+      });
+      if (stale) {
+        byPath.get(on).forEach(function (r) { r.faint = null; });
+        on = null; echoed = null;
+      }
+    }
+    gd.on("plotly_afterplot", redrawn);
+    gd.on("plotly_update", redrawn);
+    gd.on("plotly_restyle", redrawn);
     return true;
   }
 
