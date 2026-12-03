@@ -225,6 +225,11 @@ figure .quarto-layout-row figure figcaption {
   }
 }
 
+/* The landing page's caption (index.qmd): muted grey, at the same contrast in
+   both modes (6.42:1 on #fff, 6.46:1 on #222), as the figures' tick labels. */
+.landing-caption { color: #5b5f66; }
+body.quarto-dark .landing-caption { color: #a5a5a5; }
+
 /* Epigraphs: a ::: {.epigraph} fenced div. The last paragraph is the attribution. */
 .epigraph {
   max-width: 34rem;

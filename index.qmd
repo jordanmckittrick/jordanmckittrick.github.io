@@ -18,8 +18,8 @@ code-tools: false
                 max-height: calc(100vh - 12rem);
                 width: auto; height: auto;
                 border-radius: 8px;">
-    <figcaption style="margin-top: 1rem; font-size: 0.95rem;
-                       font-style: italic; color: #5b5f66;">
+    <figcaption class="landing-caption"
+                style="margin-top: 1rem; font-size: 0.95rem; font-style: italic;">
       Every belief flows to the truth — the natural-gradient descent of KL divergence on the simplex.
     </figcaption>
   </figure>

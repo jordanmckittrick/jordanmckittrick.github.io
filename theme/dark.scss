@@ -9,6 +9,13 @@ $link-color: #6fb1d6;
 // mode, match the page background (darkly's $body-bg) instead.
 $navbar-bg: #222;
 
+// Darkly changes more than colours. Where it differs from cosmo (the light
+// theme) in size or shape, take cosmo's value, so that the dark page is laid
+// out exactly as the light one:
+$navbar-padding-y:     .5rem;          // Bootstrap's ($spacer * .5), as cosmo; darkly's 1rem made the navbar 17px taller
+$enable-rounded:       false;          // cosmo's square corners (navbar toggler, buttons, search box, dialogs)
+$headings-font-weight: 400;            // cosmo's; darkly leaves Bootstrap's 500
+
 /*-- scss:rules --*/
 body { line-height: 1.65; }
 // light.scss's #e8e8e8 navbar border stays active in dark mode; soften it.
