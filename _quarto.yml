@@ -6,8 +6,28 @@
 project:
   type: website
   output-dir: _site          # build output (git-ignored; gets pushed to gh-pages)
-  resources: 
-    - CNAME
+  # Folders that are not part of the site stay out of _site/: tools/ (the
+  # checks), _layout/ (their output, git-ignored) and _dark-mode/ (working
+  # notes). Quarto already skips inputs in folders starting with "_" or ".";
+  # tools/ has to be named. A render list must say what it includes before what
+  # it leaves out; the three includes are the kinds of input Quarto renders by
+  # default (less R Markdown, which this site doesn't use). Quarto still skips
+  # README.md and CLAUDE.md.
+  render:
+    - "*.qmd"
+    - "*.ipynb"
+    - "*.md"
+    - "!/tools/"
+    - "!/_layout/"
+    - "!/_dark-mode/"
+  # Copied into _site/ as they are. Keep the leading slash: Quarto reads a
+  # pattern without one as "at any depth", so a bare CNAME also copied every
+  # CNAME file inside the site copies kept in _layout/ (191 of them).
+  resources:
+    - /CNAME
+    - "!/tools/"
+    - "!/_layout/"
+    - "!/_dark-mode/"
 
 website:
   title: "Jordan McKittrick"

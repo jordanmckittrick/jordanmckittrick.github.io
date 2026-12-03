@@ -1,0 +1,144 @@
+posts/you-cant-bet-on-china/china_figure.py:23: ['grey'] :: outpace the economy and grey where they lag it.
+posts/you-cant-bet-on-china/china_figure.py:144: ['transparent'] :: The plot background is transparent and the ink and the navy are re-read from the
+posts/you-cant-bet-on-china/china_figure.py:175: ['GRID', 'HERMES', 'HERO', 'INK', 'LABEL', 'PAPER', 'SECONDARY'] :: from blogkit.brand_plotly import HERO, SECONDARY, HERMES, INK, LABEL, GRID, PAPER, with_alpha
+posts/you-cant-bet-on-china/china_figure.py:297: ['SECONDARY'] :: _GDP_COLOR = SECONDARY                    # lime: the economy
+posts/you-cant-bet-on-china/china_figure.py:298: ['HERO'] :: _STOCK_COLOR = HERO                       # periwinkle: the stocks
+posts/you-cant-bet-on-china/china_figure.py:299: ['INK'] :: _INK = INK                                # events, annotations, the zero lines
+posts/you-cant-bet-on-china/china_figure.py:300: ['HERMES'] :: _CONTEXT = HERMES                         # navy: historical context (leaders, eras, access bands, hatch)
+posts/you-cant-bet-on-china/china_figure.py:301: ['#a3b4e6'] :: _CONTEXT_DARK = "#a3b4e6"                 # the same hue, lightened, for a dark page
+posts/you-cant-bet-on-china/china_figure.py:302: ['LABEL'] :: _PEER_COLOR = with_alpha(LABEL, 0.45)
+posts/you-cant-bet-on-china/china_figure.py:314: ['grey'] :: # grey fill's label; navy for the context labels.
+posts/you-cant-bet-on-china/china_figure.py:1765: ['white'] :: flat = Image.new("RGB", image.size, "white")
+posts/you-cant-bet-on-china/china_figure.py:1818: ['grey'] :: are shaded for as long as they are up (text boxes grey, picture cards
+posts/you-cant-bet-on-china/china_figure.py:1836: ['#1e3a8a'] :: ax.plot(x0 + table["years"], base * table["factor"], color="#1e3a8a", lw=1.3, zorder=3)
+posts/you-cant-bet-on-china/china_figure.py:1837: ['#1e3a8a'] :: ax.hlines(base, x0, x1, color="#1e3a8a", lw=0.7, ls=":", zorder=2)
+posts/you-cant-bet-on-china/china_figure.py:1838: ['#b91c1c'] :: ax.hlines(SLOW_LIMIT[0] * base, x0, x1, color="#b91c1c", lw=0.7, ls="--", zorder=2)
+posts/you-cant-bet-on-china/china_figure.py:1841: ['#6b7280', '#f59e0b'] :: ax.axvspan(x0 + lo, x0 + hi, color="#f59e0b" if picture else "#6b7280", alpha=0.28 if picture else 0.2, lw=0, zorder=1)
+posts/you-cant-bet-on-china/china_figure.py:1845: ['#2563eb'] :: ax.axvspan(x0 + lo, x0 + hi, color="#2563eb", alpha=0.22, lw=0, zorder=1)
+posts/you-cant-bet-on-china/china_figure.py:1848: ['black'] :: ax.axvline(x1, color="black", lw=1.6, zorder=5)
+posts/you-cant-bet-on-china/china_figure.py:1857: ['black'] :: ax.plot([year(when)] * 2, [floor, floor * 1.25], color="black", lw=1.0, zorder=6)
+posts/you-cant-bet-on-china/china_figure.py:1858: ['black'] :: ax.axvline(year(plan[0]["start"]), color="black", lw=1.6, zorder=5)
+posts/you-cant-bet-on-china/china_figure.py:1867: ['#1e3a8a'] :: keys = [plt.Line2D([], [], color="#1e3a8a", lw=1.3, label="speed"),
+posts/you-cant-bet-on-china/china_figure.py:1868: ['#1e3a8a'] :: plt.Line2D([], [], color="#1e3a8a", lw=0.7, ls=":", label="the part's base speed"),
+posts/you-cant-bet-on-china/china_figure.py:1869: ['#b91c1c'] :: plt.Line2D([], [], color="#b91c1c", lw=0.7, ls="--", label=f"{SLOW_LIMIT[0]:.0%} of base (the tempo rule)"),
+posts/you-cant-bet-on-china/china_figure.py:1870: ['#6b7280'] :: plt.Rectangle((0, 0), 1, 1, color="#6b7280", alpha=0.2, label="text box up"),
+posts/you-cant-bet-on-china/china_figure.py:1871: ['#f59e0b'] :: plt.Rectangle((0, 0), 1, 1, color="#f59e0b", alpha=0.28, label="picture card up"),
+posts/you-cant-bet-on-china/china_figure.py:1872: ['#2563eb'] :: plt.Rectangle((0, 0), 1, 1, color="#2563eb", alpha=0.22, label="annotation beat"),
+posts/you-cant-bet-on-china/china_figure.py:1873: ['black'] :: plt.Line2D([], [], color="black", lw=1.0, marker="|", ls="", label="labelled event (tick at the foot)"),
+posts/you-cant-bet-on-china/china_figure.py:1874: ['black'] :: plt.Line2D([], [], color="black", lw=1.6, label="part break (full stop, title card)")]
+posts/you-cant-bet-on-china/china_figure.py:1919: ['rgb(color: str)'] :: def _rgb(color: str) -> np.ndarray:
+posts/you-cant-bet-on-china/china_figure.py:1920: ['rgb(...)', 'rgba(...)'] :: """``#rrggbb`` or ``rgb(...)`` / ``rgba(...)`` as three numbers."""
+posts/you-cant-bet-on-china/china_figure.py:1928: ['rgb(color)', 'rgb(paper)'] :: c = np.round(_rgb(paper) + (_rgb(color) - _rgb(paper)) * alpha).astype(int)
+posts/you-cant-bet-on-china/china_figure.py:1929: ['rgb({},{},{})'] :: return "rgb({},{},{})".format(*c)
+posts/you-cant-bet-on-china/china_figure.py:1934: ['rgb(color)'] :: c = _rgb(color) / 255.0
+posts/you-cant-bet-on-china/china_figure.py:2049: ['grey'] :: # The two labels by the fills. "lag" goes inside the grey, where it is deepest
+posts/you-cant-bet-on-china/china_figure.py:2152: ['grey'] :: Entity codes to draw as grey lines in the top panel, each re-based to
+posts/you-cant-bet-on-china/china_figure.py:2230: ['PAPER'] :: return _flat(color, alpha, PAPER)
+posts/you-cant-bet-on-china/china_figure.py:2244: ['PAPER'] :: ring = dict(color=PAPER, width=1.5)
+posts/you-cant-bet-on-china/china_figure.py:2255: ['PAPER'] :: marker=dict(size=wide["anchor"], color=PAPER, line=dict(color=_GDP_COLOR, width=2)),
+posts/you-cant-bet-on-china/china_figure.py:2296: ['PAPER'] :: marker=dict(size=wide["anchor"], color=PAPER, line=dict(color=_INK, width=2)),
+posts/you-cant-bet-on-china/china_figure.py:2302: ['PAPER'] :: textposition="middle center", textfont=dict(size=9, color=PAPER),
+posts/you-cant-bet-on-china/china_figure.py:2303: ['PAPER'] :: marker=dict(size=14, color=_INK, line=dict(color=PAPER, width=1)),
+posts/you-cant-bet-on-china/china_figure.py:2317: ['PAPER'] :: def note(name: str | None = None, *, size: float, color: str, behind: str = PAPER, **kw) -> int:
+posts/you-cant-bet-on-china/china_figure.py:2398: ['PAPER'] :: color=ink("fill") if behind else _STOCK_COLOR, behind=on(light["behind"], _INK) if behind else PAPER)
+posts/you-cant-bet-on-china/china_figure.py:2655: ['GRID', 'LABEL'] :: ticks="", tickfont=dict(color=LABEL), gridcolor=GRID, zeroline=False)
+posts/you-cant-bet-on-china/china_figure.py:2668: ['rgba(0,0,0,0)'] :: paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+posts/you-cant-bet-on-china/china_figure.py:2671: ['LABEL'] :: showgrid=False, showline=True, linecolor=with_alpha(LABEL, 0.5), ticks="",
+posts/you-cant-bet-on-china/china_figure.py:2672: ['LABEL'] :: tickfont=dict(color=LABEL), automargin=False,
+posts/you-cant-bet-on-china/china_figure.py:2707: ['GRID', 'LABEL', 'PAPER'] :: light=dict(ink=_INK, label=LABEL, grid=GRID, paper=PAPER, axis=with_alpha(LABEL, 0.5)),
+posts/you-cant-bet-on-china/china_figure.py:2771: ['var(--bs-body-bg, #fff)'] :: background: var(--bs-body-bg, #fff); }
+posts/you-cant-bet-on-china/china_figure.py:2775: ['var(--bs-body-bg, #fff)', 'var(--bs-body-color, #1f2328)'] :: color: var(--bs-body-color, #1f2328); background: var(--bs-body-bg, #fff);
+posts/you-cant-bet-on-china/china_figure.py:2776: ['rgba(0, 0, 0, .16)', 'var(--bs-border-color, #cfd3d8)'] :: border: 1px solid var(--bs-border-color, #cfd3d8); border-radius: 3px; box-shadow: 0 8px 30px rgba(0, 0, 0, .16); }
+posts/you-cant-bet-on-china/china_figure.py:2779: ['currentColor'] :: .china-act-rule { height: 0; margin: 12px auto 14px; width: 100%; border-top: 1px solid currentColor; opacity: .45; }
+posts/you-cant-bet-on-china/china_figure.py:2786: ['var(--bs-body-bg, #fff)'] :: background: var(--bs-body-bg, #fff); }
+posts/you-cant-bet-on-china/china_figure.py:2792: ['var(--bs-body-bg, #fff)', 'var(--bs-body-color, #1f2328)'] :: color: var(--bs-body-color, #1f2328); background: var(--bs-body-bg, #fff);
+posts/you-cant-bet-on-china/china_figure.py:2793: ['transparent', 'var(--bs-body-bg, #fff)'] :: background: color-mix(in srgb, var(--bs-body-bg, #fff) 94%, transparent);
+posts/you-cant-bet-on-china/china_figure.py:2794: ['rgba(0, 0, 0, .1)', 'var(--bs-border-color, #cfd3d8)'] :: border: 1px solid var(--bs-border-color, #cfd3d8); border-radius: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, .1); }
+posts/you-cant-bet-on-china/china_figure.py:2806: ['var(--bs-body-color, #1f2328)'] :: line-height: 1.3; font-weight: 700; color: var(--bs-body-color, #1f2328); }
+posts/you-cant-bet-on-china/china_figure.py:2811: ['var(--bs-body-bg, #fff)'] :: line-height: 1.3; font-weight: 700; --halo: var(--bs-body-bg, #fff);
+posts/you-cant-bet-on-china/china_figure.py:2812: ['var(--halo)'] :: text-shadow: -1.5px 0 var(--halo), 1.5px 0 var(--halo), 0 -1.5px var(--halo), 0 1.5px var(--halo),
+posts/you-cant-bet-on-china/china_figure.py:2813: ['var(--halo)'] :: -1.1px -1.1px var(--halo), 1.1px -1.1px var(--halo), -1.1px 1.1px var(--halo), 1.1px 1.1px var(--halo); }
+posts/you-cant-bet-on-china/china_figure.py:2815: ['var(--china-band, var(--bs-body-bg, #fff)'] :: .china-head-bottom { color: __STOCK__; --halo: var(--china-band, var(--bs-body-bg, #fff)); }
+posts/you-cant-bet-on-china/china_figure.py:2823: ['currentColor'] :: border: 1.5px solid currentColor; }
+posts/you-cant-bet-on-china/china_figure.py:2825: ['currentColor'] :: background: currentColor; }
+posts/you-cant-bet-on-china/china_figure.py:2829: ['var(--bs-body-bg, #fff)', 'var(--bs-body-color, #1f2328)'] :: color: var(--bs-body-bg, #fff); background: var(--bs-body-color, #1f2328); opacity: .82; }
+posts/you-cant-bet-on-china/china_figure.py:2831: ['var(--bs-body-color, #1f2328)'] :: background: var(--bs-body-color, #1f2328); opacity: .28; }
+posts/you-cant-bet-on-china/china_figure.py:2833: ['var(--bs-body-bg, #fff)'] :: box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--bs-body-bg, #fff); }
+posts/you-cant-bet-on-china/china_figure.py:2839: ['var(--bs-body-bg, #fff)', 'var(--bs-body-color, #1f2328)'] :: color: var(--bs-body-color, #1f2328); background: var(--bs-body-bg, #fff);
+posts/you-cant-bet-on-china/china_figure.py:2840: ['rgba(0, 0, 0, .14)', 'var(--bs-border-color, #cfd3d8)'] :: border: 1px solid var(--bs-border-color, #cfd3d8); box-shadow: 0 2px 8px rgba(0, 0, 0, .14); }
+posts/you-cant-bet-on-china/china_figure.py:2842: ['var(--bs-border-color, #cfd3d8)'] :: .china-tip-note + .china-tip-when { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--bs-border-color, #cfd3d8); }
+posts/you-cant-bet-on-china/china_figure.py:2851: ['var(--bs-border-color, #cfd3d8)'] :: .china-tip-note + .china-tip-row { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--bs-border-color, #cfd3d8); }
+posts/you-cant-bet-on-china/china_figure.py:2856: ['var(--bs-body-color, #1f2328)'] :: text-align: left; color: var(--bs-body-color, #1f2328); }
+posts/you-cant-bet-on-china/china_figure.py:2860: ['var(--bs-body-bg, #fff)', 'var(--bs-body-color, #1f2328)'] :: text-align: center; background: var(--bs-body-color, #1f2328); color: var(--bs-body-bg, #fff); }
+posts/you-cant-bet-on-china/china_figure.py:2861: ['var(--bs-body-color, #1f2328)'] :: .china-key-line { flex: none; width: 15px; height: 0; border-top: 1.5px solid var(--bs-body-color, #1f2328);
+posts/you-cant-bet-on-china/china_figure.py:2871: ['var(--bs-border-color, #cfd3d8)'] :: border-radius: 50%; border: 1px solid var(--bs-border-color, #cfd3d8);
+posts/you-cant-bet-on-china/china_figure.py:2872: ['transparent', 'var(--bs-body-color, #1f2328)'] :: background: transparent; color: var(--bs-body-color, #1f2328); }
+posts/you-cant-bet-on-china/china_figure.py:2873: ['var(--bs-body-color, #1f2328)'] :: .china-play:hover, .china-speed:hover { border-color: var(--bs-body-color, #1f2328); }
+posts/you-cant-bet-on-china/china_figure.py:2876: ['currentColor'] :: .china-play svg { fill: currentColor; }
+posts/you-cant-bet-on-china/china_figure.py:2882: ['transparent', 'var(--bs-border-color, #cfd3d8)'] :: border-radius: 11px; border: 1px solid var(--bs-border-color, #cfd3d8); background: transparent;
+posts/you-cant-bet-on-china/china_figure.py:2884: ['var(--bs-body-color, #1f2328)'] :: color: var(--bs-body-color, #1f2328); opacity: .75; }
+posts/you-cant-bet-on-china/china_figure.py:2885: ['var(--bs-body-color, #1f2328)'] :: .china-speed.is-fast { opacity: 1; border-color: var(--bs-body-color, #1f2328); }
+posts/you-cant-bet-on-china/china_figure.py:2887: ['var(--bs-body-color, #1f2328)'] :: color: var(--bs-body-color, #1f2328); opacity: .85; }
+posts/you-cant-bet-on-china/china_figure.py:2889: ['var(--track-y)'] :: .china-scrub-wrap::before, .china-scrub-wrap::after { content: ""; position: absolute; left: 0; top: var(--track-y);
+posts/you-cant-bet-on-china/china_figure.py:2891: ['var(--bs-border-color, #cfd3d8)'] :: .china-scrub-wrap::before { width: 100%; background: var(--bs-border-color, #cfd3d8); }
+posts/you-cant-bet-on-china/china_figure.py:2892: ['var(--bs-body-color, #1f2328)', 'var(--china-p, 100%)'] :: .china-scrub-wrap::after { width: var(--china-p, 100%); background: var(--bs-body-color, #1f2328); opacity: .5; }
+posts/you-cant-bet-on-china/china_figure.py:2896: ['var(--track-y)'] :: .china-act-gap { position: absolute; top: calc(var(--track-y) - 4px); width: 4px; height: 8px; margin-left: -2px;
+posts/you-cant-bet-on-china/china_figure.py:2897: ['var(--bs-body-bg, #fff)'] :: background: var(--bs-body-bg, #fff); }
+posts/you-cant-bet-on-china/china_figure.py:2899: ['transparent'] :: border: 0; border-radius: 3px; background: transparent; cursor: pointer; pointer-events: auto;
+posts/you-cant-bet-on-china/china_figure.py:2901: ['var(--bs-body-color, #1f2328)'] :: color: var(--bs-body-color, #1f2328); opacity: .6; }
+posts/you-cant-bet-on-china/china_figure.py:2907: ['var(--thumb-d)', 'var(--track-y)'] :: left: calc(var(--thumb-d) / -2); top: var(--track-y); width: calc(100% + var(--thumb-d)); height: 22px;
+posts/you-cant-bet-on-china/china_figure.py:2908: ['transparent'] :: transform: translateY(-50%); margin: 0; background: transparent; outline: none; cursor: pointer; }
+posts/you-cant-bet-on-china/china_figure.py:2910: ['var(--thumb-d)'] :: width: var(--thumb-d); height: var(--thumb-d); border-radius: 50%;
+posts/you-cant-bet-on-china/china_figure.py:2911: ['var(--bs-body-bg, #fff)', 'var(--bs-body-color, #1f2328)'] :: background: var(--bs-body-color, #1f2328); border: 1.5px solid var(--bs-body-bg, #fff); }
+posts/you-cant-bet-on-china/china_figure.py:2912: ['var(--thumb-d)'] :: .china-scrub::-moz-range-thumb { box-sizing: border-box; width: var(--thumb-d); height: var(--thumb-d);
+posts/you-cant-bet-on-china/china_figure.py:2913: ['var(--bs-body-bg, #fff)', 'var(--bs-body-color, #1f2328)'] :: border-radius: 50%; background: var(--bs-body-color, #1f2328); border: 1.5px solid var(--bs-body-bg, #fff); }
+posts/you-cant-bet-on-china/china_figure.py:2914: ['transparent'] :: .china-scrub::-moz-range-track { background: transparent; }
+posts/you-cant-bet-on-china/china_figure.py:3456: ['grey'] :: // "behind": inside the grey, wherever between its two dates the grey is
+posts/you-cant-bet-on-china/china_figure.py:3462: ['grey'] :: // (a chord through the grey divides it, and the label takes the deeper
+posts/you-cant-bet-on-china/china_figure.py:4605: ['rgb(str)'] :: function rgb(str) {
+posts/you-cant-bet-on-china/china_figure.py:4615: ['rgb(" + [0, 1, 2].map(function (i)'] :: return "rgb(" + [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * t); }).join(",") + ")";
+posts/you-cant-bet-on-china/china_figure.py:4617: ['rgba(" + c.join(",")'] :: function tint(c, a) { return "rgba(" + c.join(",") + "," + a + ")"; }
+posts/you-cant-bet-on-china/china_figure.py:4621: ['rgb(cs.backgroundColor)', 'rgb(cs.color)'] :: var cs = getComputedStyle(document.body), ink = rgb(cs.color), paper = rgb(cs.backgroundColor);
+posts/you-cant-bet-on-china/china_figure.py:4629: ['rgb(M.colors.stock)', 'rgb(base.ink)', 'rgb(base.paper)'] :: var al = M.alpha[dark ? "dark" : "light"], i = rgb(base.ink).c, pp = rgb(base.paper).c, st = rgb(M.colors.stock).c;
+posts/you-cant-bet-on-china/china_figure.py:4631: ['rgb(dark ? M.colors.context_dark : M.colors.context)'] :: var nv = rgb(dark ? M.colors.context_dark : M.colors.context).c;
+posts/you-cant-bet-on-china/china_figure.py:4651: ['rgba(0,0,0,0)'] :: "modebar.bgcolor": "rgba(0,0,0,0)", "modebar.color": P.label, "modebar.activecolor": P.ink};
+posts/you-cant-bet-on-china/china_figure.py:5248: ['rgb(P.paper)'] :: var page = rgb(P.paper).c, shade = [TR.fill_behind, TR.fill_ahead].map(function (i) {
+posts/you-cant-bet-on-china/china_figure.py:5249: ['rgb(gd._fullData[i].fillcolor)'] :: var q = rgb(gd._fullData[i].fillcolor);
+posts/you-cant-bet-on-china/china_figure.py:5257: ['rgb(a.bgcolor)', 'rgb(a.bordercolor)'] :: var bg = rgb(a.bgcolor), edge = rgb(a.bordercolor);
+posts/you-cant-bet-on-china/china_figure.py:6723: ['grey'] :: r"fuel|channel|counsel|marshal|equal|quarrel|tunnel|funnel)l(?:ed|ing)|grey|tyres?|cheques?|aluminium|moulds?|"
+posts/you-cant-bet-on-china/china_figure.py:6839: ['grey'] :: # (5) The fill: periwinkle exactly where s > e, grey exactly where s < e, and plainly different.
+posts/you-cant-bet-on-china/china_figure.py:6859: ['#222222', '#ffffff', 'PAPER'] :: for theme, paper, ink in (("light", PAPER, _INK), ("dark", "#222222", "#ffffff")):
+posts/you-cant-bet-on-china/china_figure.py:6865: ['grey'] :: assert color_difference(behind, paper) >= 1.5, f"{theme}: the grey fill is invisible"
+posts/you-cant-bet-on-china/china_figure.py:7040: ['rgb(_CONTEXT)', 'rgb(line.line.color)'] :: assert line.line.dash in (None, "solid") and _rgb(line.line.color).tolist() == _rgb(_CONTEXT).tolist()
+posts/you-cant-bet-on-china/china_figure.py:7127: ['rgb(_CONTEXT)'] :: navy = _rgb(_CONTEXT).tolist()
+posts/you-cant-bet-on-china/china_figure.py:7128: ['#1e3a8a', '#222222'] :: assert _CONTEXT.lower() == "#1e3a8a" and color_difference(_CONTEXT_DARK, "#222222") > color_difference(_CONTEXT, "#222222")
+posts/you-cant-bet-on-china/china_figure.py:7145: ['rgb(seg.fillcolor)'] :: assert seg.type == "rect" and seg.yref == "y domain" and _rgb(seg.fillcolor).tolist() == navy
+posts/you-cant-bet-on-china/china_figure.py:7149: ['rgb(label.font.color)'] :: assert label.xanchor == "left" and label.x == max(who["start"], x0) and _rgb(label.font.color).tolist() == navy
+posts/you-cant-bet-on-china/china_figure.py:7162: ['rgb(bar.fillcolor)'] :: assert bar.type == "rect" and bar.yref == "y domain" and _rgb(bar.fillcolor).tolist() == navy
+posts/you-cant-bet-on-china/china_figure.py:7169: ['rgb(label.font.color)'] :: assert _rgb(label.font.color).tolist() == navy
+posts/you-cant-bet-on-china/china_figure.py:7173: ['grey'] :: # (12) Access bands: navy, quieter than the old grey, hatched while there was no exchange.
+posts/you-cant-bet-on-china/china_figure.py:7178: ['rgb(hatched.fillpattern.fgcolor)'] :: assert hatched.fillpattern.shape == "/" and _rgb(hatched.fillpattern.fgcolor).tolist() == navy
+posts/you-cant-bet-on-china/china_figure.py:7179: ['rgb(hatched.fillpattern.bgcolor)'] :: assert _rgb(hatched.fillpattern.bgcolor).tolist() == navy and list(hatched.x)[1] == _EXCHANGE_OPENS
+posts/you-cant-bet-on-china/china_figure.py:7185: ['rgb(sh.fillcolor)'] :: assert _rgb(sh.fillcolor).tolist() == navy
+posts/you-cant-bet-on-china/china_figure.py:7192: ['#222222', 'PAPER'] :: for theme, paper in (("light", PAPER), ("dark", "#222222")):
+posts/you-cant-bet-on-china/china_figure.py:7195: ['#ffffff'] :: quiet, old = _flat(ctx, al["band_none"], paper), _flat(_INK if theme == "light" else "#ffffff", 0.10, paper)
+posts/you-cant-bet-on-china/china_figure.py:7203: ['rgb(_GDP_COLOR)', 'rgb(_STOCK_COLOR)'] :: data_colours = [_rgb(_GDP_COLOR).tolist(), _rgb(_STOCK_COLOR).tolist()]
+posts/you-cant-bet-on-china/china_figure.py:7206: ['rgb(sh.fillcolor or sh.line.color)'] :: colour = _rgb(sh.fillcolor or sh.line.color).tolist()
+posts/you-cant-bet-on-china/china_figure.py:7207: ['rgb(_INK)'] :: assert colour in (data_colours if i in chord_shapes else (navy, _rgb(_INK).tolist())), "a shape is in a data colour"
+posts/you-cant-bet-on-china/china_figure.py:7211: ['rgb(a.font.color)'] :: assert (_rgb(a.font.color).tolist() in data_colours) == (i in in_colour), a.text
+posts/you-cant-bet-on-china/china_figure.py:7416: ['rgb(_INK)', 'rgb(ra.arrowcolor)', 'rgb(rl.font.color)'] :: assert _rgb(ra.arrowcolor).tolist() == _rgb(_INK).tolist() == _rgb(rl.font.color).tolist(), "an arrow is not in ink"
+posts/you-cant-bet-on-china/china_figure.py:7521: ['rgb(_INK)', 'rgb(ia.arrowcolor)'] :: assert _rgb(ia.arrowcolor).tolist() == _rgb(_INK).tolist(), "the interlude's arrow is not in ink"
+posts/you-cant-bet-on-china/china_figure.py:7735: ['rgb(_INK)', 'rgb(arrow.arrowcolor)', 'rgb(gap_label.font.color)'] :: assert _rgb(arrow.arrowcolor).tolist() == _rgb(_INK).tolist() == _rgb(gap_label.font.color).tolist(), "the gap is in ink, not red"
+posts/you-cant-bet-on-china/_scroll_viewer.qmd:34: ['#1a1a1a'] :: background: #1a1a1a;
+posts/you-cant-bet-on-china/_scroll_viewer.qmd:101: ['rgba(20, 20, 20, 0.72)'] :: background: rgba(20, 20, 20, 0.72);
+posts/you-cant-bet-on-china/_scroll_viewer.qmd:102: ['white'] :: color: white;
+posts/you-cant-bet-on-china/_scroll_viewer.qmd:113: ['rgba(20, 20, 20, 0.9)'] :: .scroll-viewer__toggle:hover { background: rgba(20, 20, 20, 0.9); }
+posts/you-cant-bet-on-china/_scroll_viewer.qmd:115: ['#4a90e2'] :: .scroll-viewer__toggle:focus-visible { outline: 2px solid #4a90e2; outline-offset: 2px; }
+posts/you-cant-bet-on-china/_scroll_viewer.qmd:123: ['rgba(255,255,255,0.3)'] :: border: 2px solid rgba(255,255,255,0.3);
+posts/you-cant-bet-on-china/_scroll_viewer.qmd:124: ['white'] :: border-top-color: white;
+posts/you-cant-bet-on-china/_scroll_viewer.qmd:135: ['rgba(255, 255, 255, 0.22)'] :: background: rgba(255, 255, 255, 0.22);
+posts/you-cant-bet-on-china/_scroll_viewer.qmd:149: ['rgba(255, 255, 255, 0.28)'] :: background: rgba(255, 255, 255, 0.28);
+posts/you-cant-bet-on-china/_scroll_viewer.qmd:152: ['#4a90e2'] :: outline: 2px solid #4a90e2;
+posts/you-cant-bet-on-china/_scroll_viewer.qmd:157: ['rgba(255, 255, 255, 0.92)'] :: background: rgba(255, 255, 255, 0.92);
+posts/you-cant-bet-on-china/index.qmd:159: ['black', 'white'] :: "It doesn't matter if a cat is black or white, so long as it catches mice."
+posts/you-cant-bet-on-china/index.qmd:223: ['grey'] :: #| fig-cap: "China's economy and China's stocks, each measured against America's. Every quantity is China's divided by America's, so the United States
