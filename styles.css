@@ -230,6 +230,25 @@ figure .quarto-layout-row figure figcaption {
 .landing-caption { color: #5b5f66; }
 body.quarto-dark .landing-caption { color: #a5a5a5; }
 
+/* The About page's photo (about.qmd, Quarto's trestles template). Quarto sets it
+   to 20em square, centred on the column, whose content box sits 1em left of
+   centre (the template's padding-right). On a narrow phone, below 357px, the
+   photo ran off the page: clipped at the left, and below 323px a sideways
+   scroll at the right. So it may be no wider than the column plus the page's
+   1.5rem side margin each side, which keeps it on the page and leaves it
+   unchanged wherever it already fitted. Its height follows its width (it is a
+   circle); !important because Quarto writes height: 20em inline.
+   Only in the stacked layout (Quarto's breakpoint): side by side, from 992px,
+   the photo holds its column at 20em wide, and a percentage max-width would
+   let that column shrink to its 42% share. */
+@media (max-width: 991.98px) {
+  div.quarto-about-trestles .about-entity .about-image {
+    max-width: calc(100% + 3rem);
+    aspect-ratio: 1 / 1;
+    height: auto !important;
+  }
+}
+
 /* Epigraphs: a ::: {.epigraph} fenced div. The last paragraph is the attribution. */
 .epigraph {
   max-width: 34rem;
