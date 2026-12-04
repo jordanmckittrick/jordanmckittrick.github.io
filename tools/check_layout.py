@@ -33,6 +33,10 @@ What it measures, per page, width and mode:
   elements (MathJax 2), the ``<script>`` tags that load MathJax 2, and those
   that load plotly.js (by URL, or inlined as a bundle);
 * console errors and uncaught page errors;
+* whether MathJax started: before measuring, each load waits for fonts, MathJax
+  and every Plotly figure to finish, but waits for MathJax (up to 10 s) only
+  on a page with a ``<script src>`` that loads it; a page without one, such as
+  the landing page, is not held up;
 * when the page is wider than the viewport, the outermost elements that make it
   so (anything inside a scrolling or clipping box is skipped, since it cannot
   widen the page).
@@ -100,6 +104,8 @@ It exits 1 if, on any page at any width or mode:
   (0.5 px tolerance), at any of the five widths or, with ``--sweep``, any width
   of the sweep;
 * MathJax 2 is on the page (a script tag, or ``.MathJax_SVG`` output);
+* the page loads MathJax and it has not started after 10 s (its script failed
+  to load, say), at any of the five widths, in the sweep or the resize check;
 * plotly.js is loaded more than once;
 * the resize check finds a figure that does not return to its fresh layout;
 * the contrast report flags a colour on a published page.
@@ -201,21 +207,29 @@ class SiteServer:
 #  In-page JavaScript
 # --------------------------------------------------------------------------- #
 # Resolves once fonts, MathJax (2 or 3) and every Plotly div have finished.
+# Waits for MathJax only on a page with a <script src> that loads it, for up
+# to 10 s; returns {mathjax: "none" | "started" | "did not start"}. "did not
+# start" (the script failed to load, say) is a failure: see settle_failures.
 SETTLE_JS = """
 async () => {
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   await document.fonts.ready;
-  for (let i = 0; i < 100; i++) {           // MathJax 3 may not exist yet (defer)
+  const loadsMathJax = [...document.querySelectorAll('script[src]')].some(s => /mathjax/i.test(s.src));
+  let mathjax = 'none';
+  if (loadsMathJax) {
+    for (let i = 0; i < 100; i++) {         // MathJax 3 may not exist yet (defer)
+      const MJ = window.MathJax;
+      if (MJ && ((MJ.startup && MJ.startup.promise) || MJ.Hub)) break;
+      await sleep(100);
+    }
     const MJ = window.MathJax;
-    if (MJ && ((MJ.startup && MJ.startup.promise) || MJ.Hub)) break;
-    await sleep(100);
+    mathjax = 'did not start';
+    try {
+      if (MJ && MJ.startup && MJ.startup.promise) { await MJ.startup.promise; mathjax = 'started'; }
+      else if (MJ && MJ.Hub && MJ.Hub.Queue) { await new Promise(r => MJ.Hub.Queue(r)); mathjax = 'started'; }
+    } catch (e) {}
   }
-  const MJ = window.MathJax;
-  try {
-    if (MJ && MJ.startup && MJ.startup.promise) await MJ.startup.promise;
-    if (MJ && MJ.Hub && MJ.Hub.Queue) await new Promise(r => MJ.Hub.Queue(r));
-  } catch (e) {}
   for (let i = 0; i < 200; i++) {
     const gds = [...document.querySelectorAll('.plotly-graph-div')];
     if (gds.every(gd => gd._fullLayout && gd.querySelector('.main-svg'))) break;
@@ -225,9 +239,16 @@ async () => {
   await frame();
   await sleep(400);
   await frame();
-  return true;
+  return {mathjax};
 }
 """
+
+
+def settle_failures(settled: dict) -> list[str]:
+    """A page that loads MathJax, where MathJax did not start (SETTLE_JS's result)."""
+    if settled.get("mathjax") == "did not start":
+        return ["MathJax did not start: the page loads it, but it was not running after 10 s"]
+    return []
 
 MEASURE_JS = """
 ([tol, overlaySel]) => {
@@ -782,10 +803,11 @@ def measure(browser, base_url: str, name: str, path: str, width: int, mode: str,
         except Exception:
             pass
         page.mouse.move(0, 0)
-        page.evaluate(SETTLE_JS)
+        settled = settle_failures(page.evaluate(SETTLE_JS))
         if mode == "dark":
             _switch_to_dark(page)
-            page.evaluate(SETTLE_JS)
+            settled += [f for f in settle_failures(page.evaluate(SETTLE_JS)) if f not in settled]
+        load.failures += settled
         load.data = page.evaluate(MEASURE_JS, [TOLERANCE_PX, OVERLAY_LABELS])
         if shots:
             _shoot(page, load, out, load.data["figures"], load.data["column"], load.data["scrollWidth"])
@@ -865,12 +887,12 @@ def sweep(browser, base_url: str, name: str, path: str, widths, mode: str = "lig
             try:
                 page.goto(base_url + path, wait_until="load", timeout=60000)
                 page.mouse.move(0, 0)
-                page.evaluate(SETTLE_JS)
+                settled = settle_failures(page.evaluate(SETTLE_JS))
                 d = page.evaluate(MEASURE_JS, [TOLERANCE_PX, OVERLAY_LABELS])
             finally:
                 page.close()
             col = d["column"]
-            fails = width_failures(d)
+            fails = settled + width_failures(d)
             if bool(d.get("dark")) != (mode == "dark"):
                 fails.insert(0, f"loaded in {'dark' if d.get('dark') else 'light'} mode, not {mode}")
             rows.append(dict(width=w, mode=mode, column=round(col["right"] - col["left"], 1) if col else None,
@@ -944,14 +966,16 @@ def resize_check(browser, base_url: str, name: str, path: str, loads: list[Load]
         except Exception:
             pass
         page.mouse.move(0, 0)
-        page.evaluate(SETTLE_JS)
+        failures += [f"resize, first load ({steps[0]} px): {f}"
+                     for f in settle_failures(page.evaluate(SETTLE_JS))]
         if loads[0].mode == "dark":
             _switch_to_dark(page)
         for i, w in enumerate(steps):
             if i:
                 page.set_viewport_size({"width": w, "height": VIEWPORT_HEIGHT})
                 page.wait_for_timeout(700)          # plotly.js debounces its resize by 100 ms
-                page.evaluate(SETTLE_JS)
+                failures += [f"resize, step {i + 1} ({w} px): {f}"
+                             for f in settle_failures(page.evaluate(SETTLE_JS))]
             d = page.evaluate(MEASURE_JS, [TOLERANCE_PX, OVERLAY_LABELS])
             ref = {f["id"]: _edges(f) for f in fresh[w]["figures"]}
             bad = []

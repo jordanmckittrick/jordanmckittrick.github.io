@@ -1,13 +1,20 @@
-"""Tests for the parts of tools/check_layout.py that need no browser.
+"""Tests for tools/check_layout.py.
 
-Run with ``uv run python -m pytest tools/``. The browser-driven measurements
-are exercised by running the tool itself on a built site.
+Run with ``uv run python -m pytest tools/``. Most of these need no browser.
+The MathJax wait is tested in headless Chromium on tiny pages served from a
+temporary folder (no network), and those tests are skipped when Chromium is not
+installed (``uv run playwright install chromium``); one of them sits through
+the full 10 s wait, three times. The rest of the browser-driven measurements are
+exercised by running the tool itself on a built site.
 """
 
 from __future__ import annotations
 
 import sys
+import time
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_layout  # noqa: E402
@@ -174,3 +181,85 @@ def test_is_published(tmp_path):
     assert not check_layout.is_published("posts/held/index.html", tmp_path)
     assert check_layout.is_published("about.html", tmp_path)
     assert check_layout.is_published("posts/no-source/index.html", tmp_path)
+
+
+# --------------------------------------------------------------------------- #
+#  The MathJax wait
+# --------------------------------------------------------------------------- #
+def test_settle_failures():
+    assert check_layout.settle_failures({"mathjax": "none"}) == []
+    assert check_layout.settle_failures({"mathjax": "started"}) == []
+    assert check_layout.settle_failures({"mathjax": "did not start"}) == [
+        "MathJax did not start: the page loads it, but it was not running after 10 s"]
+
+
+PAGE = """<!doctype html><html><head><meta charset="utf-8">{script}</head>
+<body><main><p>Text.</p></main></body></html>"""
+# MathJax 3's interface as SETTLE_JS sees it: a startup promise that resolves.
+FAKE_MATHJAX = "window.MathJax = {startup: {promise: Promise.resolve()}};"
+
+
+@pytest.fixture(scope="module")
+def browser():
+    try:
+        from playwright.sync_api import sync_playwright
+        pw = sync_playwright().start()
+    except Exception as e:  # noqa: BLE001
+        pytest.skip(f"Playwright unavailable: {e}")
+    try:
+        b = pw.chromium.launch()
+    except Exception as e:  # noqa: BLE001
+        pw.stop()
+        pytest.skip(f"Chromium unavailable: {e}")
+    yield b
+    b.close()
+    pw.stop()
+
+
+@pytest.fixture
+def site(tmp_path):
+    """Three pages: no MathJax; a MathJax script that 404s; a stand-in MathJax that starts."""
+    (tmp_path / "none.html").write_text(PAGE.format(script=""))
+    (tmp_path / "missing.html").write_text(PAGE.format(
+        script='<script defer src="mathjax@3/es5/tex-chtml-full.js"></script>'))
+    (tmp_path / "mathjax-fake.js").write_text(FAKE_MATHJAX)
+    (tmp_path / "started.html").write_text(PAGE.format(script='<script defer src="mathjax-fake.js"></script>'))
+    with check_layout.SiteServer(tmp_path) as srv:
+        yield srv.url
+
+
+def _settle(browser, url):
+    ctx = browser.new_context()
+    try:
+        page = ctx.new_page()
+        page.goto(url, wait_until="load")
+        t = time.monotonic()
+        res = page.evaluate(check_layout.SETTLE_JS)
+        return res, time.monotonic() - t
+    finally:
+        ctx.close()
+
+
+def test_settle_skips_the_wait_without_mathjax(browser, site):
+    res, secs = _settle(browser, site + "none.html")
+    assert res == {"mathjax": "none"}
+    assert secs < 3                              # the frames and 400 ms pause, not 10 s
+    load = check_layout.measure(browser, site, "none", "none.html", 820, "light", Path("."), False)
+    assert load.failures == []
+
+
+def test_settle_waits_for_mathjax_that_starts(browser, site):
+    res, secs = _settle(browser, site + "started.html")
+    assert res == {"mathjax": "started"}
+    assert secs < 3
+
+
+def test_mathjax_that_fails_to_load_still_fails(browser, site):
+    res, secs = _settle(browser, site + "missing.html")
+    assert res == {"mathjax": "did not start"}
+    assert secs >= 10                            # waited the full 10 s first
+    msg = check_layout.settle_failures(res)[0]
+    load = check_layout.measure(browser, site, "missing", "missing.html", 820, "light", Path("."), False)
+    assert msg in load.failures
+    rows = check_layout.sweep(browser, site, "missing", "missing.html", [820])
+    assert msg in rows[0]["failures"]
