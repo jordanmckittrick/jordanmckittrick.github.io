@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://jordanmckittrick.github.io/blog.html</loc>
-    <lastmod>2026-11-21T18:51:13.825Z</lastmod>
-  </url>
-  <url>
     <loc>https://jordanmckittrick.github.io/recommendations.html</loc>
     <lastmod>2026-11-19T17:43:01.689Z</lastmod>
   </url>
   <url>
-    <loc>https://jordanmckittrick.github.io/posts/stranded/index.html</loc>
-    <lastmod>2026-11-21T18:17:57.798Z</lastmod>
-  </url>
-  <url>
     <loc>https://jordanmckittrick.github.io/posts/shannons-demon/index.html</loc>
-    <lastmod>2026-11-21T18:17:57.798Z</lastmod>
+    <lastmod>2026-12-04T11:26:31.845Z</lastmod>
   </url>
   <url>
-    <loc>https://jordanmckittrick.github.io/index.html</loc>
-    <lastmod>2026-11-19T17:43:01.580Z</lastmod>
+    <loc>https://jordanmckittrick.github.io/blog.html</loc>
+    <lastmod>2026-11-21T18:51:13.825Z</lastmod>
   </url>
   <url>
     <loc>https://jordanmckittrick.github.io/about.html</loc>
     <lastmod>2026-11-19T17:43:01.572Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jordanmckittrick.github.io/index.html</loc>
+    <lastmod>2026-12-03T16:13:32.350Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jordanmckittrick.github.io/posts/stranded/index.html</loc>
+    <lastmod>2026-11-21T18:17:57.798Z</lastmod>
   </url>
 </urlset>
