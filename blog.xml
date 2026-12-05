@@ -37,7 +37,7 @@
 <p>Following the end of the Napoleonic Wars and the restoration of the Bourbon monarchy, on June 17, 1816, the French frigate <em>La Méduse</em> set sail for Saint-Louis to re-establish French colonial rule over Senegal. Captaining the ship was Hugues Duroy de Chaumareys, an aristocratic royalist émigré. By 1816 de Chaumareys had not captained a ship for two decades, and, eager to please the impatient colonial governor of Senegal, who was on board with him, he chose to ignore warnings from his officers and depart from the standard course, instead opting to take a more direct route that would bring the ship dangerously close to the shallow seas off the coast of present-day Mauritania.</p>
 <p>On July 2, <em>La Méduse</em> ran aground roughly 30 miles off the coast. For three days her crew tried to dislodge the ship, but de Chaumareys refused to unburden her by jettisoning her cargo, which included 14 heavy cannons. To make matters worse, they had run aground during a spring high tide, so no later tide would rise high enough to float her off. It became clear that the ship could not be refloated, so on July 5 the captain called for her evacuation. There were not enough lifeboats for the over 400 people on board, however, so they salvaged timber from the ship to construct a makeshift raft for the 147 people who could not fit into a lifeboat. The 20-by-7-meter raft was thrown together haphazardly. It included a rudimentary sail but no rudder, and it was partially submerged under the weight of 147 people. The plan was for the lifeboats to tow the raft to shore.</p>
 <p>For reasons that remain unclear, shortly after launch the towline connecting the raft with the lifeboats was severed. It was later alleged that this was a deliberate decision taken to ease the burden of those in the lifeboats. In any case, the 146 men and one woman on board the raft were suddenly adrift in open ocean on a partially submerged raft, with woefully inadequate provisions, no oars, no rudder, and a sail that hardly worked. Many of the horrors that ensued over the next 13 days were so lurid that I will not share them here. When the raft was finally rescued on July 17 by the <em>Argus</em>, another French ship accompanying <em>La Méduse</em>, only 15 of the original 147 people were still alive. Five of the 15 survivors would die from exhaustion shortly after reaching shore <span class="citation" data-cites="miles2007wreck">(Miles 2007)</span>.</p>
-<div id="fig-ship" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="A pitiful raft bobs on open ocean under menacing clouds. In the foreground, a dejected older man, who is surrounded by corpses, stares blankly towards the viewer. In the background, the other survivors form a human pyramid with their backs to the viewer, and the one on top waves to a ship on the very distant horizon.">
+<div id="fig-ship" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A pitiful raft bobs on open ocean under menacing clouds. In the foreground, a dejected older man, who is surrounded by corpses, stares blankly towards the viewer. In the background, the other survivors form a human pyramid with their backs to the viewer, and the one on top waves to a ship on the very distant horizon." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ship-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="https://jordanmckittrick.github.io/posts/stranded/the-raft-of-the-medusa-3840px.jpg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="A pitiful raft bobs on open ocean under menacing clouds. In the foreground, a dejected older man, who is surrounded by corpses, stares blankly towards the viewer. In the background, the other survivors form a human pyramid with their backs to the viewer, and the one on top waves to a ship on the very distant horizon.">
@@ -71,7 +71,7 @@ Figure&nbsp;1: Théodore Géricault, <em>The Raft of the Medusa</em>, 1819. Mus�
 <p>The expected log return, i.e.&nbsp;the <em>growth rate</em>, is defined for all <img src="https://latex.codecogs.com/png.latex?w%20%5Cin%20%5Cmathcal%7BA%7D_%7B++%7D"> as</p>
 <p><span id="eq-definition_of_growth_rate"><img src="https://latex.codecogs.com/png.latex?%5Cbegin%7Baligned%7D%0AW(w)%20=%20%5Csum_%7Bi=1%7D%5EK%20p_i%20%5Cln%20Y_i(w),%0A%5Cend%7Baligned%7D%20%5Ctag%7B2%7D"></span></p>
 <p>in nats (1 nat = <img src="https://latex.codecogs.com/png.latex?1%20/%20%5Cln%202"> bits). For all <img src="https://latex.codecogs.com/png.latex?w%20%5Cnot%20%5Cin%20%5Cmathcal%7BA%7D_%7B++%7D">, we take <img src="https://latex.codecogs.com/png.latex?W(w)%20=%20-%5Cinfty"> since <img src="https://latex.codecogs.com/png.latex?p_i%20%3E%200"> for all <img src="https://latex.codecogs.com/png.latex?i">. Our goal is to maximize <img src="https://latex.codecogs.com/png.latex?W"> over <img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BA%7D"> because the growth rate determines the long-run, almost-sure performance of a portfolio, as I showed in <a href="../../posts/shannons-demon/index.html">my first post</a>. This is called <em>log-optimal investing</em>, which is also known as growth-optimal investing and Kelly investing <span class="citation" data-cites="kelly1956new">(Kelly 1956)</span>. In order to emphasize the dependence on the distribution <img src="https://latex.codecogs.com/png.latex?p">, I will sometimes write <img src="https://latex.codecogs.com/png.latex?W_p(w)"> for the growth rate. We can achieve at least <img src="https://latex.codecogs.com/png.latex?W_p%20=%20%5Cln%20r"> by using the risk-free asset; thus our goal is to improve upon this minimum level of performance. I let <img src="https://latex.codecogs.com/png.latex?w_p%5E*"> denote the optimizer (or just <img src="https://latex.codecogs.com/png.latex?w%5E*"> when <img src="https://latex.codecogs.com/png.latex?p"> is understood), which is called the <em>log-optimal</em> portfolio. In a future post, I will prove that such an optimum exists if and only if there is no arbitrage. Since we are assuming no arbitrage, an optimum exists <span class="citation" data-cites="vecer2026numeraire">(see also Vecer 2026, Lemma 9 and Theorem 10)</span>. In addition, the optimum is unique, as shown below.</p>
-<div id="fig-jesus" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Jesus blesses the viewer with his right hand while holding a globe in his left. With only his upper body visible, he wears a blue tunic and a red overgarment, the saturation of which contrasts sharply with his unpainted face and hand.">
+<div id="fig-jesus" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Jesus blesses the viewer with his right hand while holding a globe in his left. With only his upper body visible, he wears a blue tunic and a red overgarment, the saturation of which contrasts sharply with his unpainted face and hand." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-jesus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="https://jordanmckittrick.github.io/posts/stranded/salvator-mundi.jpg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:65.0%" alt="Jesus blesses the viewer with his right hand while holding a globe in his left. With only his upper body visible, he wears a blue tunic and a red overgarment, the saturation of which contrasts sharply with his unpainted face and hand.">
@@ -111,7 +111,7 @@ Figure&nbsp;2: Albrecht Dürer, <em>Salvator Mundi</em>, ca. 1505. The Metropoli
 <section id="you-have-to-be-able-to-trade-your-disagreement" class="level3">
 <h3 class="anchored" data-anchor-id="you-have-to-be-able-to-trade-your-disagreement">You have to be able to trade your disagreement</h3>
 <p>We are now in a position to offer more insight into when there is or is not an edge. Because we have an edge if and only if <img src="https://latex.codecogs.com/png.latex?D(p%20%5C%7C%20q%5E*)%20%3E%200%20%5Ciff%20p%20%5Cneq%20q%5E*%20%5Ciff%20p%20%5Cnot%20%5Cin%20%5Cmathcal%7BQ%7D">, to see if we have an edge, we can simply check if <img src="https://latex.codecogs.com/png.latex?%5Cmathbb%7BE%7D_p%5BG_j%5D%20%5Cneq%20r"> for some <img src="https://latex.codecogs.com/png.latex?j">: check if, under your beliefs, any asset has a nonzero expected excess return. This is equivalent to asking whether <img src="https://latex.codecogs.com/png.latex?p"> is not in the affine space defined by Equation&nbsp;1, i.e.&nbsp;<img src="https://latex.codecogs.com/png.latex?p%20%5Cnot%20%5Cin%20q%20+%20%5Coperatorname%7Bnull%7D%20G%5ET"> for any <img src="https://latex.codecogs.com/png.latex?q%20%5Cin%20%5Cmathcal%7BQ%7D">. Think of <img src="https://latex.codecogs.com/png.latex?p%20-%20q"> as the “disagreement” between <img src="https://latex.codecogs.com/png.latex?p"> and <img src="https://latex.codecogs.com/png.latex?q">. Because <img src="https://latex.codecogs.com/png.latex?(%5Coperatorname%7Bcol%7D%20G)%5E%7B%5Cperp%7D%20=%20%5Coperatorname%7Bnull%7D%20G%5ET">, the decomposition of this disagreement given by <img src="https://latex.codecogs.com/png.latex?%5Cbegin%7Baligned%7D%0Ap%20-%20q%20=%20u%20+%20v,%0A%5Cend%7Baligned%7D"> where <img src="https://latex.codecogs.com/png.latex?u%20%5Cin%20%5Coperatorname%7Bcol%7D%20G"> and <img src="https://latex.codecogs.com/png.latex?v%20%5Cin%20%5Coperatorname%7Bnull%7D%20G%5ET">, is unique, and therefore <img src="https://latex.codecogs.com/png.latex?u"> is independent of our choice for <img src="https://latex.codecogs.com/png.latex?q">, since for any <img src="https://latex.codecogs.com/png.latex?q,%20q'%20%5Cin%20%5Cmathcal%7BQ%7D">, <img src="https://latex.codecogs.com/png.latex?q%20-%20q'%20%5Cin%20%5Coperatorname%7Bnull%7D%20G%5ET">. We therefore have a positive edge if and only if <img src="https://latex.codecogs.com/png.latex?u%20%5Cneq%200">; thus, disagreeing with any particular risk-neutral measure is not enough: there’s an edge if and only if there is a component of the disagreement contained within <img src="https://latex.codecogs.com/png.latex?%5Coperatorname%7Bcol%7D%20G">. Put differently, <em>it is not enough to simply disagree with the market: you have an edge if and only if your disagreement is tradable.</em></p>
-<div id="fig-magi" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Mary holds a baby Jesus, who reaches his left arm out to one of the magi who kneels in worship and offers him a gift. They are surrounded on three sides by over two dozen people who appear curious about the baby Jesus. In the background, one sees ancient ruins and a dynamic scene with horses. ">
+<div id="fig-magi" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Mary holds a baby Jesus, who reaches his left arm out to one of the magi who kneels in worship and offers him a gift. They are surrounded on three sides by over two dozen people who appear curious about the baby Jesus. In the background, one sees ancient ruins and a dynamic scene with horses. " data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-magi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="https://jordanmckittrick.github.io/posts/stranded/adoration-of-the-magi.jpg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:60.0%" alt="Mary holds a baby Jesus, who reaches his left arm out to one of the magi who kneels in worship and offers him a gift. They are surrounded on three sides by over two dozen people who appear curious about the baby Jesus. In the background, one sees ancient ruins and a dynamic scene with horses. ">
@@ -1028,7 +1028,7 @@ Figure&nbsp;4: The simplex for the running example: <img src="https://latex.code
 <h3 class="anchored" data-anchor-id="stranded-growth">Stranded growth</h3>
 <p>I’ll let <img src="https://latex.codecogs.com/png.latex?q%5E*_G%20=%20%5Carg%20%5Cmin_%7Bq%20%5Cin%20%5Cmathcal%7BQ%7D(G)%7D%20D(p%20%5C%7C%20q)"> and analogously for <img src="https://latex.codecogs.com/png.latex?q%5E*_%7BG'%7D."> If <img src="https://latex.codecogs.com/png.latex?%5Cmathbb%7BE%7D_%7Bq%5E*_G%7D%5B%5Cgamma%5D%20=%20r"> happens to hold, i.e.&nbsp;if <img src="https://latex.codecogs.com/png.latex?%5Cgamma"> is correctly priced under <img src="https://latex.codecogs.com/png.latex?q_G%5E*">, then <img src="https://latex.codecogs.com/png.latex?q_G%5E*"> is a member of <img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BQ%7D(G')">; therefore, since <img src="https://latex.codecogs.com/png.latex?q_%7BG%7D%5E*"> is the minimizer over the superset <img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BQ%7D(G)">, we have <img src="https://latex.codecogs.com/png.latex?q_%7BG'%7D%5E*%20=%20q_%7BG%7D%5E*"> and our edge remains at <img src="https://latex.codecogs.com/png.latex?D(p%20%5C%7C%20q_%7BG'%7D%5E*)%20=%20D(p%20%5C%7C%20q_G%5E*)">: <img src="https://latex.codecogs.com/png.latex?%5Cgamma"> is not a binding constraint for the minimization over <img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BQ%7D">. On the other hand, if <img src="https://latex.codecogs.com/png.latex?%5Cmathbb%7BE%7D_%7Bq%5E*_G%7D%5B%5Cgamma%5D%20%5Cneq%20r">, then <img src="https://latex.codecogs.com/png.latex?q_G%5E*%20%5Cnot%20%5Cin%20%5Cmathcal%7BQ%7D(G')"> – <img src="https://latex.codecogs.com/png.latex?%5Cgamma"> acts as a further constraint for the minimization over <img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BQ%7D"> – and therefore <img src="https://latex.codecogs.com/png.latex?q%5E*_%7BG'%7D%20%5Cneq%20q%5E*_G">. By the uniqueness of the reverse information projection, we see that our edge increases to <img src="https://latex.codecogs.com/png.latex?D(p%20%5C%7C%20q_%7BG'%7D%5E*)%20%3E%20D(p%20%5C%7C%20q_%7BG%7D%5E*)">. Succinctly, <img src="https://latex.codecogs.com/png.latex?D(p%20%5C%7C%20q%5E*_%7BG'%7D)%20%5Cgeq%20D(p%20%5C%7C%20q%5E*_G)">, which is strict – trading the new asset is beneficial – if and only if <span id="eq-condition_for_a_new_asset_to_be_helpful"><img src="https://latex.codecogs.com/png.latex?%0A%5Cmathbb%7BE%7D_%7Bq%5E*_G%7D%5B%5Cgamma%5D%20%5Cneq%20r,%0A%5Ctag%7B20%7D"></span> which constitutes a simple criterion for whether or not to trade a new asset. This is equivalent to asking whether <img src="https://latex.codecogs.com/png.latex?%5Cmathbb%7BE%7D_%7Bp%7D%5B%5Cxi%5E*%20%5Cgamma%5D%20%5Cneq%201">, where you will recall <img src="https://latex.codecogs.com/png.latex?%5Cxi%5E*_i%20=%201%20/%20Y_i(w_G%5E*)"> is the SDF arising from the FOC (Equation&nbsp;3).</p>
 <p>By contrast, it has traditionally been considered beneficial to trade a new asset if doing so would expand the mean-variance frontier of the available assets. When there exists a risk-free asset, this reduces to the criterion <img src="https://latex.codecogs.com/png.latex?%5Calpha%20%5Cneq%200">, where <img src="https://latex.codecogs.com/png.latex?%5Calpha"> is the intercept that arises from regressing the new asset’s excess return on those of the risky assets of <img src="https://latex.codecogs.com/png.latex?G"> <span class="citation" data-cites="huberman1987mean">(Huberman and Kandel 1987)</span>. These criteria are not equivalent, as seen in Table&nbsp;1.</p>
-<div id="fig-seesaw" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Children play on a seesaw. The well-dressed boy with his back to the viewer weighs the seesaw down and spreads his arms out, while a poor boy in ripped clothes sits on the high end of the seesaw and stares blankly in the general direction of the viewer. Behind the seesaw cries a third boy, perhaps because he is being teased by the well-dressed one.">
+<div id="fig-seesaw" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Children play on a seesaw. The well-dressed boy with his back to the viewer weighs the seesaw down and spreads his arms out, while a poor boy in ripped clothes sits on the high end of the seesaw and stares blankly in the general direction of the viewer. Behind the seesaw cries a third boy, perhaps because he is being teased by the well-dressed one." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-seesaw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="https://jordanmckittrick.github.io/posts/stranded/the-seesaw.jpeg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Children play on a seesaw. The well-dressed boy with his back to the viewer weighs the seesaw down and spreads his arms out, while a poor boy in ripped clothes sits on the high end of the seesaw and stares blankly in the general direction of the viewer. Behind the seesaw cries a third boy, perhaps because he is being teased by the well-dressed one.">
@@ -3392,7 +3392,7 @@ Table&nbsp;1: <img src="https://latex.codecogs.com/png.latex?G">: cash (<img src
 <p>As in my first post, I have made a number of simplifying assumptions, which help to clarify the core issues and ideas, but which do not reflect markets as they exist in reality. Among them: returns are i.i.d.; <img src="https://latex.codecogs.com/png.latex?p"> is stationary and known (except in the discussion surrounding Equation&nbsp;7); there are finitely many states; there are no demanding clients withdrawing their investments at inconvenient times; I have imposed no limits on leverage or shorting; I have not even mentioned transaction costs or trading frictions. In addition, my no-arbitrage assumption would need to be strengthened in continuous-time settings, as the equivalence between no arbitrage, the existence of an equivalent martingale measure, and the existence of a log-optimal portfolio no longer holds in general <span class="citation" data-cites="delbaen1994general karatzas2007numeraire">(see Delbaen and Schachermayer 1994 on no free lunch with vanishing risk; Karatzas and Kardaras 2007 on no unbounded profit with bounded risk)</span>.</p>
 <p>I have also assumed that our goal is to maximize the growth rate by rebalancing <img src="https://latex.codecogs.com/png.latex?w"> after each period. Not everyone will share this objective <span class="citation" data-cites="samuelson1979why">(Samuelson 1979)</span>.</p>
 <p>My first post was about the importance of the concavity of the logarithm appearing in the growth rate and how, as an extreme example, that concavity can be harnessed to profitably trade assets that are provably going to zero, without ever shorting anything. In that post I assumed a complete market, which of course is rarely the case in reality. In this post, I rolled back that assumption, generalized the results of the first post, and hopefully provided some useful insight into how growth rates depend on market incompleteness. I intend to roll back other assumptions in future posts.</p>
-<div id="fig-gardanne" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="The viewer sees a small town on a hill outside of Aix-en-Provence. The blocky houses ascend to the top of the hill, where there is a church tower.">
+<div id="fig-gardanne" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The viewer sees a small town on a hill outside of Aix-en-Provence. The blocky houses ascend to the top of the hill, where there is a church tower." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-gardanne-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="https://jordanmckittrick.github.io/posts/stranded/gardanne-1920px.jpg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:65.0%" alt="The viewer sees a small town on a hill outside of Aix-en-Provence. The blocky houses ascend to the top of the hill, where there is a church tower.">
@@ -3611,7 +3611,7 @@ body.quarto-dark #fig-wealth_tree img.figure-img {
 <li><img src="https://latex.codecogs.com/png.latex?S_0%20=%201">: initial wealth is normalized to 1.</li>
 </ol>
 <p>We can think of the risk-free asset as vaguely reminiscent of a Swiss bank account: it is so safe and so desirable that it pays a negative interest rate. The risky asset, by contrast, is anything but safe; perhaps we can think of it as a highly simplified analogue of an extremely leveraged exchange-traded fund or cryptocurrency. With these parameters, a round trip (heads then tails or <em>vice versa</em>) pays off <img src="https://latex.codecogs.com/png.latex?%5Cgamma_h%20%5Cgamma_t%20=%200.8%20%3C%201">, but the expected gross return is a hefty <img src="https://latex.codecogs.com/png.latex?p_h%20%5Cgamma_h%20+%20p_t%20%5Cgamma_t%20=%201.2">.</p>
-<div id="199ffc5e" class="cell" data-execution_count="1">
+<div id="6317db1d" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="im" style="color: #00769E;
@@ -3711,7 +3711,7 @@ font-style: inherit;">1.2</span></span></code></pre></div></div>
 <section id="sec-the_risky_asset_is_a_lemon" class="level2">
 <h2 class="anchored" data-anchor-id="sec-the_risky_asset_is_a_lemon">The risky asset is a lemon</h2>
 <p>Obviously the risk-free asset is a lemon, as it bleeds 3% each period. By “lemon” I simply mean an asset that will almost surely grind its way to a 100% loss over time. While it is less obvious, the risky asset is also a lemon, which is suggested by Monte Carlo simulations.</p>
-<div id="467a7423" class="cell" data-execution_count="2">
+<div id="ec9ef703" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="im" style="color: #00769E;
@@ -4084,7 +4084,7 @@ Figure&nbsp;6: Johannes Vermeer, <em>Woman Holding a Balance</em>, c.&nbsp;1664.
 </ol>
 <p>The long-only investor clips <img src="https://latex.codecogs.com/png.latex?f%5E*"> at <img src="https://latex.codecogs.com/png.latex?0"> under the first regime, and the unleveraged investor at <img src="https://latex.codecogs.com/png.latex?1"> under the fifth regime.</p>
 <p>Using the parameters from The example, we see that <img src="https://latex.codecogs.com/png.latex?f%5E*%20%5Capprox%200.38">, which defines a long-only, unleveraged portfolio that puts more money in cash than in the risky asset. The maximum growth rate is then <img src="https://latex.codecogs.com/png.latex?W(f%5E*)%20%5Capprox%200.0127"> nats per period, implying that the typical path doubles our money every <img src="https://latex.codecogs.com/png.latex?%5Cln%202%20/%200.0127%20%5Capprox%2055"> periods – not bad for a portfolio of lemons.</p>
-<div id="2445870a" class="cell" data-execution_count="5">
+<div id="2be03fd3" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
@@ -4325,7 +4325,7 @@ Figure&nbsp;7: Simulated wealth paths for a portfolio using the optimal CRP stra
 <div id="fig-growth_convergence" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-growth_convergence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div aria-label="Two stacked charts of the empirical growth rate over 500 periods, for the same simulated coin flips. Top: holding only the risky asset, the paths converge toward a negative asymptote of about minus 0.11 nats per period, below the break-even line. Bottom: with the growth-optimal rebalanced portfolio, they converge toward a positive asymptote of about 0.013 nats per period. In both, the spread of the paths narrows over time. Hovering on a path highlights the same coin-flip sequence in both charts.">
+<div aria-label="Two stacked charts of the empirical growth rate over 500 periods, for the same simulated coin flips. Top: holding only the risky asset, the paths converge toward a negative asymptote of about minus 0.11 nats per period, below the break-even line. Bottom: with the growth-optimal rebalanced portfolio, they converge toward a positive asymptote of about 0.013 nats per period. In both, the spread of the paths narrows over time. Hovering over (or tapping on) a path highlights the same coin-flip sequence in both charts.">
 <div id="plotly-5d23dc67c01d" class="plotly-graph-div" style="height:700px; width:841px; max-width:100%;"></div>
 <script>
 (function () {
@@ -4508,7 +4508,7 @@ window.blogkitPlotly.then(function (Plotly) {
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-growth_convergence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8: The empirical growth rate <img src="https://latex.codecogs.com/png.latex?W_n"> converging on the theoretical growth rate <img src="https://latex.codecogs.com/png.latex?W(f)">, over the same simulated paths as above. Top: the risky asset alone, whose asymptote lies <em>below</em> break-even. Bottom: the growth-optimal CRP, whose asymptote lies <em>above</em> it. Each panel shows the individual paths (300 paths shown), the middle 95% of them, and the asymptote (dashed, periwinkle); the neutral dashed line is break-even. The panels carry different vertical scales, and the opening periods swing well outside the frame. Both panels are driven by the same simulated coin flips, so hovering over any path lights up the same sequence in both. This is one run of luck with two allocations.
+Figure&nbsp;8: The empirical growth rate <img src="https://latex.codecogs.com/png.latex?W_n"> converging on the theoretical growth rate <img src="https://latex.codecogs.com/png.latex?W(f)">, over the same simulated paths as above. Top: the risky asset alone, whose asymptote lies <em>below</em> break-even. Bottom: the growth-optimal CRP, whose asymptote lies <em>above</em> it. Each panel shows the individual paths (300 paths shown), the middle 95% of them, and the asymptote (dashed, periwinkle); the neutral dashed line is break-even. The panels carry different vertical scales, and the opening periods swing well outside the frame. Both panels are driven by the same simulated coin flips, so hovering over (or tapping on) any path lights up the same sequence in both. This is one run of luck with two allocations.
 </figcaption>
 </figure>
 </div>
@@ -4536,9 +4536,40 @@ Figure&nbsp;8: The empirical growth rate <img src="https://latex.codecogs.com/pn
   a redraw (the dark-mode switch, the compact layout) may replace them. A
   redraw also repaints a lit path faint, in the new mode's colours: the script
   then puts nothing back, and forgets the path.
+
+  On a touch screen (blogkit's test: it cannot hover, and its pointer is
+  coarse) a tap does the hovering. It lights the path nearest the finger in
+  both panels, with a readout in each at that period, and they stay until the
+  next tap, on another path or anywhere else. It is driven by plotly_click,
+  which Plotly emits from its own touchend once it has found that path. The
+  browser then replays the tap as mouse events (mouseover, mousemove,
+  mousedown, mouseup) for pages written for a mouse. Let through, they reach
+  Plotly as a second hover and a press: a second search for the nearest path,
+  a lone readout landing on top of the two, an unhover. So on a touch screen
+  they are stopped at the figure. They come without pointer events of their
+  own, which is how they are told from a real mouse or trackpad on the same
+  device, and that still hovers as on a desktop. Plotly draws one readout for
+  the tap before it emits the click; the script swaps it for the two in the
+  same frame (Fx.unhover also clears Plotly's 50 ms hover throttle, so the two
+  are drawn at once rather than 50 ms later). A swipe that starts on the
+  figure scrolls the page and changes nothing, though Plotly takes it for a
+  click where it began. After a redraw a tapped path is lit again, since no
+  hover will come along to do it.
 -->
 <script>
 (function () {
+  // A touch screen, by blogkit's test (TOUCH_QUERY in blogkit/plotly_html.py).
+  var touchScreen = window.matchMedia("(hover: none) and (pointer: coarse)");
+  // Whether the last pointer on the page was a finger (or a pen) rather than a
+  // mouse or trackpad. The mouse events a browser makes up after a tap come
+  // with no pointer events, so they leave it as the tap set it.
+  var finger = false;
+  ["pointerover", "pointerdown", "pointermove"].forEach(function (type) {
+    window.addEventListener(type, function (e) { finger = e.pointerType !== "mouse"; },
+                            {capture: true, passive: true});
+  });
+  function tapping() { return touchScreen.matches && finger; }
+
   function bind(gd) {
     var lit = gd.layout.meta.hero, litWidth = gd.layout.meta.litWidth + "px";
     var byPath = new Map();   // path key -> one record per panel
@@ -4590,10 +4621,20 @@ Figure&nbsp;8: The empirical growth rate <img src="https://latex.codecogs.com/pn
       if (on !== null) { paint(on, false); on = null; }
       echoed = null;
     }
+    // A readout in each panel, on the lit path at point (period index) pn.
+    function echo(pn) {
+      var recs = byPath.get(on);
+      Plotly.Fx.hover(gd,
+        recs.map(function (r) { return { curveNumber: r.i, pointNumber: pn }; }),
+        recs.map(function (r) { return r.sub; }));
+    }
+    var tapped = null;   // on a touch screen: the path a tap lit, and its period
     gd.on("plotly_hover", function (ev) {
+      if (tapping()) return;
       var pt = ev.points[0];
       var t = gd.data[pt.curveNumber];
       if (!t.meta || t.meta.path === undefined) return;
+      tapped = null;     // a mouse has taken over from the finger
       if (t.meta.path !== on) { douse(); on = t.meta.path; paint(on, true); }
 
       // Read both panels at once. Plotly only labels the subplot the cursor is
@@ -4608,22 +4649,84 @@ Figure&nbsp;8: The empirical growth rate <img src="https://latex.codecogs.com/pn
       var sig = on + ":" + pt.pointNumber;
       if (sig === echoed) return;
       echoed = sig;
-      Plotly.Fx.hover(gd,
-        recs.map(function (r) { return { curveNumber: r.i, pointNumber: pt.pointNumber }; }),
-        recs.map(function (r) { return r.sub; }));
+      echo(pt.pointNumber);
     });
-    gd.on("plotly_unhover", douse);
-    // After a redraw the lit path is faint again (Plotly has restyled it, or
-    // replaced it), so there is nothing to put back: forget it.
-    function redrawn() {
-      if (on === null) return;
-      var stale = byPath.get(on).some(function (r) {
-        return r.faint && (!r.el.isConnected || r.el.style.strokeWidth !== litWidth);
-      });
-      if (stale) {
-        byPath.get(on).forEach(function (r) { r.faint = null; });
-        on = null; echoed = null;
+    gd.on("plotly_unhover", function () { if (!tapping()) douse(); });
+
+    // On a touch screen. Make the figure show `tapped`, whatever Plotly has
+    // drawn for the touch so far.
+    function show() {
+      Plotly.Fx.unhover(gd);
+      if (tapped === null) { douse(); return; }
+      if (tapped.path !== on) { douse(); on = tapped.path; paint(on, true); }
+      echo(tapped.pn);
+    }
+    // The touch under way: where it began, whether it has moved far enough to
+    // be a swipe, and whether Plotly has taken it for a click.
+    var touch = null, SLOP = 10;
+    window.addEventListener("touchstart", function (e) {
+      if (e.touches.length > 1) { if (touch) touch.moved = true; return; }
+      var f = e.touches[0];
+      touch = { x: f.clientX, y: f.clientY, moved: false, clicked: false,
+                onFigure: gd.contains(e.target) };
+    }, {capture: true, passive: true});
+    window.addEventListener("touchmove", function (e) {
+      if (!touch || touch.moved) return;
+      var f = e.touches[0];
+      touch.moved = Math.abs(f.clientX - touch.x) > SLOP || Math.abs(f.clientY - touch.y) > SLOP;
+    }, {capture: true, passive: true});
+    window.addEventListener("touchcancel", function () { touch = null; }, {passive: true});
+    gd.on("plotly_click", function (ev) {
+      if (!tapping()) return;
+      // A swipe is not a tap, though Plotly takes it for one where it began:
+      // the figure goes back to what it showed before it.
+      if (touch) {
+        touch.clicked = true;
+        if (!touch.moved) {
+          var pt = ev.points[0], t = pt && gd.data[pt.curveNumber];
+          tapped = t && t.meta && t.meta.path !== undefined ? { path: t.meta.path, pn: pt.pointNumber } : null;
+        }
       }
+      show();
+    });
+    // On window, after it has bubbled: Plotly handles the touchend on document,
+    // and that is where plotly_click comes from. A touch it did not take for a
+    // click was not on a path: a tap there puts the figure out, and a swipe
+    // from the figure may have cleared the readouts, so they are drawn again.
+    window.addEventListener("touchend", function (e) {
+      if (!touch || e.touches.length) return;
+      var t = touch;
+      touch = null;
+      if (t.clicked || !tapping()) return;
+      if (!t.moved) {
+        if (tapped === null && on === null) return;
+        tapped = null;
+        show();
+      } else if (t.onFigure && tapped !== null) {
+        show();
+      }
+    }, {passive: true});
+    // The mouse events the browser makes up after a tap never reach Plotly.
+    // (Not the click: Plotly does not listen for one on the plot, and the
+    // page's own listeners may want it.)
+    ["mouseover", "mouseout", "mousemove", "mousedown", "mouseup"].forEach(function (type) {
+      gd.addEventListener(type, function (e) { if (tapping()) e.stopPropagation(); }, true);
+    });
+
+    // After a redraw the lit path is faint again (Plotly has restyled it, or
+    // replaced it), so there is nothing to put back: forget it. A tapped path
+    // is then lit again, as there is no hover to do it.
+    function redrawn() {
+      if (on !== null) {
+        var stale = byPath.get(on).some(function (r) {
+          return r.faint && (!r.el.isConnected || r.el.style.strokeWidth !== litWidth);
+        });
+        if (stale) {
+          byPath.get(on).forEach(function (r) { r.faint = null; });
+          on = null; echoed = null;
+        }
+      }
+      if (tapped !== null) show();
     }
     gd.on("plotly_afterplot", redrawn);
     gd.on("plotly_update", redrawn);

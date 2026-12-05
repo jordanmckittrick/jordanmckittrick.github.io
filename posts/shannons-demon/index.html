@@ -565,7 +565,7 @@ body.quarto-dark #fig-wealth_tree img.figure-img {
 <li><span class="math inline">\(S_0 = 1\)</span>: initial wealth is normalized to 1.</li>
 </ol>
 <p>We can think of the risk-free asset as vaguely reminiscent of a Swiss bank account: it is so safe and so desirable that it pays a negative interest rate. The risky asset, by contrast, is anything but safe; perhaps we can think of it as a highly simplified analogue of an extremely leveraged exchange-traded fund or cryptocurrency. With these parameters, a round trip (heads then tails or <em>vice versa</em>) pays off <span class="math inline">\(\gamma_h \gamma_t = 0.8 &lt; 1\)</span>, but the expected gross return is a hefty <span class="math inline">\(p_h \gamma_h + p_t \gamma_t = 1.2\)</span>.</p>
-<div id="199ffc5e" class="cell" data-execution_count="1">
+<div id="6317db1d" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> coin_flip_with_riskless_asset_model <span class="im">import</span> CoinFlipWithRisklessAssetModel</span>
@@ -582,7 +582,7 @@ body.quarto-dark #fig-wealth_tree img.figure-img {
 <section id="sec-the_risky_asset_is_a_lemon" class="level2">
 <h2 class="anchored" data-anchor-id="sec-the_risky_asset_is_a_lemon">The risky asset is a lemon</h2>
 <p>Obviously the risk-free asset is a lemon, as it bleeds 3% each period. By “lemon” I simply mean an asset that will almost surely grind its way to a 100% loss over time. While it is less obvious, the risky asset is also a lemon, which is suggested by Monte Carlo simulations.</p>
-<div id="467a7423" class="cell" data-execution_count="2">
+<div id="ec9ef703" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -886,7 +886,7 @@ f^* = r \frac{\Delta}{ab}.
 </ol>
 <p>The long-only investor clips <span class="math inline">\(f^*\)</span> at <span class="math inline">\(0\)</span> under the first regime, and the unleveraged investor at <span class="math inline">\(1\)</span> under the fifth regime.</p>
 <p>Using the parameters from <a href="#sec-the_example">The example</a>, we see that <span class="math inline">\(f^* \approx 0.38\)</span>, which defines a long-only, unleveraged portfolio that puts more money in cash than in the risky asset. The maximum growth rate is then <span class="math inline">\(W(f^*) \approx 0.0127\)</span> nats per period, implying that the typical path doubles our money every <span class="math inline">\(\ln 2 / 0.0127 \approx 55\)</span> periods – not bad for a portfolio of lemons.</p>
-<div id="2445870a" class="cell" data-execution_count="5">
+<div id="2be03fd3" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">####### FIND THE OPTIMAL CRP STRATEGY #####</span></span>
@@ -1099,7 +1099,7 @@ Figure&nbsp;7: Simulated wealth paths for a portfolio using the optimal CRP stra
 <div id="fig-growth_convergence" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-growth_convergence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div role="img" aria-label="Two stacked charts of the empirical growth rate over 500 periods, for the same simulated coin flips. Top: holding only the risky asset, the paths converge toward a negative asymptote of about minus 0.11 nats per period, below the break-even line. Bottom: with the growth-optimal rebalanced portfolio, they converge toward a positive asymptote of about 0.013 nats per period. In both, the spread of the paths narrows over time. Hovering on a path highlights the same coin-flip sequence in both charts.">
+<div role="img" aria-label="Two stacked charts of the empirical growth rate over 500 periods, for the same simulated coin flips. Top: holding only the risky asset, the paths converge toward a negative asymptote of about minus 0.11 nats per period, below the break-even line. Bottom: with the growth-optimal rebalanced portfolio, they converge toward a positive asymptote of about 0.013 nats per period. In both, the spread of the paths narrows over time. Hovering over (or tapping on) a path highlights the same coin-flip sequence in both charts.">
 <div id="plotly-5d23dc67c01d" class="plotly-graph-div" style="height:700px; width:841px; max-width:100%;"></div>
 <script>
 (function () {
@@ -1282,7 +1282,7 @@ window.blogkitPlotly.then(function (Plotly) {
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-growth_convergence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8: The empirical growth rate <span class="math inline">\(W_n\)</span> converging on the theoretical growth rate <span class="math inline">\(W(f)\)</span>, over the same simulated paths as above. Top: the risky asset alone, whose asymptote lies <em>below</em> break-even. Bottom: the growth-optimal CRP, whose asymptote lies <em>above</em> it. Each panel shows the individual paths (300 paths shown), the middle 95% of them, and the asymptote (dashed, periwinkle); the neutral dashed line is break-even. The panels carry different vertical scales, and the opening periods swing well outside the frame. Both panels are driven by the same simulated coin flips, so hovering over any path lights up the same sequence in both. This is one run of luck with two allocations.
+Figure&nbsp;8: The empirical growth rate <span class="math inline">\(W_n\)</span> converging on the theoretical growth rate <span class="math inline">\(W(f)\)</span>, over the same simulated paths as above. Top: the risky asset alone, whose asymptote lies <em>below</em> break-even. Bottom: the growth-optimal CRP, whose asymptote lies <em>above</em> it. Each panel shows the individual paths (300 paths shown), the middle 95% of them, and the asymptote (dashed, periwinkle); the neutral dashed line is break-even. The panels carry different vertical scales, and the opening periods swing well outside the frame. Both panels are driven by the same simulated coin flips, so hovering over (or tapping on) any path lights up the same sequence in both. This is one run of luck with two allocations.
 </figcaption>
 </figure>
 </div>
@@ -1310,9 +1310,40 @@ Figure&nbsp;8: The empirical growth rate <span class="math inline">\(W_n\)</span
   a redraw (the dark-mode switch, the compact layout) may replace them. A
   redraw also repaints a lit path faint, in the new mode's colours: the script
   then puts nothing back, and forgets the path.
+
+  On a touch screen (blogkit's test: it cannot hover, and its pointer is
+  coarse) a tap does the hovering. It lights the path nearest the finger in
+  both panels, with a readout in each at that period, and they stay until the
+  next tap, on another path or anywhere else. It is driven by plotly_click,
+  which Plotly emits from its own touchend once it has found that path. The
+  browser then replays the tap as mouse events (mouseover, mousemove,
+  mousedown, mouseup) for pages written for a mouse. Let through, they reach
+  Plotly as a second hover and a press: a second search for the nearest path,
+  a lone readout landing on top of the two, an unhover. So on a touch screen
+  they are stopped at the figure. They come without pointer events of their
+  own, which is how they are told from a real mouse or trackpad on the same
+  device, and that still hovers as on a desktop. Plotly draws one readout for
+  the tap before it emits the click; the script swaps it for the two in the
+  same frame (Fx.unhover also clears Plotly's 50 ms hover throttle, so the two
+  are drawn at once rather than 50 ms later). A swipe that starts on the
+  figure scrolls the page and changes nothing, though Plotly takes it for a
+  click where it began. After a redraw a tapped path is lit again, since no
+  hover will come along to do it.
 -->
 <script>
 (function () {
+  // A touch screen, by blogkit's test (TOUCH_QUERY in blogkit/plotly_html.py).
+  var touchScreen = window.matchMedia("(hover: none) and (pointer: coarse)");
+  // Whether the last pointer on the page was a finger (or a pen) rather than a
+  // mouse or trackpad. The mouse events a browser makes up after a tap come
+  // with no pointer events, so they leave it as the tap set it.
+  var finger = false;
+  ["pointerover", "pointerdown", "pointermove"].forEach(function (type) {
+    window.addEventListener(type, function (e) { finger = e.pointerType !== "mouse"; },
+                            {capture: true, passive: true});
+  });
+  function tapping() { return touchScreen.matches && finger; }
+
   function bind(gd) {
     var lit = gd.layout.meta.hero, litWidth = gd.layout.meta.litWidth + "px";
     var byPath = new Map();   // path key -> one record per panel
@@ -1364,10 +1395,20 @@ Figure&nbsp;8: The empirical growth rate <span class="math inline">\(W_n\)</span
       if (on !== null) { paint(on, false); on = null; }
       echoed = null;
     }
+    // A readout in each panel, on the lit path at point (period index) pn.
+    function echo(pn) {
+      var recs = byPath.get(on);
+      Plotly.Fx.hover(gd,
+        recs.map(function (r) { return { curveNumber: r.i, pointNumber: pn }; }),
+        recs.map(function (r) { return r.sub; }));
+    }
+    var tapped = null;   // on a touch screen: the path a tap lit, and its period
     gd.on("plotly_hover", function (ev) {
+      if (tapping()) return;
       var pt = ev.points[0];
       var t = gd.data[pt.curveNumber];
       if (!t.meta || t.meta.path === undefined) return;
+      tapped = null;     // a mouse has taken over from the finger
       if (t.meta.path !== on) { douse(); on = t.meta.path; paint(on, true); }
 
       // Read both panels at once. Plotly only labels the subplot the cursor is
@@ -1382,22 +1423,84 @@ Figure&nbsp;8: The empirical growth rate <span class="math inline">\(W_n\)</span
       var sig = on + ":" + pt.pointNumber;
       if (sig === echoed) return;
       echoed = sig;
-      Plotly.Fx.hover(gd,
-        recs.map(function (r) { return { curveNumber: r.i, pointNumber: pt.pointNumber }; }),
-        recs.map(function (r) { return r.sub; }));
+      echo(pt.pointNumber);
     });
-    gd.on("plotly_unhover", douse);
-    // After a redraw the lit path is faint again (Plotly has restyled it, or
-    // replaced it), so there is nothing to put back: forget it.
-    function redrawn() {
-      if (on === null) return;
-      var stale = byPath.get(on).some(function (r) {
-        return r.faint && (!r.el.isConnected || r.el.style.strokeWidth !== litWidth);
-      });
-      if (stale) {
-        byPath.get(on).forEach(function (r) { r.faint = null; });
-        on = null; echoed = null;
+    gd.on("plotly_unhover", function () { if (!tapping()) douse(); });
+
+    // On a touch screen. Make the figure show `tapped`, whatever Plotly has
+    // drawn for the touch so far.
+    function show() {
+      Plotly.Fx.unhover(gd);
+      if (tapped === null) { douse(); return; }
+      if (tapped.path !== on) { douse(); on = tapped.path; paint(on, true); }
+      echo(tapped.pn);
+    }
+    // The touch under way: where it began, whether it has moved far enough to
+    // be a swipe, and whether Plotly has taken it for a click.
+    var touch = null, SLOP = 10;
+    window.addEventListener("touchstart", function (e) {
+      if (e.touches.length > 1) { if (touch) touch.moved = true; return; }
+      var f = e.touches[0];
+      touch = { x: f.clientX, y: f.clientY, moved: false, clicked: false,
+                onFigure: gd.contains(e.target) };
+    }, {capture: true, passive: true});
+    window.addEventListener("touchmove", function (e) {
+      if (!touch || touch.moved) return;
+      var f = e.touches[0];
+      touch.moved = Math.abs(f.clientX - touch.x) > SLOP || Math.abs(f.clientY - touch.y) > SLOP;
+    }, {capture: true, passive: true});
+    window.addEventListener("touchcancel", function () { touch = null; }, {passive: true});
+    gd.on("plotly_click", function (ev) {
+      if (!tapping()) return;
+      // A swipe is not a tap, though Plotly takes it for one where it began:
+      // the figure goes back to what it showed before it.
+      if (touch) {
+        touch.clicked = true;
+        if (!touch.moved) {
+          var pt = ev.points[0], t = pt && gd.data[pt.curveNumber];
+          tapped = t && t.meta && t.meta.path !== undefined ? { path: t.meta.path, pn: pt.pointNumber } : null;
+        }
       }
+      show();
+    });
+    // On window, after it has bubbled: Plotly handles the touchend on document,
+    // and that is where plotly_click comes from. A touch it did not take for a
+    // click was not on a path: a tap there puts the figure out, and a swipe
+    // from the figure may have cleared the readouts, so they are drawn again.
+    window.addEventListener("touchend", function (e) {
+      if (!touch || e.touches.length) return;
+      var t = touch;
+      touch = null;
+      if (t.clicked || !tapping()) return;
+      if (!t.moved) {
+        if (tapped === null && on === null) return;
+        tapped = null;
+        show();
+      } else if (t.onFigure && tapped !== null) {
+        show();
+      }
+    }, {passive: true});
+    // The mouse events the browser makes up after a tap never reach Plotly.
+    // (Not the click: Plotly does not listen for one on the plot, and the
+    // page's own listeners may want it.)
+    ["mouseover", "mouseout", "mousemove", "mousedown", "mouseup"].forEach(function (type) {
+      gd.addEventListener(type, function (e) { if (tapping()) e.stopPropagation(); }, true);
+    });
+
+    // After a redraw the lit path is faint again (Plotly has restyled it, or
+    // replaced it), so there is nothing to put back: forget it. A tapped path
+    // is then lit again, as there is no hover to do it.
+    function redrawn() {
+      if (on !== null) {
+        var stale = byPath.get(on).some(function (r) {
+          return r.faint && (!r.el.isConnected || r.el.style.strokeWidth !== litWidth);
+        });
+        if (stale) {
+          byPath.get(on).forEach(function (r) { r.faint = null; });
+          on = null; echoed = null;
+        }
+      }
+      if (tapped !== null) show();
     }
     gd.on("plotly_afterplot", redrawn);
     gd.on("plotly_update", redrawn);
@@ -2857,8 +2960,8 @@ f^* &amp;= r \frac{p_ha - p_tb}{ab} \\
 <span id="cb5-359"><a href="#cb5-359" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
 <span id="cb5-360"><a href="#cb5-360" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
 <span id="cb5-361"><a href="#cb5-361" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-growth_convergence</span></span>
-<span id="cb5-362"><a href="#cb5-362" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "The empirical growth rate $W_n$ converging on the theoretical growth rate $W(f)$, over the same simulated paths as above. Top: the risky asset alone, whose asymptote lies *below* break-even. Bottom: the growth-optimal CRP, whose asymptote lies *above* it. Each panel shows the individual paths (300 paths shown), the middle 95% of them, and the asymptote (dashed, periwinkle); the neutral dashed line is break-even. The panels carry different vertical scales, and the opening periods swing well outside the frame. Both panels are driven by the same simulated coin flips, so hovering over any path lights up the same sequence in both. This is one run of luck with two allocations."</span></span>
-<span id="cb5-363"><a href="#cb5-363" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-alt: "Two stacked charts of the empirical growth rate over 500 periods, for the same simulated coin flips. Top: holding only the risky asset, the paths converge toward a negative asymptote of about minus 0.11 nats per period, below the break-even line. Bottom: with the growth-optimal rebalanced portfolio, they converge toward a positive asymptote of about 0.013 nats per period. In both, the spread of the paths narrows over time. Hovering on a path highlights the same coin-flip sequence in both charts."</span></span>
+<span id="cb5-362"><a href="#cb5-362" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "The empirical growth rate $W_n$ converging on the theoretical growth rate $W(f)$, over the same simulated paths as above. Top: the risky asset alone, whose asymptote lies *below* break-even. Bottom: the growth-optimal CRP, whose asymptote lies *above* it. Each panel shows the individual paths (300 paths shown), the middle 95% of them, and the asymptote (dashed, periwinkle); the neutral dashed line is break-even. The panels carry different vertical scales, and the opening periods swing well outside the frame. Both panels are driven by the same simulated coin flips, so hovering over (or tapping on) any path lights up the same sequence in both. This is one run of luck with two allocations."</span></span>
+<span id="cb5-363"><a href="#cb5-363" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-alt: "Two stacked charts of the empirical growth rate over 500 periods, for the same simulated coin flips. Top: holding only the risky asset, the paths converge toward a negative asymptote of about minus 0.11 nats per period, below the break-even line. Bottom: with the growth-optimal rebalanced portfolio, they converge toward a positive asymptote of about 0.013 nats per period. In both, the spread of the paths narrows over time. Hovering over (or tapping on) a path highlights the same coin-flip sequence in both charts."</span></span>
 <span id="cb5-364"><a href="#cb5-364" aria-hidden="true" tabindex="-1"></a><span class="co">##### EMPIRICAL GROWTH RATE OVER TIME (spaghetti paths), risky asset vs optimal CRP #####</span></span>
 <span id="cb5-365"><a href="#cb5-365" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> plotting_functions <span class="im">import</span> create_growth_rate_convergence_plot</span>
 <span id="cb5-366"><a href="#cb5-366" aria-hidden="true" tabindex="-1"></a></span>
@@ -2917,384 +3020,487 @@ f^* &amp;= r \frac{p_ha - p_tb}{ab} \\
 <span id="cb5-419"><a href="#cb5-419" aria-hidden="true" tabindex="-1"></a><span class="in">  a redraw (the dark-mode switch, the compact layout) may replace them. A</span></span>
 <span id="cb5-420"><a href="#cb5-420" aria-hidden="true" tabindex="-1"></a><span class="in">  redraw also repaints a lit path faint, in the new mode's colours: the script</span></span>
 <span id="cb5-421"><a href="#cb5-421" aria-hidden="true" tabindex="-1"></a><span class="in">  then puts nothing back, and forgets the path.</span></span>
-<span id="cb5-422"><a href="#cb5-422" aria-hidden="true" tabindex="-1"></a><span class="in">--&gt;</span></span>
-<span id="cb5-423"><a href="#cb5-423" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;script&gt;</span></span>
-<span id="cb5-424"><a href="#cb5-424" aria-hidden="true" tabindex="-1"></a><span class="in">(function () {</span></span>
-<span id="cb5-425"><a href="#cb5-425" aria-hidden="true" tabindex="-1"></a><span class="in">  function bind(gd) {</span></span>
-<span id="cb5-426"><a href="#cb5-426" aria-hidden="true" tabindex="-1"></a><span class="in">    var lit = gd.layout.meta.hero, litWidth = gd.layout.meta.litWidth + "px";</span></span>
-<span id="cb5-427"><a href="#cb5-427" aria-hidden="true" tabindex="-1"></a><span class="in">    var byPath = new Map();   // path key -&gt; one record per panel</span></span>
-<span id="cb5-428"><a href="#cb5-428" aria-hidden="true" tabindex="-1"></a><span class="in">    gd.data.forEach(function (t, i) {</span></span>
-<span id="cb5-429"><a href="#cb5-429" aria-hidden="true" tabindex="-1"></a><span class="in">      if (!t.meta || t.meta.path === undefined) return;</span></span>
-<span id="cb5-430"><a href="#cb5-430" aria-hidden="true" tabindex="-1"></a><span class="in">      if (!byPath.has(t.meta.path)) byPath.set(t.meta.path, []);</span></span>
-<span id="cb5-431"><a href="#cb5-431" aria-hidden="true" tabindex="-1"></a><span class="in">      byPath.get(t.meta.path).push({</span></span>
-<span id="cb5-432"><a href="#cb5-432" aria-hidden="true" tabindex="-1"></a><span class="in">        uid: t.uid, i: i,</span></span>
-<span id="cb5-433"><a href="#cb5-433" aria-hidden="true" tabindex="-1"></a><span class="in">        sub: (t.xaxis || "x") + (t.yaxis || "y")   // "xy" / "x2y2"</span></span>
-<span id="cb5-434"><a href="#cb5-434" aria-hidden="true" tabindex="-1"></a><span class="in">      });</span></span>
-<span id="cb5-435"><a href="#cb5-435" aria-hidden="true" tabindex="-1"></a><span class="in">    });</span></span>
-<span id="cb5-436"><a href="#cb5-436" aria-hidden="true" tabindex="-1"></a><span class="in">    if (byPath.size === 0) return false;</span></span>
-<span id="cb5-437"><a href="#cb5-437" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-438"><a href="#cb5-438" aria-hidden="true" tabindex="-1"></a><span class="in">    // Plotly classes each trace's &lt;g&gt; as "trace" + uid; the figure pins uid.</span></span>
-<span id="cb5-439"><a href="#cb5-439" aria-hidden="true" tabindex="-1"></a><span class="in">    function find(r) {</span></span>
-<span id="cb5-440"><a href="#cb5-440" aria-hidden="true" tabindex="-1"></a><span class="in">      var g = gd.querySelector("g.trace.trace" + r.uid);</span></span>
-<span id="cb5-441"><a href="#cb5-441" aria-hidden="true" tabindex="-1"></a><span class="in">      return g &amp;&amp; { g: g, el: g.querySelector("path.js-line") };</span></span>
-<span id="cb5-442"><a href="#cb5-442" aria-hidden="true" tabindex="-1"></a><span class="in">    }</span></span>
-<span id="cb5-443"><a href="#cb5-443" aria-hidden="true" tabindex="-1"></a><span class="in">    var on = null, echoed = null;</span></span>
-<span id="cb5-444"><a href="#cb5-444" aria-hidden="true" tabindex="-1"></a><span class="in">    function paint(key, up) {</span></span>
-<span id="cb5-445"><a href="#cb5-445" aria-hidden="true" tabindex="-1"></a><span class="in">      byPath.get(key).forEach(function (r) {</span></span>
-<span id="cb5-446"><a href="#cb5-446" aria-hidden="true" tabindex="-1"></a><span class="in">        if (up) {</span></span>
-<span id="cb5-447"><a href="#cb5-447" aria-hidden="true" tabindex="-1"></a><span class="in">          var f = find(r);</span></span>
-<span id="cb5-448"><a href="#cb5-448" aria-hidden="true" tabindex="-1"></a><span class="in">          if (!f || !f.el) return;</span></span>
-<span id="cb5-449"><a href="#cb5-449" aria-hidden="true" tabindex="-1"></a><span class="in">          r.g = f.g; r.el = f.el;</span></span>
-<span id="cb5-450"><a href="#cb5-450" aria-hidden="true" tabindex="-1"></a><span class="in">          r.faint = { stroke: r.el.style.stroke, opacity: r.el.style.strokeOpacity,</span></span>
-<span id="cb5-451"><a href="#cb5-451" aria-hidden="true" tabindex="-1"></a><span class="in">                      width: r.el.style.strokeWidth };</span></span>
-<span id="cb5-452"><a href="#cb5-452" aria-hidden="true" tabindex="-1"></a><span class="in">          r.el.style.stroke = lit;</span></span>
-<span id="cb5-453"><a href="#cb5-453" aria-hidden="true" tabindex="-1"></a><span class="in">          r.el.style.strokeOpacity = 1;</span></span>
-<span id="cb5-454"><a href="#cb5-454" aria-hidden="true" tabindex="-1"></a><span class="in">          r.el.style.strokeWidth = litWidth;</span></span>
-<span id="cb5-455"><a href="#cb5-455" aria-hidden="true" tabindex="-1"></a><span class="in">          // Raise it above the cloud: in the converged region a few hundred</span></span>
-<span id="cb5-456"><a href="#cb5-456" aria-hidden="true" tabindex="-1"></a><span class="in">          // paths overlap, and at 0.06 each they stack to near-opaque, so a lit</span></span>
-<span id="cb5-457"><a href="#cb5-457" aria-hidden="true" tabindex="-1"></a><span class="in">          // line left in place would be painted over. Faint paths are</span></span>
-<span id="cb5-458"><a href="#cb5-458" aria-hidden="true" tabindex="-1"></a><span class="in">          // indistinguishable from one another, so leaving it raised is harmless.</span></span>
-<span id="cb5-459"><a href="#cb5-459" aria-hidden="true" tabindex="-1"></a><span class="in">          r.g.parentNode.appendChild(r.g);</span></span>
-<span id="cb5-460"><a href="#cb5-460" aria-hidden="true" tabindex="-1"></a><span class="in">        } else if (r.faint) {</span></span>
-<span id="cb5-461"><a href="#cb5-461" aria-hidden="true" tabindex="-1"></a><span class="in">          // Unless a redraw has already repainted it faint (in the new mode's</span></span>
-<span id="cb5-462"><a href="#cb5-462" aria-hidden="true" tabindex="-1"></a><span class="in">          // colours, which the ones captured here would undo).</span></span>
-<span id="cb5-463"><a href="#cb5-463" aria-hidden="true" tabindex="-1"></a><span class="in">          if (r.el.isConnected &amp;&amp; r.el.style.strokeWidth === litWidth) {</span></span>
-<span id="cb5-464"><a href="#cb5-464" aria-hidden="true" tabindex="-1"></a><span class="in">            r.el.style.stroke = r.faint.stroke;</span></span>
-<span id="cb5-465"><a href="#cb5-465" aria-hidden="true" tabindex="-1"></a><span class="in">            r.el.style.strokeOpacity = r.faint.opacity;</span></span>
-<span id="cb5-466"><a href="#cb5-466" aria-hidden="true" tabindex="-1"></a><span class="in">            r.el.style.strokeWidth = r.faint.width;</span></span>
-<span id="cb5-467"><a href="#cb5-467" aria-hidden="true" tabindex="-1"></a><span class="in">          }</span></span>
-<span id="cb5-468"><a href="#cb5-468" aria-hidden="true" tabindex="-1"></a><span class="in">          r.faint = null;</span></span>
-<span id="cb5-469"><a href="#cb5-469" aria-hidden="true" tabindex="-1"></a><span class="in">        }</span></span>
-<span id="cb5-470"><a href="#cb5-470" aria-hidden="true" tabindex="-1"></a><span class="in">      });</span></span>
-<span id="cb5-471"><a href="#cb5-471" aria-hidden="true" tabindex="-1"></a><span class="in">    }</span></span>
-<span id="cb5-472"><a href="#cb5-472" aria-hidden="true" tabindex="-1"></a><span class="in">    function douse() {</span></span>
-<span id="cb5-473"><a href="#cb5-473" aria-hidden="true" tabindex="-1"></a><span class="in">      if (on !== null) { paint(on, false); on = null; }</span></span>
-<span id="cb5-474"><a href="#cb5-474" aria-hidden="true" tabindex="-1"></a><span class="in">      echoed = null;</span></span>
-<span id="cb5-475"><a href="#cb5-475" aria-hidden="true" tabindex="-1"></a><span class="in">    }</span></span>
-<span id="cb5-476"><a href="#cb5-476" aria-hidden="true" tabindex="-1"></a><span class="in">    gd.on("plotly_hover", function (ev) {</span></span>
-<span id="cb5-477"><a href="#cb5-477" aria-hidden="true" tabindex="-1"></a><span class="in">      var pt = ev.points[0];</span></span>
-<span id="cb5-478"><a href="#cb5-478" aria-hidden="true" tabindex="-1"></a><span class="in">      var t = gd.data[pt.curveNumber];</span></span>
-<span id="cb5-479"><a href="#cb5-479" aria-hidden="true" tabindex="-1"></a><span class="in">      if (!t.meta || t.meta.path === undefined) return;</span></span>
-<span id="cb5-480"><a href="#cb5-480" aria-hidden="true" tabindex="-1"></a><span class="in">      if (t.meta.path !== on) { douse(); on = t.meta.path; paint(on, true); }</span></span>
-<span id="cb5-481"><a href="#cb5-481" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-482"><a href="#cb5-482" aria-hidden="true" tabindex="-1"></a><span class="in">      // Read both panels at once. Plotly only labels the subplot the cursor is</span></span>
-<span id="cb5-483"><a href="#cb5-483" aria-hidden="true" tabindex="-1"></a><span class="in">      // actually over, but the interesting comparison is between the panels, so</span></span>
-<span id="cb5-484"><a href="#cb5-484" aria-hidden="true" tabindex="-1"></a><span class="in">      // echo the hover onto both at the same period.</span></span>
-<span id="cb5-485"><a href="#cb5-485" aria-hidden="true" tabindex="-1"></a><span class="in">      var recs = byPath.get(on);</span></span>
-<span id="cb5-486"><a href="#cb5-486" aria-hidden="true" tabindex="-1"></a><span class="in">      if (recs.length &lt; 2) return;</span></span>
-<span id="cb5-487"><a href="#cb5-487" aria-hidden="true" tabindex="-1"></a><span class="in">      // Fx.hover re-emits plotly_hover, so without a guard this would recurse.</span></span>
-<span id="cb5-488"><a href="#cb5-488" aria-hidden="true" tabindex="-1"></a><span class="in">      // Keying the guard on what we last echoed (rather than a flag) is safe</span></span>
-<span id="cb5-489"><a href="#cb5-489" aria-hidden="true" tabindex="-1"></a><span class="in">      // whether Fx.hover dispatches synchronously or not: the re-entrant call</span></span>
-<span id="cb5-490"><a href="#cb5-490" aria-hidden="true" tabindex="-1"></a><span class="in">      // always carries the same path and period, so it matches and stops here.</span></span>
-<span id="cb5-491"><a href="#cb5-491" aria-hidden="true" tabindex="-1"></a><span class="in">      var sig = on + ":" + pt.pointNumber;</span></span>
-<span id="cb5-492"><a href="#cb5-492" aria-hidden="true" tabindex="-1"></a><span class="in">      if (sig === echoed) return;</span></span>
-<span id="cb5-493"><a href="#cb5-493" aria-hidden="true" tabindex="-1"></a><span class="in">      echoed = sig;</span></span>
-<span id="cb5-494"><a href="#cb5-494" aria-hidden="true" tabindex="-1"></a><span class="in">      Plotly.Fx.hover(gd,</span></span>
-<span id="cb5-495"><a href="#cb5-495" aria-hidden="true" tabindex="-1"></a><span class="in">        recs.map(function (r) { return { curveNumber: r.i, pointNumber: pt.pointNumber }; }),</span></span>
-<span id="cb5-496"><a href="#cb5-496" aria-hidden="true" tabindex="-1"></a><span class="in">        recs.map(function (r) { return r.sub; }));</span></span>
-<span id="cb5-497"><a href="#cb5-497" aria-hidden="true" tabindex="-1"></a><span class="in">    });</span></span>
-<span id="cb5-498"><a href="#cb5-498" aria-hidden="true" tabindex="-1"></a><span class="in">    gd.on("plotly_unhover", douse);</span></span>
-<span id="cb5-499"><a href="#cb5-499" aria-hidden="true" tabindex="-1"></a><span class="in">    // After a redraw the lit path is faint again (Plotly has restyled it, or</span></span>
-<span id="cb5-500"><a href="#cb5-500" aria-hidden="true" tabindex="-1"></a><span class="in">    // replaced it), so there is nothing to put back: forget it.</span></span>
-<span id="cb5-501"><a href="#cb5-501" aria-hidden="true" tabindex="-1"></a><span class="in">    function redrawn() {</span></span>
-<span id="cb5-502"><a href="#cb5-502" aria-hidden="true" tabindex="-1"></a><span class="in">      if (on === null) return;</span></span>
-<span id="cb5-503"><a href="#cb5-503" aria-hidden="true" tabindex="-1"></a><span class="in">      var stale = byPath.get(on).some(function (r) {</span></span>
-<span id="cb5-504"><a href="#cb5-504" aria-hidden="true" tabindex="-1"></a><span class="in">        return r.faint &amp;&amp; (!r.el.isConnected || r.el.style.strokeWidth !== litWidth);</span></span>
-<span id="cb5-505"><a href="#cb5-505" aria-hidden="true" tabindex="-1"></a><span class="in">      });</span></span>
-<span id="cb5-506"><a href="#cb5-506" aria-hidden="true" tabindex="-1"></a><span class="in">      if (stale) {</span></span>
-<span id="cb5-507"><a href="#cb5-507" aria-hidden="true" tabindex="-1"></a><span class="in">        byPath.get(on).forEach(function (r) { r.faint = null; });</span></span>
-<span id="cb5-508"><a href="#cb5-508" aria-hidden="true" tabindex="-1"></a><span class="in">        on = null; echoed = null;</span></span>
-<span id="cb5-509"><a href="#cb5-509" aria-hidden="true" tabindex="-1"></a><span class="in">      }</span></span>
-<span id="cb5-510"><a href="#cb5-510" aria-hidden="true" tabindex="-1"></a><span class="in">    }</span></span>
-<span id="cb5-511"><a href="#cb5-511" aria-hidden="true" tabindex="-1"></a><span class="in">    gd.on("plotly_afterplot", redrawn);</span></span>
-<span id="cb5-512"><a href="#cb5-512" aria-hidden="true" tabindex="-1"></a><span class="in">    gd.on("plotly_update", redrawn);</span></span>
-<span id="cb5-513"><a href="#cb5-513" aria-hidden="true" tabindex="-1"></a><span class="in">    gd.on("plotly_restyle", redrawn);</span></span>
-<span id="cb5-514"><a href="#cb5-514" aria-hidden="true" tabindex="-1"></a><span class="in">    return true;</span></span>
-<span id="cb5-515"><a href="#cb5-515" aria-hidden="true" tabindex="-1"></a><span class="in">  }</span></span>
-<span id="cb5-516"><a href="#cb5-516" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-517"><a href="#cb5-517" aria-hidden="true" tabindex="-1"></a><span class="in">  // Poll: the div is written by Quarto's own Plotly bundle, so there is no</span></span>
-<span id="cb5-518"><a href="#cb5-518" aria-hidden="true" tabindex="-1"></a><span class="in">  // event of ours to wait on. Gives up rather than spinning forever.</span></span>
-<span id="cb5-519"><a href="#cb5-519" aria-hidden="true" tabindex="-1"></a><span class="in">  var tries = 0;</span></span>
-<span id="cb5-520"><a href="#cb5-520" aria-hidden="true" tabindex="-1"></a><span class="in">  var timer = setInterval(function () {</span></span>
-<span id="cb5-521"><a href="#cb5-521" aria-hidden="true" tabindex="-1"></a><span class="in">    var found = false;</span></span>
-<span id="cb5-522"><a href="#cb5-522" aria-hidden="true" tabindex="-1"></a><span class="in">    document.querySelectorAll(".plotly-graph-div").forEach(function (gd) {</span></span>
-<span id="cb5-523"><a href="#cb5-523" aria-hidden="true" tabindex="-1"></a><span class="in">      var m = gd.layout &amp;&amp; gd.layout.meta;</span></span>
-<span id="cb5-524"><a href="#cb5-524" aria-hidden="true" tabindex="-1"></a><span class="in">      if (!m || m.figure !== "growth-convergence" || gd._linkedHover) return;</span></span>
-<span id="cb5-525"><a href="#cb5-525" aria-hidden="true" tabindex="-1"></a><span class="in">      gd._linkedHover = true;</span></span>
-<span id="cb5-526"><a href="#cb5-526" aria-hidden="true" tabindex="-1"></a><span class="in">      found = bind(gd);</span></span>
-<span id="cb5-527"><a href="#cb5-527" aria-hidden="true" tabindex="-1"></a><span class="in">    });</span></span>
-<span id="cb5-528"><a href="#cb5-528" aria-hidden="true" tabindex="-1"></a><span class="in">    if (found || ++tries &gt; 40) clearInterval(timer);</span></span>
-<span id="cb5-529"><a href="#cb5-529" aria-hidden="true" tabindex="-1"></a><span class="in">  }, 250);</span></span>
-<span id="cb5-530"><a href="#cb5-530" aria-hidden="true" tabindex="-1"></a><span class="in">})();</span></span>
-<span id="cb5-531"><a href="#cb5-531" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;/script&gt;</span></span>
-<span id="cb5-532"><a href="#cb5-532" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-533"><a href="#cb5-533" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-534"><a href="#cb5-534" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-535"><a href="#cb5-535" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-536"><a href="#cb5-536" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-537"><a href="#cb5-537" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-422"><a href="#cb5-422" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-423"><a href="#cb5-423" aria-hidden="true" tabindex="-1"></a><span class="in">  On a touch screen (blogkit's test: it cannot hover, and its pointer is</span></span>
+<span id="cb5-424"><a href="#cb5-424" aria-hidden="true" tabindex="-1"></a><span class="in">  coarse) a tap does the hovering. It lights the path nearest the finger in</span></span>
+<span id="cb5-425"><a href="#cb5-425" aria-hidden="true" tabindex="-1"></a><span class="in">  both panels, with a readout in each at that period, and they stay until the</span></span>
+<span id="cb5-426"><a href="#cb5-426" aria-hidden="true" tabindex="-1"></a><span class="in">  next tap, on another path or anywhere else. It is driven by plotly_click,</span></span>
+<span id="cb5-427"><a href="#cb5-427" aria-hidden="true" tabindex="-1"></a><span class="in">  which Plotly emits from its own touchend once it has found that path. The</span></span>
+<span id="cb5-428"><a href="#cb5-428" aria-hidden="true" tabindex="-1"></a><span class="in">  browser then replays the tap as mouse events (mouseover, mousemove,</span></span>
+<span id="cb5-429"><a href="#cb5-429" aria-hidden="true" tabindex="-1"></a><span class="in">  mousedown, mouseup) for pages written for a mouse. Let through, they reach</span></span>
+<span id="cb5-430"><a href="#cb5-430" aria-hidden="true" tabindex="-1"></a><span class="in">  Plotly as a second hover and a press: a second search for the nearest path,</span></span>
+<span id="cb5-431"><a href="#cb5-431" aria-hidden="true" tabindex="-1"></a><span class="in">  a lone readout landing on top of the two, an unhover. So on a touch screen</span></span>
+<span id="cb5-432"><a href="#cb5-432" aria-hidden="true" tabindex="-1"></a><span class="in">  they are stopped at the figure. They come without pointer events of their</span></span>
+<span id="cb5-433"><a href="#cb5-433" aria-hidden="true" tabindex="-1"></a><span class="in">  own, which is how they are told from a real mouse or trackpad on the same</span></span>
+<span id="cb5-434"><a href="#cb5-434" aria-hidden="true" tabindex="-1"></a><span class="in">  device, and that still hovers as on a desktop. Plotly draws one readout for</span></span>
+<span id="cb5-435"><a href="#cb5-435" aria-hidden="true" tabindex="-1"></a><span class="in">  the tap before it emits the click; the script swaps it for the two in the</span></span>
+<span id="cb5-436"><a href="#cb5-436" aria-hidden="true" tabindex="-1"></a><span class="in">  same frame (Fx.unhover also clears Plotly's 50 ms hover throttle, so the two</span></span>
+<span id="cb5-437"><a href="#cb5-437" aria-hidden="true" tabindex="-1"></a><span class="in">  are drawn at once rather than 50 ms later). A swipe that starts on the</span></span>
+<span id="cb5-438"><a href="#cb5-438" aria-hidden="true" tabindex="-1"></a><span class="in">  figure scrolls the page and changes nothing, though Plotly takes it for a</span></span>
+<span id="cb5-439"><a href="#cb5-439" aria-hidden="true" tabindex="-1"></a><span class="in">  click where it began. After a redraw a tapped path is lit again, since no</span></span>
+<span id="cb5-440"><a href="#cb5-440" aria-hidden="true" tabindex="-1"></a><span class="in">  hover will come along to do it.</span></span>
+<span id="cb5-441"><a href="#cb5-441" aria-hidden="true" tabindex="-1"></a><span class="in">--&gt;</span></span>
+<span id="cb5-442"><a href="#cb5-442" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;script&gt;</span></span>
+<span id="cb5-443"><a href="#cb5-443" aria-hidden="true" tabindex="-1"></a><span class="in">(function () {</span></span>
+<span id="cb5-444"><a href="#cb5-444" aria-hidden="true" tabindex="-1"></a><span class="in">  // A touch screen, by blogkit's test (TOUCH_QUERY in blogkit/plotly_html.py).</span></span>
+<span id="cb5-445"><a href="#cb5-445" aria-hidden="true" tabindex="-1"></a><span class="in">  var touchScreen = window.matchMedia("(hover: none) and (pointer: coarse)");</span></span>
+<span id="cb5-446"><a href="#cb5-446" aria-hidden="true" tabindex="-1"></a><span class="in">  // Whether the last pointer on the page was a finger (or a pen) rather than a</span></span>
+<span id="cb5-447"><a href="#cb5-447" aria-hidden="true" tabindex="-1"></a><span class="in">  // mouse or trackpad. The mouse events a browser makes up after a tap come</span></span>
+<span id="cb5-448"><a href="#cb5-448" aria-hidden="true" tabindex="-1"></a><span class="in">  // with no pointer events, so they leave it as the tap set it.</span></span>
+<span id="cb5-449"><a href="#cb5-449" aria-hidden="true" tabindex="-1"></a><span class="in">  var finger = false;</span></span>
+<span id="cb5-450"><a href="#cb5-450" aria-hidden="true" tabindex="-1"></a><span class="in">  ["pointerover", "pointerdown", "pointermove"].forEach(function (type) {</span></span>
+<span id="cb5-451"><a href="#cb5-451" aria-hidden="true" tabindex="-1"></a><span class="in">    window.addEventListener(type, function (e) { finger = e.pointerType !== "mouse"; },</span></span>
+<span id="cb5-452"><a href="#cb5-452" aria-hidden="true" tabindex="-1"></a><span class="in">                            {capture: true, passive: true});</span></span>
+<span id="cb5-453"><a href="#cb5-453" aria-hidden="true" tabindex="-1"></a><span class="in">  });</span></span>
+<span id="cb5-454"><a href="#cb5-454" aria-hidden="true" tabindex="-1"></a><span class="in">  function tapping() { return touchScreen.matches &amp;&amp; finger; }</span></span>
+<span id="cb5-455"><a href="#cb5-455" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-456"><a href="#cb5-456" aria-hidden="true" tabindex="-1"></a><span class="in">  function bind(gd) {</span></span>
+<span id="cb5-457"><a href="#cb5-457" aria-hidden="true" tabindex="-1"></a><span class="in">    var lit = gd.layout.meta.hero, litWidth = gd.layout.meta.litWidth + "px";</span></span>
+<span id="cb5-458"><a href="#cb5-458" aria-hidden="true" tabindex="-1"></a><span class="in">    var byPath = new Map();   // path key -&gt; one record per panel</span></span>
+<span id="cb5-459"><a href="#cb5-459" aria-hidden="true" tabindex="-1"></a><span class="in">    gd.data.forEach(function (t, i) {</span></span>
+<span id="cb5-460"><a href="#cb5-460" aria-hidden="true" tabindex="-1"></a><span class="in">      if (!t.meta || t.meta.path === undefined) return;</span></span>
+<span id="cb5-461"><a href="#cb5-461" aria-hidden="true" tabindex="-1"></a><span class="in">      if (!byPath.has(t.meta.path)) byPath.set(t.meta.path, []);</span></span>
+<span id="cb5-462"><a href="#cb5-462" aria-hidden="true" tabindex="-1"></a><span class="in">      byPath.get(t.meta.path).push({</span></span>
+<span id="cb5-463"><a href="#cb5-463" aria-hidden="true" tabindex="-1"></a><span class="in">        uid: t.uid, i: i,</span></span>
+<span id="cb5-464"><a href="#cb5-464" aria-hidden="true" tabindex="-1"></a><span class="in">        sub: (t.xaxis || "x") + (t.yaxis || "y")   // "xy" / "x2y2"</span></span>
+<span id="cb5-465"><a href="#cb5-465" aria-hidden="true" tabindex="-1"></a><span class="in">      });</span></span>
+<span id="cb5-466"><a href="#cb5-466" aria-hidden="true" tabindex="-1"></a><span class="in">    });</span></span>
+<span id="cb5-467"><a href="#cb5-467" aria-hidden="true" tabindex="-1"></a><span class="in">    if (byPath.size === 0) return false;</span></span>
+<span id="cb5-468"><a href="#cb5-468" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-469"><a href="#cb5-469" aria-hidden="true" tabindex="-1"></a><span class="in">    // Plotly classes each trace's &lt;g&gt; as "trace" + uid; the figure pins uid.</span></span>
+<span id="cb5-470"><a href="#cb5-470" aria-hidden="true" tabindex="-1"></a><span class="in">    function find(r) {</span></span>
+<span id="cb5-471"><a href="#cb5-471" aria-hidden="true" tabindex="-1"></a><span class="in">      var g = gd.querySelector("g.trace.trace" + r.uid);</span></span>
+<span id="cb5-472"><a href="#cb5-472" aria-hidden="true" tabindex="-1"></a><span class="in">      return g &amp;&amp; { g: g, el: g.querySelector("path.js-line") };</span></span>
+<span id="cb5-473"><a href="#cb5-473" aria-hidden="true" tabindex="-1"></a><span class="in">    }</span></span>
+<span id="cb5-474"><a href="#cb5-474" aria-hidden="true" tabindex="-1"></a><span class="in">    var on = null, echoed = null;</span></span>
+<span id="cb5-475"><a href="#cb5-475" aria-hidden="true" tabindex="-1"></a><span class="in">    function paint(key, up) {</span></span>
+<span id="cb5-476"><a href="#cb5-476" aria-hidden="true" tabindex="-1"></a><span class="in">      byPath.get(key).forEach(function (r) {</span></span>
+<span id="cb5-477"><a href="#cb5-477" aria-hidden="true" tabindex="-1"></a><span class="in">        if (up) {</span></span>
+<span id="cb5-478"><a href="#cb5-478" aria-hidden="true" tabindex="-1"></a><span class="in">          var f = find(r);</span></span>
+<span id="cb5-479"><a href="#cb5-479" aria-hidden="true" tabindex="-1"></a><span class="in">          if (!f || !f.el) return;</span></span>
+<span id="cb5-480"><a href="#cb5-480" aria-hidden="true" tabindex="-1"></a><span class="in">          r.g = f.g; r.el = f.el;</span></span>
+<span id="cb5-481"><a href="#cb5-481" aria-hidden="true" tabindex="-1"></a><span class="in">          r.faint = { stroke: r.el.style.stroke, opacity: r.el.style.strokeOpacity,</span></span>
+<span id="cb5-482"><a href="#cb5-482" aria-hidden="true" tabindex="-1"></a><span class="in">                      width: r.el.style.strokeWidth };</span></span>
+<span id="cb5-483"><a href="#cb5-483" aria-hidden="true" tabindex="-1"></a><span class="in">          r.el.style.stroke = lit;</span></span>
+<span id="cb5-484"><a href="#cb5-484" aria-hidden="true" tabindex="-1"></a><span class="in">          r.el.style.strokeOpacity = 1;</span></span>
+<span id="cb5-485"><a href="#cb5-485" aria-hidden="true" tabindex="-1"></a><span class="in">          r.el.style.strokeWidth = litWidth;</span></span>
+<span id="cb5-486"><a href="#cb5-486" aria-hidden="true" tabindex="-1"></a><span class="in">          // Raise it above the cloud: in the converged region a few hundred</span></span>
+<span id="cb5-487"><a href="#cb5-487" aria-hidden="true" tabindex="-1"></a><span class="in">          // paths overlap, and at 0.06 each they stack to near-opaque, so a lit</span></span>
+<span id="cb5-488"><a href="#cb5-488" aria-hidden="true" tabindex="-1"></a><span class="in">          // line left in place would be painted over. Faint paths are</span></span>
+<span id="cb5-489"><a href="#cb5-489" aria-hidden="true" tabindex="-1"></a><span class="in">          // indistinguishable from one another, so leaving it raised is harmless.</span></span>
+<span id="cb5-490"><a href="#cb5-490" aria-hidden="true" tabindex="-1"></a><span class="in">          r.g.parentNode.appendChild(r.g);</span></span>
+<span id="cb5-491"><a href="#cb5-491" aria-hidden="true" tabindex="-1"></a><span class="in">        } else if (r.faint) {</span></span>
+<span id="cb5-492"><a href="#cb5-492" aria-hidden="true" tabindex="-1"></a><span class="in">          // Unless a redraw has already repainted it faint (in the new mode's</span></span>
+<span id="cb5-493"><a href="#cb5-493" aria-hidden="true" tabindex="-1"></a><span class="in">          // colours, which the ones captured here would undo).</span></span>
+<span id="cb5-494"><a href="#cb5-494" aria-hidden="true" tabindex="-1"></a><span class="in">          if (r.el.isConnected &amp;&amp; r.el.style.strokeWidth === litWidth) {</span></span>
+<span id="cb5-495"><a href="#cb5-495" aria-hidden="true" tabindex="-1"></a><span class="in">            r.el.style.stroke = r.faint.stroke;</span></span>
+<span id="cb5-496"><a href="#cb5-496" aria-hidden="true" tabindex="-1"></a><span class="in">            r.el.style.strokeOpacity = r.faint.opacity;</span></span>
+<span id="cb5-497"><a href="#cb5-497" aria-hidden="true" tabindex="-1"></a><span class="in">            r.el.style.strokeWidth = r.faint.width;</span></span>
+<span id="cb5-498"><a href="#cb5-498" aria-hidden="true" tabindex="-1"></a><span class="in">          }</span></span>
+<span id="cb5-499"><a href="#cb5-499" aria-hidden="true" tabindex="-1"></a><span class="in">          r.faint = null;</span></span>
+<span id="cb5-500"><a href="#cb5-500" aria-hidden="true" tabindex="-1"></a><span class="in">        }</span></span>
+<span id="cb5-501"><a href="#cb5-501" aria-hidden="true" tabindex="-1"></a><span class="in">      });</span></span>
+<span id="cb5-502"><a href="#cb5-502" aria-hidden="true" tabindex="-1"></a><span class="in">    }</span></span>
+<span id="cb5-503"><a href="#cb5-503" aria-hidden="true" tabindex="-1"></a><span class="in">    function douse() {</span></span>
+<span id="cb5-504"><a href="#cb5-504" aria-hidden="true" tabindex="-1"></a><span class="in">      if (on !== null) { paint(on, false); on = null; }</span></span>
+<span id="cb5-505"><a href="#cb5-505" aria-hidden="true" tabindex="-1"></a><span class="in">      echoed = null;</span></span>
+<span id="cb5-506"><a href="#cb5-506" aria-hidden="true" tabindex="-1"></a><span class="in">    }</span></span>
+<span id="cb5-507"><a href="#cb5-507" aria-hidden="true" tabindex="-1"></a><span class="in">    // A readout in each panel, on the lit path at point (period index) pn.</span></span>
+<span id="cb5-508"><a href="#cb5-508" aria-hidden="true" tabindex="-1"></a><span class="in">    function echo(pn) {</span></span>
+<span id="cb5-509"><a href="#cb5-509" aria-hidden="true" tabindex="-1"></a><span class="in">      var recs = byPath.get(on);</span></span>
+<span id="cb5-510"><a href="#cb5-510" aria-hidden="true" tabindex="-1"></a><span class="in">      Plotly.Fx.hover(gd,</span></span>
+<span id="cb5-511"><a href="#cb5-511" aria-hidden="true" tabindex="-1"></a><span class="in">        recs.map(function (r) { return { curveNumber: r.i, pointNumber: pn }; }),</span></span>
+<span id="cb5-512"><a href="#cb5-512" aria-hidden="true" tabindex="-1"></a><span class="in">        recs.map(function (r) { return r.sub; }));</span></span>
+<span id="cb5-513"><a href="#cb5-513" aria-hidden="true" tabindex="-1"></a><span class="in">    }</span></span>
+<span id="cb5-514"><a href="#cb5-514" aria-hidden="true" tabindex="-1"></a><span class="in">    var tapped = null;   // on a touch screen: the path a tap lit, and its period</span></span>
+<span id="cb5-515"><a href="#cb5-515" aria-hidden="true" tabindex="-1"></a><span class="in">    gd.on("plotly_hover", function (ev) {</span></span>
+<span id="cb5-516"><a href="#cb5-516" aria-hidden="true" tabindex="-1"></a><span class="in">      if (tapping()) return;</span></span>
+<span id="cb5-517"><a href="#cb5-517" aria-hidden="true" tabindex="-1"></a><span class="in">      var pt = ev.points[0];</span></span>
+<span id="cb5-518"><a href="#cb5-518" aria-hidden="true" tabindex="-1"></a><span class="in">      var t = gd.data[pt.curveNumber];</span></span>
+<span id="cb5-519"><a href="#cb5-519" aria-hidden="true" tabindex="-1"></a><span class="in">      if (!t.meta || t.meta.path === undefined) return;</span></span>
+<span id="cb5-520"><a href="#cb5-520" aria-hidden="true" tabindex="-1"></a><span class="in">      tapped = null;     // a mouse has taken over from the finger</span></span>
+<span id="cb5-521"><a href="#cb5-521" aria-hidden="true" tabindex="-1"></a><span class="in">      if (t.meta.path !== on) { douse(); on = t.meta.path; paint(on, true); }</span></span>
+<span id="cb5-522"><a href="#cb5-522" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-523"><a href="#cb5-523" aria-hidden="true" tabindex="-1"></a><span class="in">      // Read both panels at once. Plotly only labels the subplot the cursor is</span></span>
+<span id="cb5-524"><a href="#cb5-524" aria-hidden="true" tabindex="-1"></a><span class="in">      // actually over, but the interesting comparison is between the panels, so</span></span>
+<span id="cb5-525"><a href="#cb5-525" aria-hidden="true" tabindex="-1"></a><span class="in">      // echo the hover onto both at the same period.</span></span>
+<span id="cb5-526"><a href="#cb5-526" aria-hidden="true" tabindex="-1"></a><span class="in">      var recs = byPath.get(on);</span></span>
+<span id="cb5-527"><a href="#cb5-527" aria-hidden="true" tabindex="-1"></a><span class="in">      if (recs.length &lt; 2) return;</span></span>
+<span id="cb5-528"><a href="#cb5-528" aria-hidden="true" tabindex="-1"></a><span class="in">      // Fx.hover re-emits plotly_hover, so without a guard this would recurse.</span></span>
+<span id="cb5-529"><a href="#cb5-529" aria-hidden="true" tabindex="-1"></a><span class="in">      // Keying the guard on what we last echoed (rather than a flag) is safe</span></span>
+<span id="cb5-530"><a href="#cb5-530" aria-hidden="true" tabindex="-1"></a><span class="in">      // whether Fx.hover dispatches synchronously or not: the re-entrant call</span></span>
+<span id="cb5-531"><a href="#cb5-531" aria-hidden="true" tabindex="-1"></a><span class="in">      // always carries the same path and period, so it matches and stops here.</span></span>
+<span id="cb5-532"><a href="#cb5-532" aria-hidden="true" tabindex="-1"></a><span class="in">      var sig = on + ":" + pt.pointNumber;</span></span>
+<span id="cb5-533"><a href="#cb5-533" aria-hidden="true" tabindex="-1"></a><span class="in">      if (sig === echoed) return;</span></span>
+<span id="cb5-534"><a href="#cb5-534" aria-hidden="true" tabindex="-1"></a><span class="in">      echoed = sig;</span></span>
+<span id="cb5-535"><a href="#cb5-535" aria-hidden="true" tabindex="-1"></a><span class="in">      echo(pt.pointNumber);</span></span>
+<span id="cb5-536"><a href="#cb5-536" aria-hidden="true" tabindex="-1"></a><span class="in">    });</span></span>
+<span id="cb5-537"><a href="#cb5-537" aria-hidden="true" tabindex="-1"></a><span class="in">    gd.on("plotly_unhover", function () { if (!tapping()) douse(); });</span></span>
 <span id="cb5-538"><a href="#cb5-538" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-539"><a href="#cb5-539" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-540"><a href="#cb5-540" aria-hidden="true" tabindex="-1"></a><span class="fu">## The anatomy of Shannon's demon</span></span>
-<span id="cb5-541"><a href="#cb5-541" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-542"><a href="#cb5-542" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-543"><a href="#cb5-543" aria-hidden="true" tabindex="-1"></a><span class="fu">### Concavity rescues the portfolio</span></span>
-<span id="cb5-544"><a href="#cb5-544" aria-hidden="true" tabindex="-1"></a>In both academia and industry, the _ex ante_ investment criteria that are used to construct portfolios usually involve, up to an additive constant, the expected gross return on a portfolio, $\mathbb{E}<span class="co">[</span><span class="ot">Y(f)</span><span class="co">]</span>$. For example, the Sharpe ratio makes use of the difference between this expectation and $r$. Importantly, $\mathbb{E}<span class="co">[</span><span class="ot">Y(f)</span><span class="co">]</span> = (1 - f)\mathbb{E}<span class="co">[</span><span class="ot">Y(0)</span><span class="co">]</span> + f\mathbb{E}<span class="co">[</span><span class="ot">Y(1)</span><span class="co">]</span>$ for all $f$; therefore, whenever $0 &lt; f &lt; 1$, we find that $\mathbb{E}<span class="co">[</span><span class="ot">Y(f)</span><span class="co">]</span>$ lies between $\mathbb{E}<span class="co">[</span><span class="ot">Y(0)</span><span class="co">]</span>$ and $\mathbb{E}<span class="co">[</span><span class="ot">Y(1)</span><span class="co">]</span>$. This is perfectly intuitive.</span>
-<span id="cb5-545"><a href="#cb5-545" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-546"><a href="#cb5-546" aria-hidden="true" tabindex="-1"></a>On the other hand, the growth rate, $W(f) = \mathbb{E}<span class="co">[</span><span class="ot">\ln Y(f)</span><span class="co">]</span>$ -- which is the quantity that actually drives long-run performance -- is a strictly concave function of $f$, so it doesn't share this same intuitive feature. The strict concavity of the logarithm in the growth rate was necessary for us to profitably trade two lemons. _Unlike the ordinary expected gross return, when $0 &lt; f &lt; 1$, the growth rate is greater than the weighted average of its parts_.</span>
-<span id="cb5-547"><a href="#cb5-547" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-548"><a href="#cb5-548" aria-hidden="true" tabindex="-1"></a>Since $(1 - f) W(0) + f W(1)$ defines the chord running between the two growth rates as a function of $f$, I define the difference as</span>
-<span id="cb5-549"><a href="#cb5-549" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-550"><a href="#cb5-550" aria-hidden="true" tabindex="-1"></a>\phi_{\text{chord}}(f) = W(f) - \big((1 - f) W(0) + f W(1) \big),</span>
-<span id="cb5-551"><a href="#cb5-551" aria-hidden="true" tabindex="-1"></a>$$ {#eq-phi_chord}</span>
-<span id="cb5-552"><a href="#cb5-552" aria-hidden="true" tabindex="-1"></a>which, for $0 \leq f \leq 1$, is a Jensen gap and is thus non-negative with equality if and only if $f \in \lbrace 0, 1 \rbrace$.</span>
-<span id="cb5-553"><a href="#cb5-553" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-554"><a href="#cb5-554" aria-hidden="true" tabindex="-1"></a>This concavity also shows the value of diversification (choosing $f$ to satisfy $0 &lt; f &lt; 1$) in a different light. In traditional mean-variance portfolio theory, diversification is typically justified as a means of reducing risk or maximizing risk-adjusted returns <span class="co">[</span><span class="ot">@markowitz1952portfolio; @sharpe1994sharpe</span><span class="co">]</span>. However, in the context of maximizing long-run wealth (our goal), diversification is a by-product of maximizing the growth rate whenever $0 &lt; f^* &lt; 1$.</span>
-<span id="cb5-555"><a href="#cb5-555" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-556"><a href="#cb5-556" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-557"><a href="#cb5-557" aria-hidden="true" tabindex="-1"></a><span class="fu">### Dissecting Shannon's demon</span></span>
-<span id="cb5-558"><a href="#cb5-558" aria-hidden="true" tabindex="-1"></a>We saw in <span class="co">[</span><span class="ot">We have to trade</span><span class="co">](#sec-we_have_to_trade)</span> that any buy-and-hold strategy with $0 &lt; f &lt; 1$ achieves a growth rate of $W_{\text{bh}} = \max \lbrace W(0), W(1) \rbrace,$ and, because $f^*$ maximizes $W$, $W(f^*) \geq W_{\text{bh}}$ with equality if and only if $f^* \in \lbrace 0, 1 \rbrace.$ Let </span>
-<span id="cb5-559"><a href="#cb5-559" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-560"><a href="#cb5-560" aria-hidden="true" tabindex="-1"></a>\phi_{\text{demon}}(f) = W(f) - W_{\text{bh}},</span>
-<span id="cb5-561"><a href="#cb5-561" aria-hidden="true" tabindex="-1"></a>$$ {#eq-phi_demon}</span>
-<span id="cb5-562"><a href="#cb5-562" aria-hidden="true" tabindex="-1"></a>which, when evaluated at $f^*$, quantifies the excess growth that the optimal CRP strategy contributes above the best-performing asset. In addition, I define</span>
-<span id="cb5-563"><a href="#cb5-563" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-564"><a href="#cb5-564" aria-hidden="true" tabindex="-1"></a>\phi_{\text{select}}(f) = W_{\text{bh}} - \big( (1 - f)W(0) + fW(1) \big).</span>
-<span id="cb5-565"><a href="#cb5-565" aria-hidden="true" tabindex="-1"></a>$$ {#eq-phi_select} </span>
-<span id="cb5-566"><a href="#cb5-566" aria-hidden="true" tabindex="-1"></a>Whenever $0 &lt; f &lt; 1$, $\phi_{\text{select}}(f)$ is the excess growth attributable to a buy-and-hold strategy above what intuition might suggest it ought to be, namely the chord. Notice that for all valid $f$, i.e. for all $f \in (-\frac{r}{a}, \frac{r}{b})$, we have $\phi_{\text{demon}}(f) + \phi_{\text{select}}(f) = \phi_{\text{chord}}(f).$</span>
-<span id="cb5-567"><a href="#cb5-567" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-568"><a href="#cb5-568" aria-hidden="true" tabindex="-1"></a>Another Jensen gap reveals itself:</span>
-<span id="cb5-569"><a href="#cb5-569" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-570"><a href="#cb5-570" aria-hidden="true" tabindex="-1"></a>\phi_{\text{mirage}}(f) = \ln \mathbb{E}<span class="co">[</span><span class="ot">Y(f)</span><span class="co">]</span> - \mathbb{E}<span class="co">[</span><span class="ot">\ln Y(f)</span><span class="co">]</span>.</span>
-<span id="cb5-571"><a href="#cb5-571" aria-hidden="true" tabindex="-1"></a>$$ {#eq-phi_mirage}</span>
-<span id="cb5-572"><a href="#cb5-572" aria-hidden="true" tabindex="-1"></a>This measures the size of the mirage from <span class="co">[</span><span class="ot">The expected wealth of the risky asset is a mirage</span><span class="co">](#sec-the_expected_wealth_of_the_risky_asset_is_a_mirage)</span>: the rate of growth of our expected wealth minus our actual growth rate. It is positive for all valid values of $f \neq 0$ and zero if $f=0$. We can think of $\phi_{\text{mirage}}(f)$ as the _drag_ imposed on our mirage growth rate $\ln \mathbb{E}[Y(f)]$. Under conditions where $Y(f)$ is tightly distributed around $1$, we can Taylor expand both terms in $\phi_{\text{mirage}}(f)$ around $1$ to second order, yielding</span>
-<span id="cb5-573"><a href="#cb5-573" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-574"><a href="#cb5-574" aria-hidden="true" tabindex="-1"></a>\phi_{\text{mirage}}(f) \approx \frac{\sigma(f)^2}{2},</span>
-<span id="cb5-575"><a href="#cb5-575" aria-hidden="true" tabindex="-1"></a>$$ {#eq-volatility_drag}</span>
-<span id="cb5-576"><a href="#cb5-576" aria-hidden="true" tabindex="-1"></a>where $\sigma(f)^2$ is the variance of the portfolio's gross return $Y(f)$. Because $\sigma(f)$ is frequently referred to as the _volatility_ of the portfolio, $\phi_{\text{mirage}}(f)$ is often referred to as the _volatility drag_, though I should emphasize that the approximation @eq-volatility_drag can break down, e.g. for large or skewed returns. Recall that in our running example we found $\phi_{\text{mirage}}(1) \approx 0.2939$ nats per period. This Jensen gap is across contingent states (heads and tails), whereas $\phi_{\text{chord}}(f)$ is a Jensen gap across assets (cash and the risky asset).</span>
-<span id="cb5-577"><a href="#cb5-577" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-578"><a href="#cb5-578" aria-hidden="true" tabindex="-1"></a>@tbl-growth_ledger shows these various gaps at work, each evaluated at $f^*.$<span class="ot">[^coincidence]</span></span>
-<span id="cb5-579"><a href="#cb5-579" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-580"><a href="#cb5-580" aria-hidden="true" tabindex="-1"></a><span class="ot">[^coincidence]: </span>You will notice that $\phi_{\text{demon}}(f^*) = \phi_{\text{mirage}}(f^*)$. This is a coincidence that results from the fact that $\phi_{\text{demon}}(f^*) = D(p \| q)$ whenever cash is the better of the two assets (as is our case), and $\phi_{\text{mirage}}(f^*) = D(p \| q)$ whenever it's a fair coin (as is also our case). I discuss the KL divergence $D(p \| q)$ in [The connection to information theory](#the-connection-to-information-theory), where $p = (p_h, p_t)$ and where $q$ is the risk-neutral distribution introduced in [The connection to information theory](#the-connection-to-information-theory). In general, however, $\phi_{\text{demon}}(f^*) \neq \phi_{\text{mirage}}(f^*).$</span>
-<span id="cb5-581"><a href="#cb5-581" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-584"><a href="#cb5-584" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb5-585"><a href="#cb5-585" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-growth_ledger</span></span>
-<span id="cb5-586"><a href="#cb5-586" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "A ledger for the growth, evaluated at $f^*$, in nats per period. The table shows the growth rate of each rung, and the gap from each rung to the next. The gaps come from unrounded values."</span></span>
-<span id="cb5-587"><a href="#cb5-587" aria-hidden="true" tabindex="-1"></a><span class="co"># The four growth rates at f* (nats per period), and the Jensen gaps between them</span></span>
-<span id="cb5-588"><a href="#cb5-588" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Markdown</span>
-<span id="cb5-589"><a href="#cb5-589" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-590"><a href="#cb5-590" aria-hidden="true" tabindex="-1"></a>W_0 <span class="op">=</span> coin_flip_model.growth_rate(np.array([<span class="fl">1.0</span>, <span class="fl">0.0</span>]))      <span class="co"># cash alone: ln r</span></span>
-<span id="cb5-591"><a href="#cb5-591" aria-hidden="true" tabindex="-1"></a>W_1 <span class="op">=</span> coin_flip_model.growth_rate(weights_for_risky_asset)   <span class="co"># the risky asset alone</span></span>
-<span id="cb5-592"><a href="#cb5-592" aria-hidden="true" tabindex="-1"></a>W_chord <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> f_star) <span class="op">*</span> W_0 <span class="op">+</span> f_star <span class="op">*</span> W_1</span>
-<span id="cb5-593"><a href="#cb5-593" aria-hidden="true" tabindex="-1"></a>W_bh <span class="op">=</span> <span class="bu">max</span>(W_0, W_1)</span>
-<span id="cb5-594"><a href="#cb5-594" aria-hidden="true" tabindex="-1"></a>W_rebalanced <span class="op">=</span> coin_flip_model.growth_rate(weights_for_optimal_CRP)</span>
-<span id="cb5-595"><a href="#cb5-595" aria-hidden="true" tabindex="-1"></a>W_mirage <span class="op">=</span> np.log(coin_flip_model.expected_gross_return_of_portfolio(weights_for_optimal_CRP))</span>
-<span id="cb5-596"><a href="#cb5-596" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-597"><a href="#cb5-597" aria-hidden="true" tabindex="-1"></a>phi_select <span class="op">=</span> W_bh <span class="op">-</span> W_chord</span>
-<span id="cb5-598"><a href="#cb5-598" aria-hidden="true" tabindex="-1"></a>phi_demon <span class="op">=</span> W_rebalanced <span class="op">-</span> W_bh</span>
-<span id="cb5-599"><a href="#cb5-599" aria-hidden="true" tabindex="-1"></a>phi_mirage <span class="op">=</span> W_mirage <span class="op">-</span> W_rebalanced</span>
-<span id="cb5-600"><a href="#cb5-600" aria-hidden="true" tabindex="-1"></a>phi_chord <span class="op">=</span> W_rebalanced <span class="op">-</span> W_chord</span>
-<span id="cb5-601"><a href="#cb5-601" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-602"><a href="#cb5-602" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> W_bh <span class="op">==</span> W_0   <span class="co"># the row label: W_bh = W(0)</span></span>
-<span id="cb5-603"><a href="#cb5-603" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [<span class="bu">round</span>(x, <span class="dv">4</span>) <span class="cf">for</span> x <span class="kw">in</span> (W_chord, W_bh, W_rebalanced, W_mirage)] <span class="op">==</span> [<span class="op">-</span><span class="fl">0.0613</span>, <span class="op">-</span><span class="fl">0.0305</span>, <span class="fl">0.0127</span>, <span class="fl">0.0558</span>]</span>
-<span id="cb5-604"><a href="#cb5-604" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [<span class="bu">round</span>(x, <span class="dv">4</span>) <span class="cf">for</span> x <span class="kw">in</span> (phi_select, phi_demon, phi_mirage)] <span class="op">==</span> [<span class="fl">0.0308</span>, <span class="fl">0.0431</span>, <span class="fl">0.0431</span>]</span>
-<span id="cb5-605"><a href="#cb5-605" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(phi_chord <span class="op">-</span> (phi_select <span class="op">+</span> phi_demon)) <span class="op">&lt;</span> <span class="fl">1e-12</span></span>
-<span id="cb5-606"><a href="#cb5-606" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">round</span>(phi_chord, <span class="dv">4</span>) <span class="op">==</span> <span class="fl">0.0740</span></span>
-<span id="cb5-607"><a href="#cb5-607" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-608"><a href="#cb5-608" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> [</span>
-<span id="cb5-609"><a href="#cb5-609" aria-hidden="true" tabindex="-1"></a>    (<span class="vs">r"Chord: </span><span class="dv">$</span><span class="kw">(</span><span class="vs">1-f</span><span class="dv">^</span><span class="op">*</span><span class="kw">)</span><span class="vs">W</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs"> </span><span class="op">+</span><span class="vs"> f</span><span class="dv">^</span><span class="op">*</span><span class="vs">W</span><span class="kw">(</span><span class="vs">1</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>, W_chord, <span class="vs">rf"</span><span class="dv">$</span><span class="er">\</span><span class="vs">phi_</span><span class="ch">{{\t</span><span class="vs">ext</span><span class="ch">{{</span><span class="vs">select</span><span class="ch">}}}}</span><span class="kw">(</span><span class="vs">f</span><span class="dv">^</span><span class="op">*</span><span class="kw">)</span><span class="vs"> = </span><span class="sc">{</span>phi_select<span class="sc">:.4f}</span><span class="dv">$</span><span class="vs">"</span>),</span>
-<span id="cb5-610"><a href="#cb5-610" aria-hidden="true" tabindex="-1"></a>    (<span class="vs">r"Buy-and-hold: </span><span class="dv">$</span><span class="vs">W_{</span><span class="ch">\t</span><span class="vs">ext{bh}} = W</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>, W_bh, <span class="vs">rf"</span><span class="dv">$</span><span class="er">\</span><span class="vs">phi_</span><span class="ch">{{\t</span><span class="vs">ext</span><span class="ch">{{</span><span class="vs">demon</span><span class="ch">}}}}</span><span class="kw">(</span><span class="vs">f</span><span class="dv">^</span><span class="op">*</span><span class="kw">)</span><span class="vs"> = </span><span class="sc">{</span>phi_demon<span class="sc">:.4f}</span><span class="dv">$</span><span class="vs">"</span>),</span>
-<span id="cb5-611"><a href="#cb5-611" aria-hidden="true" tabindex="-1"></a>    (<span class="vs">r"Rebalanced: </span><span class="dv">$</span><span class="vs">W</span><span class="kw">(</span><span class="vs">f</span><span class="dv">^</span><span class="op">*</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>, W_rebalanced, <span class="vs">rf"</span><span class="dv">$</span><span class="er">\</span><span class="vs">phi_</span><span class="ch">{{\t</span><span class="vs">ext</span><span class="ch">{{</span><span class="vs">mirage</span><span class="ch">}}}}</span><span class="kw">(</span><span class="vs">f</span><span class="dv">^</span><span class="op">*</span><span class="kw">)</span><span class="vs"> = </span><span class="sc">{</span>phi_mirage<span class="sc">:.4f}</span><span class="dv">$</span><span class="vs">"</span>),</span>
-<span id="cb5-612"><a href="#cb5-612" aria-hidden="true" tabindex="-1"></a>    (<span class="vs">r"Mirage: </span><span class="dv">$</span><span class="er">\</span><span class="vs">ln </span><span class="dv">\m</span><span class="vs">athbb{E}</span><span class="pp">[Y(f^*)]</span><span class="dv">$</span><span class="vs">"</span>, W_mirage, <span class="st">"—"</span>),</span>
-<span id="cb5-613"><a href="#cb5-613" aria-hidden="true" tabindex="-1"></a>]</span>
-<span id="cb5-614"><a href="#cb5-614" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> [<span class="st">"| Rung | Growth rate | Gap to the next rung |"</span>, <span class="st">"|:--|--:|:--|"</span>]</span>
-<span id="cb5-615"><a href="#cb5-615" aria-hidden="true" tabindex="-1"></a>table <span class="op">+=</span> [<span class="ss">f"| </span><span class="sc">{</span>rung<span class="sc">}</span><span class="ss"> | $</span><span class="sc">{</span>rate<span class="sc">:.4f}</span><span class="ss">$ | </span><span class="sc">{</span>gap<span class="sc">}</span><span class="ss"> |"</span> <span class="cf">for</span> rung, rate, gap <span class="kw">in</span> rows]</span>
-<span id="cb5-616"><a href="#cb5-616" aria-hidden="true" tabindex="-1"></a>Markdown(<span class="st">"</span><span class="ch">\n</span><span class="st">"</span>.join(table))</span>
-<span id="cb5-617"><a href="#cb5-617" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-618"><a href="#cb5-618" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-619"><a href="#cb5-619" aria-hidden="true" tabindex="-1"></a>@fig-arithmetic_vs_geometric makes clear the concavity of the growth rate as a function of $f$. The values of $f$ that fall between the two marked zero crossings in @fig-arithmetic_vs_geometric, at approximately $0.171$ and $0.589$, are those that yield a positive growth rate, and hence almost surely $S_n(f) \rightarrow \infty$.</span>
-<span id="cb5-620"><a href="#cb5-620" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-621"><a href="#cb5-621" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-624"><a href="#cb5-624" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb5-625"><a href="#cb5-625" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb5-626"><a href="#cb5-626" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-arithmetic_vs_geometric</span></span>
-<span id="cb5-627"><a href="#cb5-627" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Arithmetic and geometric returns as a function of the fraction $f$ allocated to the risky asset. Top: arithmetic and geometric means of the portfolio gross returns $Y(f)$. Bottom: the natural logarithm of the curves above, where the log of the geometric mean is the growth rate, and where the shaded band is $\\phi_{\\text{mirage}}(f) = \\ln \\mathbb{E}[Y] - \\mathbb{E}[\\ln Y]$. The growth-optimal allocation $f^*$ is marked."</span></span>
-<span id="cb5-628"><a href="#cb5-628" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-alt: "Two stacked charts plotted against the fraction of wealth in the risky asset. Top: the arithmetic mean of the portfolio's gross return rises in a straight line, while the geometric mean rises, peaks and falls. Bottom: the natural logarithms of both curves. The log of the geometric mean is the growth rate, which is positive only between two marked points and peaks at the growth-optimal fraction, about 0.38; the shaded band between the two curves is the drag."</span></span>
-<span id="cb5-629"><a href="#cb5-629" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> plotting_data <span class="im">import</span> generate_arithmetic_vs_geometric_data</span>
-<span id="cb5-630"><a href="#cb5-630" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> plotting_functions <span class="im">import</span> create_arithmetic_vs_geometric_plot</span>
-<span id="cb5-631"><a href="#cb5-631" aria-hidden="true" tabindex="-1"></a>arith_geo_df <span class="op">=</span> generate_arithmetic_vs_geometric_data(coin_flip_model)</span>
-<span id="cb5-632"><a href="#cb5-632" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-633"><a href="#cb5-633" aria-hidden="true" tabindex="-1"></a><span class="co"># The zero crossings of W that the prose quotes, solved on the model itself</span></span>
-<span id="cb5-634"><a href="#cb5-634" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> brentq</span>
-<span id="cb5-635"><a href="#cb5-635" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> growth_rate_at(f):</span>
-<span id="cb5-636"><a href="#cb5-636" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> coin_flip_model.growth_rate(np.array([<span class="dv">1</span> <span class="op">-</span> f, f]))</span>
-<span id="cb5-637"><a href="#cb5-637" aria-hidden="true" tabindex="-1"></a>zero_crossings <span class="op">=</span> [brentq(growth_rate_at, <span class="fl">0.0</span>, f_star), brentq(growth_rate_at, f_star, <span class="fl">1.0</span>)]</span>
-<span id="cb5-638"><a href="#cb5-638" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [<span class="bu">round</span>(z, <span class="dv">3</span>) <span class="cf">for</span> z <span class="kw">in</span> zero_crossings] <span class="op">==</span> [<span class="fl">0.171</span>, <span class="fl">0.589</span>]</span>
+<span id="cb5-539"><a href="#cb5-539" aria-hidden="true" tabindex="-1"></a><span class="in">    // On a touch screen. Make the figure show `tapped`, whatever Plotly has</span></span>
+<span id="cb5-540"><a href="#cb5-540" aria-hidden="true" tabindex="-1"></a><span class="in">    // drawn for the touch so far.</span></span>
+<span id="cb5-541"><a href="#cb5-541" aria-hidden="true" tabindex="-1"></a><span class="in">    function show() {</span></span>
+<span id="cb5-542"><a href="#cb5-542" aria-hidden="true" tabindex="-1"></a><span class="in">      Plotly.Fx.unhover(gd);</span></span>
+<span id="cb5-543"><a href="#cb5-543" aria-hidden="true" tabindex="-1"></a><span class="in">      if (tapped === null) { douse(); return; }</span></span>
+<span id="cb5-544"><a href="#cb5-544" aria-hidden="true" tabindex="-1"></a><span class="in">      if (tapped.path !== on) { douse(); on = tapped.path; paint(on, true); }</span></span>
+<span id="cb5-545"><a href="#cb5-545" aria-hidden="true" tabindex="-1"></a><span class="in">      echo(tapped.pn);</span></span>
+<span id="cb5-546"><a href="#cb5-546" aria-hidden="true" tabindex="-1"></a><span class="in">    }</span></span>
+<span id="cb5-547"><a href="#cb5-547" aria-hidden="true" tabindex="-1"></a><span class="in">    // The touch under way: where it began, whether it has moved far enough to</span></span>
+<span id="cb5-548"><a href="#cb5-548" aria-hidden="true" tabindex="-1"></a><span class="in">    // be a swipe, and whether Plotly has taken it for a click.</span></span>
+<span id="cb5-549"><a href="#cb5-549" aria-hidden="true" tabindex="-1"></a><span class="in">    var touch = null, SLOP = 10;</span></span>
+<span id="cb5-550"><a href="#cb5-550" aria-hidden="true" tabindex="-1"></a><span class="in">    window.addEventListener("touchstart", function (e) {</span></span>
+<span id="cb5-551"><a href="#cb5-551" aria-hidden="true" tabindex="-1"></a><span class="in">      if (e.touches.length &gt; 1) { if (touch) touch.moved = true; return; }</span></span>
+<span id="cb5-552"><a href="#cb5-552" aria-hidden="true" tabindex="-1"></a><span class="in">      var f = e.touches[0];</span></span>
+<span id="cb5-553"><a href="#cb5-553" aria-hidden="true" tabindex="-1"></a><span class="in">      touch = { x: f.clientX, y: f.clientY, moved: false, clicked: false,</span></span>
+<span id="cb5-554"><a href="#cb5-554" aria-hidden="true" tabindex="-1"></a><span class="in">                onFigure: gd.contains(e.target) };</span></span>
+<span id="cb5-555"><a href="#cb5-555" aria-hidden="true" tabindex="-1"></a><span class="in">    }, {capture: true, passive: true});</span></span>
+<span id="cb5-556"><a href="#cb5-556" aria-hidden="true" tabindex="-1"></a><span class="in">    window.addEventListener("touchmove", function (e) {</span></span>
+<span id="cb5-557"><a href="#cb5-557" aria-hidden="true" tabindex="-1"></a><span class="in">      if (!touch || touch.moved) return;</span></span>
+<span id="cb5-558"><a href="#cb5-558" aria-hidden="true" tabindex="-1"></a><span class="in">      var f = e.touches[0];</span></span>
+<span id="cb5-559"><a href="#cb5-559" aria-hidden="true" tabindex="-1"></a><span class="in">      touch.moved = Math.abs(f.clientX - touch.x) &gt; SLOP || Math.abs(f.clientY - touch.y) &gt; SLOP;</span></span>
+<span id="cb5-560"><a href="#cb5-560" aria-hidden="true" tabindex="-1"></a><span class="in">    }, {capture: true, passive: true});</span></span>
+<span id="cb5-561"><a href="#cb5-561" aria-hidden="true" tabindex="-1"></a><span class="in">    window.addEventListener("touchcancel", function () { touch = null; }, {passive: true});</span></span>
+<span id="cb5-562"><a href="#cb5-562" aria-hidden="true" tabindex="-1"></a><span class="in">    gd.on("plotly_click", function (ev) {</span></span>
+<span id="cb5-563"><a href="#cb5-563" aria-hidden="true" tabindex="-1"></a><span class="in">      if (!tapping()) return;</span></span>
+<span id="cb5-564"><a href="#cb5-564" aria-hidden="true" tabindex="-1"></a><span class="in">      // A swipe is not a tap, though Plotly takes it for one where it began:</span></span>
+<span id="cb5-565"><a href="#cb5-565" aria-hidden="true" tabindex="-1"></a><span class="in">      // the figure goes back to what it showed before it.</span></span>
+<span id="cb5-566"><a href="#cb5-566" aria-hidden="true" tabindex="-1"></a><span class="in">      if (touch) {</span></span>
+<span id="cb5-567"><a href="#cb5-567" aria-hidden="true" tabindex="-1"></a><span class="in">        touch.clicked = true;</span></span>
+<span id="cb5-568"><a href="#cb5-568" aria-hidden="true" tabindex="-1"></a><span class="in">        if (!touch.moved) {</span></span>
+<span id="cb5-569"><a href="#cb5-569" aria-hidden="true" tabindex="-1"></a><span class="in">          var pt = ev.points[0], t = pt &amp;&amp; gd.data[pt.curveNumber];</span></span>
+<span id="cb5-570"><a href="#cb5-570" aria-hidden="true" tabindex="-1"></a><span class="in">          tapped = t &amp;&amp; t.meta &amp;&amp; t.meta.path !== undefined ? { path: t.meta.path, pn: pt.pointNumber } : null;</span></span>
+<span id="cb5-571"><a href="#cb5-571" aria-hidden="true" tabindex="-1"></a><span class="in">        }</span></span>
+<span id="cb5-572"><a href="#cb5-572" aria-hidden="true" tabindex="-1"></a><span class="in">      }</span></span>
+<span id="cb5-573"><a href="#cb5-573" aria-hidden="true" tabindex="-1"></a><span class="in">      show();</span></span>
+<span id="cb5-574"><a href="#cb5-574" aria-hidden="true" tabindex="-1"></a><span class="in">    });</span></span>
+<span id="cb5-575"><a href="#cb5-575" aria-hidden="true" tabindex="-1"></a><span class="in">    // On window, after it has bubbled: Plotly handles the touchend on document,</span></span>
+<span id="cb5-576"><a href="#cb5-576" aria-hidden="true" tabindex="-1"></a><span class="in">    // and that is where plotly_click comes from. A touch it did not take for a</span></span>
+<span id="cb5-577"><a href="#cb5-577" aria-hidden="true" tabindex="-1"></a><span class="in">    // click was not on a path: a tap there puts the figure out, and a swipe</span></span>
+<span id="cb5-578"><a href="#cb5-578" aria-hidden="true" tabindex="-1"></a><span class="in">    // from the figure may have cleared the readouts, so they are drawn again.</span></span>
+<span id="cb5-579"><a href="#cb5-579" aria-hidden="true" tabindex="-1"></a><span class="in">    window.addEventListener("touchend", function (e) {</span></span>
+<span id="cb5-580"><a href="#cb5-580" aria-hidden="true" tabindex="-1"></a><span class="in">      if (!touch || e.touches.length) return;</span></span>
+<span id="cb5-581"><a href="#cb5-581" aria-hidden="true" tabindex="-1"></a><span class="in">      var t = touch;</span></span>
+<span id="cb5-582"><a href="#cb5-582" aria-hidden="true" tabindex="-1"></a><span class="in">      touch = null;</span></span>
+<span id="cb5-583"><a href="#cb5-583" aria-hidden="true" tabindex="-1"></a><span class="in">      if (t.clicked || !tapping()) return;</span></span>
+<span id="cb5-584"><a href="#cb5-584" aria-hidden="true" tabindex="-1"></a><span class="in">      if (!t.moved) {</span></span>
+<span id="cb5-585"><a href="#cb5-585" aria-hidden="true" tabindex="-1"></a><span class="in">        if (tapped === null &amp;&amp; on === null) return;</span></span>
+<span id="cb5-586"><a href="#cb5-586" aria-hidden="true" tabindex="-1"></a><span class="in">        tapped = null;</span></span>
+<span id="cb5-587"><a href="#cb5-587" aria-hidden="true" tabindex="-1"></a><span class="in">        show();</span></span>
+<span id="cb5-588"><a href="#cb5-588" aria-hidden="true" tabindex="-1"></a><span class="in">      } else if (t.onFigure &amp;&amp; tapped !== null) {</span></span>
+<span id="cb5-589"><a href="#cb5-589" aria-hidden="true" tabindex="-1"></a><span class="in">        show();</span></span>
+<span id="cb5-590"><a href="#cb5-590" aria-hidden="true" tabindex="-1"></a><span class="in">      }</span></span>
+<span id="cb5-591"><a href="#cb5-591" aria-hidden="true" tabindex="-1"></a><span class="in">    }, {passive: true});</span></span>
+<span id="cb5-592"><a href="#cb5-592" aria-hidden="true" tabindex="-1"></a><span class="in">    // The mouse events the browser makes up after a tap never reach Plotly.</span></span>
+<span id="cb5-593"><a href="#cb5-593" aria-hidden="true" tabindex="-1"></a><span class="in">    // (Not the click: Plotly does not listen for one on the plot, and the</span></span>
+<span id="cb5-594"><a href="#cb5-594" aria-hidden="true" tabindex="-1"></a><span class="in">    // page's own listeners may want it.)</span></span>
+<span id="cb5-595"><a href="#cb5-595" aria-hidden="true" tabindex="-1"></a><span class="in">    ["mouseover", "mouseout", "mousemove", "mousedown", "mouseup"].forEach(function (type) {</span></span>
+<span id="cb5-596"><a href="#cb5-596" aria-hidden="true" tabindex="-1"></a><span class="in">      gd.addEventListener(type, function (e) { if (tapping()) e.stopPropagation(); }, true);</span></span>
+<span id="cb5-597"><a href="#cb5-597" aria-hidden="true" tabindex="-1"></a><span class="in">    });</span></span>
+<span id="cb5-598"><a href="#cb5-598" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-599"><a href="#cb5-599" aria-hidden="true" tabindex="-1"></a><span class="in">    // After a redraw the lit path is faint again (Plotly has restyled it, or</span></span>
+<span id="cb5-600"><a href="#cb5-600" aria-hidden="true" tabindex="-1"></a><span class="in">    // replaced it), so there is nothing to put back: forget it. A tapped path</span></span>
+<span id="cb5-601"><a href="#cb5-601" aria-hidden="true" tabindex="-1"></a><span class="in">    // is then lit again, as there is no hover to do it.</span></span>
+<span id="cb5-602"><a href="#cb5-602" aria-hidden="true" tabindex="-1"></a><span class="in">    function redrawn() {</span></span>
+<span id="cb5-603"><a href="#cb5-603" aria-hidden="true" tabindex="-1"></a><span class="in">      if (on !== null) {</span></span>
+<span id="cb5-604"><a href="#cb5-604" aria-hidden="true" tabindex="-1"></a><span class="in">        var stale = byPath.get(on).some(function (r) {</span></span>
+<span id="cb5-605"><a href="#cb5-605" aria-hidden="true" tabindex="-1"></a><span class="in">          return r.faint &amp;&amp; (!r.el.isConnected || r.el.style.strokeWidth !== litWidth);</span></span>
+<span id="cb5-606"><a href="#cb5-606" aria-hidden="true" tabindex="-1"></a><span class="in">        });</span></span>
+<span id="cb5-607"><a href="#cb5-607" aria-hidden="true" tabindex="-1"></a><span class="in">        if (stale) {</span></span>
+<span id="cb5-608"><a href="#cb5-608" aria-hidden="true" tabindex="-1"></a><span class="in">          byPath.get(on).forEach(function (r) { r.faint = null; });</span></span>
+<span id="cb5-609"><a href="#cb5-609" aria-hidden="true" tabindex="-1"></a><span class="in">          on = null; echoed = null;</span></span>
+<span id="cb5-610"><a href="#cb5-610" aria-hidden="true" tabindex="-1"></a><span class="in">        }</span></span>
+<span id="cb5-611"><a href="#cb5-611" aria-hidden="true" tabindex="-1"></a><span class="in">      }</span></span>
+<span id="cb5-612"><a href="#cb5-612" aria-hidden="true" tabindex="-1"></a><span class="in">      if (tapped !== null) show();</span></span>
+<span id="cb5-613"><a href="#cb5-613" aria-hidden="true" tabindex="-1"></a><span class="in">    }</span></span>
+<span id="cb5-614"><a href="#cb5-614" aria-hidden="true" tabindex="-1"></a><span class="in">    gd.on("plotly_afterplot", redrawn);</span></span>
+<span id="cb5-615"><a href="#cb5-615" aria-hidden="true" tabindex="-1"></a><span class="in">    gd.on("plotly_update", redrawn);</span></span>
+<span id="cb5-616"><a href="#cb5-616" aria-hidden="true" tabindex="-1"></a><span class="in">    gd.on("plotly_restyle", redrawn);</span></span>
+<span id="cb5-617"><a href="#cb5-617" aria-hidden="true" tabindex="-1"></a><span class="in">    return true;</span></span>
+<span id="cb5-618"><a href="#cb5-618" aria-hidden="true" tabindex="-1"></a><span class="in">  }</span></span>
+<span id="cb5-619"><a href="#cb5-619" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-620"><a href="#cb5-620" aria-hidden="true" tabindex="-1"></a><span class="in">  // Poll: the div is written by Quarto's own Plotly bundle, so there is no</span></span>
+<span id="cb5-621"><a href="#cb5-621" aria-hidden="true" tabindex="-1"></a><span class="in">  // event of ours to wait on. Gives up rather than spinning forever.</span></span>
+<span id="cb5-622"><a href="#cb5-622" aria-hidden="true" tabindex="-1"></a><span class="in">  var tries = 0;</span></span>
+<span id="cb5-623"><a href="#cb5-623" aria-hidden="true" tabindex="-1"></a><span class="in">  var timer = setInterval(function () {</span></span>
+<span id="cb5-624"><a href="#cb5-624" aria-hidden="true" tabindex="-1"></a><span class="in">    var found = false;</span></span>
+<span id="cb5-625"><a href="#cb5-625" aria-hidden="true" tabindex="-1"></a><span class="in">    document.querySelectorAll(".plotly-graph-div").forEach(function (gd) {</span></span>
+<span id="cb5-626"><a href="#cb5-626" aria-hidden="true" tabindex="-1"></a><span class="in">      var m = gd.layout &amp;&amp; gd.layout.meta;</span></span>
+<span id="cb5-627"><a href="#cb5-627" aria-hidden="true" tabindex="-1"></a><span class="in">      if (!m || m.figure !== "growth-convergence" || gd._linkedHover) return;</span></span>
+<span id="cb5-628"><a href="#cb5-628" aria-hidden="true" tabindex="-1"></a><span class="in">      gd._linkedHover = true;</span></span>
+<span id="cb5-629"><a href="#cb5-629" aria-hidden="true" tabindex="-1"></a><span class="in">      found = bind(gd);</span></span>
+<span id="cb5-630"><a href="#cb5-630" aria-hidden="true" tabindex="-1"></a><span class="in">    });</span></span>
+<span id="cb5-631"><a href="#cb5-631" aria-hidden="true" tabindex="-1"></a><span class="in">    if (found || ++tries &gt; 40) clearInterval(timer);</span></span>
+<span id="cb5-632"><a href="#cb5-632" aria-hidden="true" tabindex="-1"></a><span class="in">  }, 250);</span></span>
+<span id="cb5-633"><a href="#cb5-633" aria-hidden="true" tabindex="-1"></a><span class="in">})();</span></span>
+<span id="cb5-634"><a href="#cb5-634" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;/script&gt;</span></span>
+<span id="cb5-635"><a href="#cb5-635" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-636"><a href="#cb5-636" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-637"><a href="#cb5-637" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-638"><a href="#cb5-638" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-639"><a href="#cb5-639" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-640"><a href="#cb5-640" aria-hidden="true" tabindex="-1"></a>create_arithmetic_vs_geometric_plot(arith_geo_df, opt_result_for_CRP, alt<span class="op">=</span>fig_alt(<span class="st">"fig-arithmetic_vs_geometric"</span>))</span>
-<span id="cb5-641"><a href="#cb5-641" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-640"><a href="#cb5-640" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-641"><a href="#cb5-641" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-642"><a href="#cb5-642" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-643"><a href="#cb5-643" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-643"><a href="#cb5-643" aria-hidden="true" tabindex="-1"></a><span class="fu">## The anatomy of Shannon's demon</span></span>
 <span id="cb5-644"><a href="#cb5-644" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-645"><a href="#cb5-645" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-646"><a href="#cb5-646" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-647"><a href="#cb5-647" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-646"><a href="#cb5-646" aria-hidden="true" tabindex="-1"></a><span class="fu">### Concavity rescues the portfolio</span></span>
+<span id="cb5-647"><a href="#cb5-647" aria-hidden="true" tabindex="-1"></a>In both academia and industry, the _ex ante_ investment criteria that are used to construct portfolios usually involve, up to an additive constant, the expected gross return on a portfolio, $\mathbb{E}<span class="co">[</span><span class="ot">Y(f)</span><span class="co">]</span>$. For example, the Sharpe ratio makes use of the difference between this expectation and $r$. Importantly, $\mathbb{E}<span class="co">[</span><span class="ot">Y(f)</span><span class="co">]</span> = (1 - f)\mathbb{E}<span class="co">[</span><span class="ot">Y(0)</span><span class="co">]</span> + f\mathbb{E}<span class="co">[</span><span class="ot">Y(1)</span><span class="co">]</span>$ for all $f$; therefore, whenever $0 &lt; f &lt; 1$, we find that $\mathbb{E}<span class="co">[</span><span class="ot">Y(f)</span><span class="co">]</span>$ lies between $\mathbb{E}<span class="co">[</span><span class="ot">Y(0)</span><span class="co">]</span>$ and $\mathbb{E}<span class="co">[</span><span class="ot">Y(1)</span><span class="co">]</span>$. This is perfectly intuitive.</span>
 <span id="cb5-648"><a href="#cb5-648" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-649"><a href="#cb5-649" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-650"><a href="#cb5-650" aria-hidden="true" tabindex="-1"></a><span class="fu">## The connection to information theory {#the-connection-to-information-theory}</span></span>
-<span id="cb5-651"><a href="#cb5-651" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-652"><a href="#cb5-652" aria-hidden="true" tabindex="-1"></a>Since $W(f^*)$ is the best achievable growth rate, let's take a closer look at it. We have</span>
-<span id="cb5-653"><a href="#cb5-653" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-654"><a href="#cb5-654" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
-<span id="cb5-655"><a href="#cb5-655" aria-hidden="true" tabindex="-1"></a>W(f^*) &amp;= \mathbb{E}\left<span class="co">[</span><span class="ot">\ln Y \right</span><span class="co">]</span> <span class="sc">\\</span></span>
-<span id="cb5-656"><a href="#cb5-656" aria-hidden="true" tabindex="-1"></a>&amp;= p_h \ln \big((1 - f^*)r + f^*\gamma_h\big) + p_t \ln \big((1 - f^*)r + f^*\gamma_t \big) <span class="sc">\\</span></span>
-<span id="cb5-657"><a href="#cb5-657" aria-hidden="true" tabindex="-1"></a>&amp;= p_h \ln \big(r + af^* \big) + p_t \ln \big(r - bf^* \big) <span class="sc">\\</span></span>
-<span id="cb5-658"><a href="#cb5-658" aria-hidden="true" tabindex="-1"></a>&amp;= \ln r + p_h \ln \left(1 + \frac{\Delta}{b} \right) + p_t \ln \left(1 - \frac{\Delta}{a} \right) <span class="sc">\\</span></span>
-<span id="cb5-659"><a href="#cb5-659" aria-hidden="true" tabindex="-1"></a>&amp;= \ln r + p_h \ln \left(\frac{p_h(a+b)}{b} \right) + p_t \ln \left(\frac{p_t(a+b)}{a} \right) <span class="sc">\\</span></span>
-<span id="cb5-660"><a href="#cb5-660" aria-hidden="true" tabindex="-1"></a>&amp;= \ln r + p_h \ln \left(\frac{p_h}{q_h} \right) + p_t \ln \left(\frac{p_t}{q_t} \right) <span class="sc">\\</span></span>
-<span id="cb5-661"><a href="#cb5-661" aria-hidden="true" tabindex="-1"></a>&amp;= \ln r + D\left(p <span class="sc">\|</span> q\right), <span class="sc">\\</span></span>
-<span id="cb5-662"><a href="#cb5-662" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
-<span id="cb5-663"><a href="#cb5-663" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-664"><a href="#cb5-664" aria-hidden="true" tabindex="-1"></a>where $q_h = b / (a + b)$ and $q_t = a / (a + b)$ are alternative probabilities of heads and tails, respectively, and where $D(p <span class="sc">\|</span> q)$ is the Kullback-Leibler divergence from the model $q = (q_h, q_t)$ to the actual distribution $p = (p_h, p_t)$.<span class="ot">[^kl_divergence]</span> Importantly, $q$ is the risk-neutral probability distribution for this setup, i.e. the expected gross return of any portfolio under $q$ is exactly the risk-free return $r$:</span>
-<span id="cb5-665"><a href="#cb5-665" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-666"><a href="#cb5-666" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
-<span id="cb5-667"><a href="#cb5-667" aria-hidden="true" tabindex="-1"></a>\mathbb{E}_{q}<span class="co">[</span><span class="ot">Y(f)</span><span class="co">]</span> &amp;= q_h Y_h(f) + q_t Y_t(f) = r,</span>
-<span id="cb5-668"><a href="#cb5-668" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
-<span id="cb5-669"><a href="#cb5-669" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-670"><a href="#cb5-670" aria-hidden="true" tabindex="-1"></a>which is independent of $f$, a property we will come back to in a moment. </span>
-<span id="cb5-671"><a href="#cb5-671" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-672"><a href="#cb5-672" aria-hidden="true" tabindex="-1"></a><span class="ot">[^kl_divergence]: </span>Define the Kullback-Leibler divergence, $D(\mu <span class="sc">\|</span> \nu)$, from a model distribution $\nu$ to a true distribution $\mu$ as $D(\mu <span class="sc">\|</span> \nu) = \sum_s \mu_s \ln \frac{\mu_s}{\nu_s}$ (in nats). The KL divergence measures the discrepancy between two distributions. In particular, after dividing by $\ln 2$, it is the excess number of bits needed to code data generated by $\mu$, on average, using a code optimized for $\nu$. It is zero if and only if the model happens to equal the true distribution.</span>
-<span id="cb5-673"><a href="#cb5-673" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-674"><a href="#cb5-674" aria-hidden="true" tabindex="-1"></a>Using our formula for $W(f^*)$, we see that the optimal portfolio's excess growth rate over the risk-free asset is then equal to $D\left(p \| q\right)$: it is the excess number of nats needed to encode the outcomes drawn from $p$ using a code optimized for the risk-neutral distribution $q$. Since $D\left(p \| q\right) \ge 0$ with equality if and only if $p = q$, we see that, at least for the unconstrained investor, there is an edge whenever the actual distribution of returns differs from the risk-neutral distribution. By "edge" in this context, I mean that the excess growth rate is positive: $W(f^*) - \ln r &gt; 0$. This definition of edge reduces to the usual definition, namely $\Delta &gt; 0$ (implying $f^* &gt; 0$), in the context of long-only portfolios. Nonetheless, the general condition is clear: for the unconstrained investor, there is an edge if and only if $p \neq q$. Importantly, this tells us that, with probability one, in the long run, such an unconstrained investor will always be able to beat the risk-free asset by an exponential amount whenever the actual distribution of returns $p$ differs from the risk-neutral distribution $q$, though for the long-only investor this also requires $f^* &gt; 0$.<span class="ot">[^4]</span></span>
-<span id="cb5-675"><a href="#cb5-675" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-676"><a href="#cb5-676" aria-hidden="true" tabindex="-1"></a><span class="ot">[^4]: </span>If the investor is not only long-only but also constrained to be unleveraged, then, due to the concavity of the growth rate function, choosing $f = 1$ will suffice to have a positive excess growth rate whenever $f^* &gt; 1$.</span>
-<span id="cb5-677"><a href="#cb5-677" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-678"><a href="#cb5-678" aria-hidden="true" tabindex="-1"></a>We have derived a formula for $W(f^*)$. Let's now try to find a formula for $W(f)$ more generally, i.e. where we no longer require $f = f^*$. To do this, notice that there is another probability distribution hiding in plain sight: since $\mathbb{E}_{q}<span class="co">[</span><span class="ot">Y(f)</span><span class="co">]</span> = r$ for all $f$, if we simply divide by $r$, we see that we have derived a new probability distribution $m_f = \left(m_h(f), m_t(f) \right)$ that depends on $f$:</span>
-<span id="cb5-679"><a href="#cb5-679" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-680"><a href="#cb5-680" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
-<span id="cb5-681"><a href="#cb5-681" aria-hidden="true" tabindex="-1"></a>m_h(f) &amp;= \frac{q_h Y_h(f)}{r}, \quad m_t(f) = \frac{q_t Y_t(f)}{r}.</span>
-<span id="cb5-682"><a href="#cb5-682" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
-<span id="cb5-683"><a href="#cb5-683" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-684"><a href="#cb5-684" aria-hidden="true" tabindex="-1"></a>Observe that $m_f$ is just a tilted (reweighted state-by-state and renormalized) version of the risk-neutral distribution $q$ by the discounted portfolio gross returns $Y(f)$, and that it is indeed a probability distribution since $m_h(f) + m_t(f) = 1$, and both terms are non-negative. </span>
-<span id="cb5-685"><a href="#cb5-685" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-686"><a href="#cb5-686" aria-hidden="true" tabindex="-1"></a>We can now derive the key result of this post (in nats):</span>
-<span id="cb5-687"><a href="#cb5-687" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-688"><a href="#cb5-688" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
-<span id="cb5-689"><a href="#cb5-689" aria-hidden="true" tabindex="-1"></a>W(f) &amp;= p_h \ln Y_h(f) + p_t \ln Y_t(f) <span class="sc">\\</span></span>
-<span id="cb5-690"><a href="#cb5-690" aria-hidden="true" tabindex="-1"></a>&amp;= p_h \ln \left(\frac{q_h Y_h(f)}{r} \frac{r}{q_h} \right) + p_t \ln \left(\frac{q_t Y_t(f)}{r} \frac{r}{q_t} \right) <span class="sc">\\</span></span>
-<span id="cb5-691"><a href="#cb5-691" aria-hidden="true" tabindex="-1"></a>&amp;= \ln r + p_h \ln \left(\frac{m_h(f)}{q_h} \right) + p_t \ln \left(\frac{m_t(f)}{q_t} \right), <span class="sc">\\</span></span>
-<span id="cb5-692"><a href="#cb5-692" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
-<span id="cb5-693"><a href="#cb5-693" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-694"><a href="#cb5-694" aria-hidden="true" tabindex="-1"></a>or</span>
-<span id="cb5-695"><a href="#cb5-695" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-696"><a href="#cb5-696" aria-hidden="true" tabindex="-1"></a>\boxed{\,W(f) = \ln r + D<span class="sc">\!</span>\left(p \,<span class="sc">\|</span>\, q\right) - D<span class="sc">\!</span>\left(p \,<span class="sc">\|</span>\, m_f\right)  \,}.</span>
-<span id="cb5-697"><a href="#cb5-697" aria-hidden="true" tabindex="-1"></a>$$ {#eq-growth_rate_as_a_difference_between_two_KL_divergences}</span>
-<span id="cb5-698"><a href="#cb5-698" aria-hidden="true" tabindex="-1"></a>@eq-growth_rate_as_a_difference_between_two_KL_divergences is a very slight generalization of a well known result from Section 6.1 of @cover2006elements, in which the authors there required $G$ to be a diagonal matrix, and thus had no risk-free asset.</span>
+<span id="cb5-649"><a href="#cb5-649" aria-hidden="true" tabindex="-1"></a>On the other hand, the growth rate, $W(f) = \mathbb{E}<span class="co">[</span><span class="ot">\ln Y(f)</span><span class="co">]</span>$ -- which is the quantity that actually drives long-run performance -- is a strictly concave function of $f$, so it doesn't share this same intuitive feature. The strict concavity of the logarithm in the growth rate was necessary for us to profitably trade two lemons. _Unlike the ordinary expected gross return, when $0 &lt; f &lt; 1$, the growth rate is greater than the weighted average of its parts_.</span>
+<span id="cb5-650"><a href="#cb5-650" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-651"><a href="#cb5-651" aria-hidden="true" tabindex="-1"></a>Since $(1 - f) W(0) + f W(1)$ defines the chord running between the two growth rates as a function of $f$, I define the difference as</span>
+<span id="cb5-652"><a href="#cb5-652" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-653"><a href="#cb5-653" aria-hidden="true" tabindex="-1"></a>\phi_{\text{chord}}(f) = W(f) - \big((1 - f) W(0) + f W(1) \big),</span>
+<span id="cb5-654"><a href="#cb5-654" aria-hidden="true" tabindex="-1"></a>$$ {#eq-phi_chord}</span>
+<span id="cb5-655"><a href="#cb5-655" aria-hidden="true" tabindex="-1"></a>which, for $0 \leq f \leq 1$, is a Jensen gap and is thus non-negative with equality if and only if $f \in \lbrace 0, 1 \rbrace$.</span>
+<span id="cb5-656"><a href="#cb5-656" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-657"><a href="#cb5-657" aria-hidden="true" tabindex="-1"></a>This concavity also shows the value of diversification (choosing $f$ to satisfy $0 &lt; f &lt; 1$) in a different light. In traditional mean-variance portfolio theory, diversification is typically justified as a means of reducing risk or maximizing risk-adjusted returns <span class="co">[</span><span class="ot">@markowitz1952portfolio; @sharpe1994sharpe</span><span class="co">]</span>. However, in the context of maximizing long-run wealth (our goal), diversification is a by-product of maximizing the growth rate whenever $0 &lt; f^* &lt; 1$.</span>
+<span id="cb5-658"><a href="#cb5-658" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-659"><a href="#cb5-659" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-660"><a href="#cb5-660" aria-hidden="true" tabindex="-1"></a><span class="fu">### Dissecting Shannon's demon</span></span>
+<span id="cb5-661"><a href="#cb5-661" aria-hidden="true" tabindex="-1"></a>We saw in <span class="co">[</span><span class="ot">We have to trade</span><span class="co">](#sec-we_have_to_trade)</span> that any buy-and-hold strategy with $0 &lt; f &lt; 1$ achieves a growth rate of $W_{\text{bh}} = \max \lbrace W(0), W(1) \rbrace,$ and, because $f^*$ maximizes $W$, $W(f^*) \geq W_{\text{bh}}$ with equality if and only if $f^* \in \lbrace 0, 1 \rbrace.$ Let </span>
+<span id="cb5-662"><a href="#cb5-662" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-663"><a href="#cb5-663" aria-hidden="true" tabindex="-1"></a>\phi_{\text{demon}}(f) = W(f) - W_{\text{bh}},</span>
+<span id="cb5-664"><a href="#cb5-664" aria-hidden="true" tabindex="-1"></a>$$ {#eq-phi_demon}</span>
+<span id="cb5-665"><a href="#cb5-665" aria-hidden="true" tabindex="-1"></a>which, when evaluated at $f^*$, quantifies the excess growth that the optimal CRP strategy contributes above the best-performing asset. In addition, I define</span>
+<span id="cb5-666"><a href="#cb5-666" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-667"><a href="#cb5-667" aria-hidden="true" tabindex="-1"></a>\phi_{\text{select}}(f) = W_{\text{bh}} - \big( (1 - f)W(0) + fW(1) \big).</span>
+<span id="cb5-668"><a href="#cb5-668" aria-hidden="true" tabindex="-1"></a>$$ {#eq-phi_select} </span>
+<span id="cb5-669"><a href="#cb5-669" aria-hidden="true" tabindex="-1"></a>Whenever $0 &lt; f &lt; 1$, $\phi_{\text{select}}(f)$ is the excess growth attributable to a buy-and-hold strategy above what intuition might suggest it ought to be, namely the chord. Notice that for all valid $f$, i.e. for all $f \in (-\frac{r}{a}, \frac{r}{b})$, we have $\phi_{\text{demon}}(f) + \phi_{\text{select}}(f) = \phi_{\text{chord}}(f).$</span>
+<span id="cb5-670"><a href="#cb5-670" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-671"><a href="#cb5-671" aria-hidden="true" tabindex="-1"></a>Another Jensen gap reveals itself:</span>
+<span id="cb5-672"><a href="#cb5-672" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-673"><a href="#cb5-673" aria-hidden="true" tabindex="-1"></a>\phi_{\text{mirage}}(f) = \ln \mathbb{E}<span class="co">[</span><span class="ot">Y(f)</span><span class="co">]</span> - \mathbb{E}<span class="co">[</span><span class="ot">\ln Y(f)</span><span class="co">]</span>.</span>
+<span id="cb5-674"><a href="#cb5-674" aria-hidden="true" tabindex="-1"></a>$$ {#eq-phi_mirage}</span>
+<span id="cb5-675"><a href="#cb5-675" aria-hidden="true" tabindex="-1"></a>This measures the size of the mirage from <span class="co">[</span><span class="ot">The expected wealth of the risky asset is a mirage</span><span class="co">](#sec-the_expected_wealth_of_the_risky_asset_is_a_mirage)</span>: the rate of growth of our expected wealth minus our actual growth rate. It is positive for all valid values of $f \neq 0$ and zero if $f=0$. We can think of $\phi_{\text{mirage}}(f)$ as the _drag_ imposed on our mirage growth rate $\ln \mathbb{E}[Y(f)]$. Under conditions where $Y(f)$ is tightly distributed around $1$, we can Taylor expand both terms in $\phi_{\text{mirage}}(f)$ around $1$ to second order, yielding</span>
+<span id="cb5-676"><a href="#cb5-676" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-677"><a href="#cb5-677" aria-hidden="true" tabindex="-1"></a>\phi_{\text{mirage}}(f) \approx \frac{\sigma(f)^2}{2},</span>
+<span id="cb5-678"><a href="#cb5-678" aria-hidden="true" tabindex="-1"></a>$$ {#eq-volatility_drag}</span>
+<span id="cb5-679"><a href="#cb5-679" aria-hidden="true" tabindex="-1"></a>where $\sigma(f)^2$ is the variance of the portfolio's gross return $Y(f)$. Because $\sigma(f)$ is frequently referred to as the _volatility_ of the portfolio, $\phi_{\text{mirage}}(f)$ is often referred to as the _volatility drag_, though I should emphasize that the approximation @eq-volatility_drag can break down, e.g. for large or skewed returns. Recall that in our running example we found $\phi_{\text{mirage}}(1) \approx 0.2939$ nats per period. This Jensen gap is across contingent states (heads and tails), whereas $\phi_{\text{chord}}(f)$ is a Jensen gap across assets (cash and the risky asset).</span>
+<span id="cb5-680"><a href="#cb5-680" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-681"><a href="#cb5-681" aria-hidden="true" tabindex="-1"></a>@tbl-growth_ledger shows these various gaps at work, each evaluated at $f^*.$<span class="ot">[^coincidence]</span></span>
+<span id="cb5-682"><a href="#cb5-682" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-683"><a href="#cb5-683" aria-hidden="true" tabindex="-1"></a><span class="ot">[^coincidence]: </span>You will notice that $\phi_{\text{demon}}(f^*) = \phi_{\text{mirage}}(f^*)$. This is a coincidence that results from the fact that $\phi_{\text{demon}}(f^*) = D(p \| q)$ whenever cash is the better of the two assets (as is our case), and $\phi_{\text{mirage}}(f^*) = D(p \| q)$ whenever it's a fair coin (as is also our case). I discuss the KL divergence $D(p \| q)$ in [The connection to information theory](#the-connection-to-information-theory), where $p = (p_h, p_t)$ and where $q$ is the risk-neutral distribution introduced in [The connection to information theory](#the-connection-to-information-theory). In general, however, $\phi_{\text{demon}}(f^*) \neq \phi_{\text{mirage}}(f^*).$</span>
+<span id="cb5-684"><a href="#cb5-684" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-687"><a href="#cb5-687" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb5-688"><a href="#cb5-688" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-growth_ledger</span></span>
+<span id="cb5-689"><a href="#cb5-689" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "A ledger for the growth, evaluated at $f^*$, in nats per period. The table shows the growth rate of each rung, and the gap from each rung to the next. The gaps come from unrounded values."</span></span>
+<span id="cb5-690"><a href="#cb5-690" aria-hidden="true" tabindex="-1"></a><span class="co"># The four growth rates at f* (nats per period), and the Jensen gaps between them</span></span>
+<span id="cb5-691"><a href="#cb5-691" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Markdown</span>
+<span id="cb5-692"><a href="#cb5-692" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-693"><a href="#cb5-693" aria-hidden="true" tabindex="-1"></a>W_0 <span class="op">=</span> coin_flip_model.growth_rate(np.array([<span class="fl">1.0</span>, <span class="fl">0.0</span>]))      <span class="co"># cash alone: ln r</span></span>
+<span id="cb5-694"><a href="#cb5-694" aria-hidden="true" tabindex="-1"></a>W_1 <span class="op">=</span> coin_flip_model.growth_rate(weights_for_risky_asset)   <span class="co"># the risky asset alone</span></span>
+<span id="cb5-695"><a href="#cb5-695" aria-hidden="true" tabindex="-1"></a>W_chord <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> f_star) <span class="op">*</span> W_0 <span class="op">+</span> f_star <span class="op">*</span> W_1</span>
+<span id="cb5-696"><a href="#cb5-696" aria-hidden="true" tabindex="-1"></a>W_bh <span class="op">=</span> <span class="bu">max</span>(W_0, W_1)</span>
+<span id="cb5-697"><a href="#cb5-697" aria-hidden="true" tabindex="-1"></a>W_rebalanced <span class="op">=</span> coin_flip_model.growth_rate(weights_for_optimal_CRP)</span>
+<span id="cb5-698"><a href="#cb5-698" aria-hidden="true" tabindex="-1"></a>W_mirage <span class="op">=</span> np.log(coin_flip_model.expected_gross_return_of_portfolio(weights_for_optimal_CRP))</span>
 <span id="cb5-699"><a href="#cb5-699" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-700"><a href="#cb5-700" aria-hidden="true" tabindex="-1"></a>Dividing the result by $\ln 2$ re-expresses this in bits. From this result, we see that the excess growth rate, $W(f) - \ln r$, is a purely information-theoretic quantity: it is the difference between the KL divergence from the risk-neutral distribution $q$ to the actual distribution $p$ and the KL divergence from the tilted risk-neutral distribution $m_f$ to the actual distribution $p$. The first term is independent of $f$ and determines an upper bound on the excess growth rate, and this upper bound can always be achieved for the unconstrained investor by choosing $f = f^*$, which makes $m_{f^*} = p$. For the unleveraged, long-only investor, the maximum is achieved by choosing $f$ so as to minimize $D(p <span class="sc">\|</span> m_f)$ subject to the constraint $0 \leq f \leq 1$. In either case, we see that a necessary condition for a positive excess growth rate is that the actual distribution of returns $p$ differs from the risk-neutral distribution $q$. Finally, we see that it is possible to guarantee exponentially growing wealth from a portfolio of lemons, provided that</span>
-<span id="cb5-701"><a href="#cb5-701" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-702"><a href="#cb5-702" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-703"><a href="#cb5-703" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
-<span id="cb5-704"><a href="#cb5-704" aria-hidden="true" tabindex="-1"></a>\inf_{f \in \Omega} D(p \,<span class="sc">\|</span>\, m_f) &lt; D(p \,<span class="sc">\|</span>\, q) + \ln r,</span>
-<span id="cb5-705"><a href="#cb5-705" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
-<span id="cb5-706"><a href="#cb5-706" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-707"><a href="#cb5-707" aria-hidden="true" tabindex="-1"></a>where $\Omega$ is the set of allowed values of $f$, e.g. $\Omega = <span class="co">[</span><span class="ot">0, 1</span><span class="co">]</span>$ for an unleveraged, long-only investor. </span>
-<span id="cb5-708"><a href="#cb5-708" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-709"><a href="#cb5-709" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-700"><a href="#cb5-700" aria-hidden="true" tabindex="-1"></a>phi_select <span class="op">=</span> W_bh <span class="op">-</span> W_chord</span>
+<span id="cb5-701"><a href="#cb5-701" aria-hidden="true" tabindex="-1"></a>phi_demon <span class="op">=</span> W_rebalanced <span class="op">-</span> W_bh</span>
+<span id="cb5-702"><a href="#cb5-702" aria-hidden="true" tabindex="-1"></a>phi_mirage <span class="op">=</span> W_mirage <span class="op">-</span> W_rebalanced</span>
+<span id="cb5-703"><a href="#cb5-703" aria-hidden="true" tabindex="-1"></a>phi_chord <span class="op">=</span> W_rebalanced <span class="op">-</span> W_chord</span>
+<span id="cb5-704"><a href="#cb5-704" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-705"><a href="#cb5-705" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> W_bh <span class="op">==</span> W_0   <span class="co"># the row label: W_bh = W(0)</span></span>
+<span id="cb5-706"><a href="#cb5-706" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [<span class="bu">round</span>(x, <span class="dv">4</span>) <span class="cf">for</span> x <span class="kw">in</span> (W_chord, W_bh, W_rebalanced, W_mirage)] <span class="op">==</span> [<span class="op">-</span><span class="fl">0.0613</span>, <span class="op">-</span><span class="fl">0.0305</span>, <span class="fl">0.0127</span>, <span class="fl">0.0558</span>]</span>
+<span id="cb5-707"><a href="#cb5-707" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [<span class="bu">round</span>(x, <span class="dv">4</span>) <span class="cf">for</span> x <span class="kw">in</span> (phi_select, phi_demon, phi_mirage)] <span class="op">==</span> [<span class="fl">0.0308</span>, <span class="fl">0.0431</span>, <span class="fl">0.0431</span>]</span>
+<span id="cb5-708"><a href="#cb5-708" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(phi_chord <span class="op">-</span> (phi_select <span class="op">+</span> phi_demon)) <span class="op">&lt;</span> <span class="fl">1e-12</span></span>
+<span id="cb5-709"><a href="#cb5-709" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">round</span>(phi_chord, <span class="dv">4</span>) <span class="op">==</span> <span class="fl">0.0740</span></span>
 <span id="cb5-710"><a href="#cb5-710" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-711"><a href="#cb5-711" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-712"><a href="#cb5-712" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-713"><a href="#cb5-713" aria-hidden="true" tabindex="-1"></a><span class="fu">## Conclusion</span></span>
-<span id="cb5-714"><a href="#cb5-714" aria-hidden="true" tabindex="-1"></a>Unlike Maxwell's demon, Shannon's demon is, in the sense made clear in this post, real, as it is a mathematically sound strategy for increasing the growth rate of a portfolio, which is what drives long-run performance. More scientifically, the key takeaways from this post are:</span>
-<span id="cb5-715"><a href="#cb5-715" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-716"><a href="#cb5-716" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Long-run performance is determined by the growth rate, $W(f) = \mathbb{E}<span class="co">[</span><span class="ot">\ln Y(f)</span><span class="co">]</span>$, _not_ the expected return, $\mathbb{E}<span class="co">[</span><span class="ot">Y(f)</span><span class="co">]</span>$.</span>
-<span id="cb5-717"><a href="#cb5-717" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Unlike the expected return, which is a _linear_ function of $f$, the growth rate is a _concave_ function of $f$.</span>
-<span id="cb5-718"><a href="#cb5-718" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Whenever $0 &lt; f^* &lt; 1$, diversification is required to maximize the long-run growth of a portfolio. Diversification isn't simply a means of reducing risk.</span>
-<span id="cb5-719"><a href="#cb5-719" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>The excess growth rate for a given investment fraction $f$ is the difference between two measures of information: the KL divergence from the risk-neutral distribution $q$ to the actual distribution $p$, and the KL divergence from the tilted risk-neutral distribution $m_f$ to the actual distribution $p$.</span>
-<span id="cb5-720"><a href="#cb5-720" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>It is necessary for the actual distribution $p$ of returns to differ from the risk-neutral distribution $q$ in order for the excess growth rate to be positive.</span>
-<span id="cb5-721"><a href="#cb5-721" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>For the unconstrained investor, the optimal growth rate is achieved when the tilted risk-neutral distribution $m_f$ matches the actual distribution $p$; the constrained investor chooses $f$ as close as possible to $f^*$ as his constraints allow.</span>
-<span id="cb5-722"><a href="#cb5-722" aria-hidden="true" tabindex="-1"></a><span class="ss">7. </span>One can achieve exponentially growing wealth almost surely from a portfolio of lemons provided that $m_f$ can be made sufficiently close to $p$ for some feasible $f$.</span>
+<span id="cb5-711"><a href="#cb5-711" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> [</span>
+<span id="cb5-712"><a href="#cb5-712" aria-hidden="true" tabindex="-1"></a>    (<span class="vs">r"Chord: </span><span class="dv">$</span><span class="kw">(</span><span class="vs">1-f</span><span class="dv">^</span><span class="op">*</span><span class="kw">)</span><span class="vs">W</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="vs"> </span><span class="op">+</span><span class="vs"> f</span><span class="dv">^</span><span class="op">*</span><span class="vs">W</span><span class="kw">(</span><span class="vs">1</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>, W_chord, <span class="vs">rf"</span><span class="dv">$</span><span class="er">\</span><span class="vs">phi_</span><span class="ch">{{\t</span><span class="vs">ext</span><span class="ch">{{</span><span class="vs">select</span><span class="ch">}}}}</span><span class="kw">(</span><span class="vs">f</span><span class="dv">^</span><span class="op">*</span><span class="kw">)</span><span class="vs"> = </span><span class="sc">{</span>phi_select<span class="sc">:.4f}</span><span class="dv">$</span><span class="vs">"</span>),</span>
+<span id="cb5-713"><a href="#cb5-713" aria-hidden="true" tabindex="-1"></a>    (<span class="vs">r"Buy-and-hold: </span><span class="dv">$</span><span class="vs">W_{</span><span class="ch">\t</span><span class="vs">ext{bh}} = W</span><span class="kw">(</span><span class="vs">0</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>, W_bh, <span class="vs">rf"</span><span class="dv">$</span><span class="er">\</span><span class="vs">phi_</span><span class="ch">{{\t</span><span class="vs">ext</span><span class="ch">{{</span><span class="vs">demon</span><span class="ch">}}}}</span><span class="kw">(</span><span class="vs">f</span><span class="dv">^</span><span class="op">*</span><span class="kw">)</span><span class="vs"> = </span><span class="sc">{</span>phi_demon<span class="sc">:.4f}</span><span class="dv">$</span><span class="vs">"</span>),</span>
+<span id="cb5-714"><a href="#cb5-714" aria-hidden="true" tabindex="-1"></a>    (<span class="vs">r"Rebalanced: </span><span class="dv">$</span><span class="vs">W</span><span class="kw">(</span><span class="vs">f</span><span class="dv">^</span><span class="op">*</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>, W_rebalanced, <span class="vs">rf"</span><span class="dv">$</span><span class="er">\</span><span class="vs">phi_</span><span class="ch">{{\t</span><span class="vs">ext</span><span class="ch">{{</span><span class="vs">mirage</span><span class="ch">}}}}</span><span class="kw">(</span><span class="vs">f</span><span class="dv">^</span><span class="op">*</span><span class="kw">)</span><span class="vs"> = </span><span class="sc">{</span>phi_mirage<span class="sc">:.4f}</span><span class="dv">$</span><span class="vs">"</span>),</span>
+<span id="cb5-715"><a href="#cb5-715" aria-hidden="true" tabindex="-1"></a>    (<span class="vs">r"Mirage: </span><span class="dv">$</span><span class="er">\</span><span class="vs">ln </span><span class="dv">\m</span><span class="vs">athbb{E}</span><span class="pp">[Y(f^*)]</span><span class="dv">$</span><span class="vs">"</span>, W_mirage, <span class="st">"—"</span>),</span>
+<span id="cb5-716"><a href="#cb5-716" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb5-717"><a href="#cb5-717" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> [<span class="st">"| Rung | Growth rate | Gap to the next rung |"</span>, <span class="st">"|:--|--:|:--|"</span>]</span>
+<span id="cb5-718"><a href="#cb5-718" aria-hidden="true" tabindex="-1"></a>table <span class="op">+=</span> [<span class="ss">f"| </span><span class="sc">{</span>rung<span class="sc">}</span><span class="ss"> | $</span><span class="sc">{</span>rate<span class="sc">:.4f}</span><span class="ss">$ | </span><span class="sc">{</span>gap<span class="sc">}</span><span class="ss"> |"</span> <span class="cf">for</span> rung, rate, gap <span class="kw">in</span> rows]</span>
+<span id="cb5-719"><a href="#cb5-719" aria-hidden="true" tabindex="-1"></a>Markdown(<span class="st">"</span><span class="ch">\n</span><span class="st">"</span>.join(table))</span>
+<span id="cb5-720"><a href="#cb5-720" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-721"><a href="#cb5-721" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-722"><a href="#cb5-722" aria-hidden="true" tabindex="-1"></a>@fig-arithmetic_vs_geometric makes clear the concavity of the growth rate as a function of $f$. The values of $f$ that fall between the two marked zero crossings in @fig-arithmetic_vs_geometric, at approximately $0.171$ and $0.589$, are those that yield a positive growth rate, and hence almost surely $S_n(f) \rightarrow \infty$.</span>
 <span id="cb5-723"><a href="#cb5-723" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-724"><a href="#cb5-724" aria-hidden="true" tabindex="-1"></a>To make these points, I have had to assume a lot, e.g. I've assumed a simple, two-state model in which $p$ is known; I've assumed $q$ is unique; I've assumed there are no transaction costs, etc. Importantly, even under these idealized assumptions, we saw that around 17% of wealth paths for the optimal CRP were under water after 500 periods. I have also limited us to CRP strategies where $w$ is a fixed constant. Rolling back one or more of these assumptions is a natural next step and could be the subject of one or more future posts.</span>
-<span id="cb5-725"><a href="#cb5-725" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-726"><a href="#cb5-726" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-727"><a href="#cb5-727" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-728"><a href="#cb5-728" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-729"><a href="#cb5-729" aria-hidden="true" tabindex="-1"></a><span class="fu">## Appendix: the probability the risky asset doesn't lose money {#sec-appendix}</span></span>
-<span id="cb5-730"><a href="#cb5-730" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-731"><a href="#cb5-731" aria-hidden="true" tabindex="-1"></a>Let's consider the probability that the path after $n$ periods at least hasn't lost any money, i.e. that $S_n(1) \geq S_0 = 1$. For this simple model, we can actually compute this probability exactly. Letting $k$ denote the number of heads in $n$ flips, we have</span>
-<span id="cb5-732"><a href="#cb5-732" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-733"><a href="#cb5-733" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
-<span id="cb5-734"><a href="#cb5-734" aria-hidden="true" tabindex="-1"></a>\mathbb{P}(S_n(1) \geq 1) &amp;= \mathbb{P}(W_n(1) \geq 0) <span class="sc">\\</span></span>
-<span id="cb5-735"><a href="#cb5-735" aria-hidden="true" tabindex="-1"></a>&amp;= \mathbb{P}\left(\frac{1}{n} \sum_{i=1}^n \ln \gamma^{(i)} \geq 0\right) <span class="sc">\\</span> </span>
-<span id="cb5-736"><a href="#cb5-736" aria-hidden="true" tabindex="-1"></a>&amp;= \mathbb{P}\left(\frac{k}{n} \ln \gamma_h + \frac{n-k}{n} \ln \gamma_t \geq 0\right) <span class="sc">\\</span> </span>
-<span id="cb5-737"><a href="#cb5-737" aria-hidden="true" tabindex="-1"></a>&amp;= \mathbb{P}\left(\frac{k}{n} \geq c \right) <span class="sc">\\</span> </span>
-<span id="cb5-738"><a href="#cb5-738" aria-hidden="true" tabindex="-1"></a>&amp;= \sum_{\ell =\lceil cn \rceil}^{n} \binom{n}{\ell} p_h^\ell p_t^{n- \ell},</span>
-<span id="cb5-739"><a href="#cb5-739" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
-<span id="cb5-740"><a href="#cb5-740" aria-hidden="true" tabindex="-1"></a>$$ {#eq-probability_of_not_losing_money_after_n_flips}</span>
-<span id="cb5-743"><a href="#cb5-743" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb5-744"><a href="#cb5-744" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb5-745"><a href="#cb5-745" aria-hidden="true" tabindex="-1"></a>cut_off_as_fraction <span class="op">=</span> <span class="op">-</span>np.log(coin_flip_model.gamma_tails) <span class="op">/</span> (np.log(coin_flip_model.gamma_heads) <span class="op">-</span> np.log(coin_flip_model.gamma_tails))</span>
+<span id="cb5-724"><a href="#cb5-724" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-727"><a href="#cb5-727" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb5-728"><a href="#cb5-728" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb5-729"><a href="#cb5-729" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-arithmetic_vs_geometric</span></span>
+<span id="cb5-730"><a href="#cb5-730" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Arithmetic and geometric returns as a function of the fraction $f$ allocated to the risky asset. Top: arithmetic and geometric means of the portfolio gross returns $Y(f)$. Bottom: the natural logarithm of the curves above, where the log of the geometric mean is the growth rate, and where the shaded band is $\\phi_{\\text{mirage}}(f) = \\ln \\mathbb{E}[Y] - \\mathbb{E}[\\ln Y]$. The growth-optimal allocation $f^*$ is marked."</span></span>
+<span id="cb5-731"><a href="#cb5-731" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-alt: "Two stacked charts plotted against the fraction of wealth in the risky asset. Top: the arithmetic mean of the portfolio's gross return rises in a straight line, while the geometric mean rises, peaks and falls. Bottom: the natural logarithms of both curves. The log of the geometric mean is the growth rate, which is positive only between two marked points and peaks at the growth-optimal fraction, about 0.38; the shaded band between the two curves is the drag."</span></span>
+<span id="cb5-732"><a href="#cb5-732" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> plotting_data <span class="im">import</span> generate_arithmetic_vs_geometric_data</span>
+<span id="cb5-733"><a href="#cb5-733" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> plotting_functions <span class="im">import</span> create_arithmetic_vs_geometric_plot</span>
+<span id="cb5-734"><a href="#cb5-734" aria-hidden="true" tabindex="-1"></a>arith_geo_df <span class="op">=</span> generate_arithmetic_vs_geometric_data(coin_flip_model)</span>
+<span id="cb5-735"><a href="#cb5-735" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-736"><a href="#cb5-736" aria-hidden="true" tabindex="-1"></a><span class="co"># The zero crossings of W that the prose quotes, solved on the model itself</span></span>
+<span id="cb5-737"><a href="#cb5-737" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> brentq</span>
+<span id="cb5-738"><a href="#cb5-738" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> growth_rate_at(f):</span>
+<span id="cb5-739"><a href="#cb5-739" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> coin_flip_model.growth_rate(np.array([<span class="dv">1</span> <span class="op">-</span> f, f]))</span>
+<span id="cb5-740"><a href="#cb5-740" aria-hidden="true" tabindex="-1"></a>zero_crossings <span class="op">=</span> [brentq(growth_rate_at, <span class="fl">0.0</span>, f_star), brentq(growth_rate_at, f_star, <span class="fl">1.0</span>)]</span>
+<span id="cb5-741"><a href="#cb5-741" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [<span class="bu">round</span>(z, <span class="dv">3</span>) <span class="cf">for</span> z <span class="kw">in</span> zero_crossings] <span class="op">==</span> [<span class="fl">0.171</span>, <span class="fl">0.589</span>]</span>
+<span id="cb5-742"><a href="#cb5-742" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-743"><a href="#cb5-743" aria-hidden="true" tabindex="-1"></a>create_arithmetic_vs_geometric_plot(arith_geo_df, opt_result_for_CRP, alt<span class="op">=</span>fig_alt(<span class="st">"fig-arithmetic_vs_geometric"</span>))</span>
+<span id="cb5-744"><a href="#cb5-744" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-745"><a href="#cb5-745" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-746"><a href="#cb5-746" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-747"><a href="#cb5-747" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> scipy.stats <span class="im">as</span> ss</span>
-<span id="cb5-748"><a href="#cb5-748" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> num_periods</span>
-<span id="cb5-749"><a href="#cb5-749" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> np.ceil(cut_off_as_fraction<span class="op">*</span>num_periods)</span>
-<span id="cb5-750"><a href="#cb5-750" aria-hidden="true" tabindex="-1"></a>p_u <span class="op">=</span> coin_flip_model.p</span>
-<span id="cb5-751"><a href="#cb5-751" aria-hidden="true" tabindex="-1"></a>upper_tail_prob <span class="op">=</span> ss.binom.sf(m <span class="op">-</span> <span class="dv">1</span>, n, p_u)</span>
+<span id="cb5-747"><a href="#cb5-747" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-748"><a href="#cb5-748" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-749"><a href="#cb5-749" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-750"><a href="#cb5-750" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-751"><a href="#cb5-751" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-752"><a href="#cb5-752" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-753"><a href="#cb5-753" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">round</span>(cut_off_as_fraction, <span class="dv">4</span>) <span class="op">==</span> <span class="fl">0.5693</span>   <span class="co"># c, quoted to three places below</span></span>
-<span id="cb5-754"><a href="#cb5-754" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">round</span>(upper_tail_prob, <span class="dv">5</span>) <span class="op">==</span> <span class="fl">0.00100</span>      <span class="co"># P(S_500(1) &gt;= 1) ≈ 0.001, here and in the mirage section</span></span>
-<span id="cb5-755"><a href="#cb5-755" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-756"><a href="#cb5-756" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-757"><a href="#cb5-757" aria-hidden="true" tabindex="-1"></a>where the critical fraction $c = \frac{-\ln \gamma_t}{\ln \gamma_h - \ln \gamma_t} \approx{}$ <span class="in">`{python} f'{cut_off_as_fraction:.3f}'`</span> solves $c \ln \gamma_h + (1 - c) \ln \gamma_t = 0$. For $n = 500$, the exact sum gives $\mathbb{P}(S_{500}(1) \geq 1) \approx 0.001.$</span>
-<span id="cb5-758"><a href="#cb5-758" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-759"><a href="#cb5-759" aria-hidden="true" tabindex="-1"></a>The exact sum of @eq-probability_of_not_losing_money_after_n_flips hides the rate at which the probability of not losing money converges to zero as $n$ grows. I will therefore calculate a Chernoff bound on the probability of this tail event. For the Chernoff bound, the KL divergence is from the generating process, $(p_h, p_t)$, to the nearest "empirical" distribution with a non-negative growth rate, $(c, 1 - c)$:</span>
-<span id="cb5-760"><a href="#cb5-760" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-761"><a href="#cb5-761" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
-<span id="cb5-762"><a href="#cb5-762" aria-hidden="true" tabindex="-1"></a>D_c &amp;:= D \big( (c, 1 - c) <span class="sc">\|</span> (p_h, p_t) \big) <span class="sc">\\</span></span>
-<span id="cb5-763"><a href="#cb5-763" aria-hidden="true" tabindex="-1"></a>&amp;= c \ln \left(\frac{c}{p_h}\right) + \left(1 - c\right) \ln \left(\frac{1 - c}{p_t}\right) <span class="sc">\\</span></span>
-<span id="cb5-764"><a href="#cb5-764" aria-hidden="true" tabindex="-1"></a>&amp;\approx 0.00964.</span>
+<span id="cb5-753"><a href="#cb5-753" aria-hidden="true" tabindex="-1"></a><span class="fu">## The connection to information theory {#the-connection-to-information-theory}</span></span>
+<span id="cb5-754"><a href="#cb5-754" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-755"><a href="#cb5-755" aria-hidden="true" tabindex="-1"></a>Since $W(f^*)$ is the best achievable growth rate, let's take a closer look at it. We have</span>
+<span id="cb5-756"><a href="#cb5-756" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-757"><a href="#cb5-757" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
+<span id="cb5-758"><a href="#cb5-758" aria-hidden="true" tabindex="-1"></a>W(f^*) &amp;= \mathbb{E}\left<span class="co">[</span><span class="ot">\ln Y \right</span><span class="co">]</span> <span class="sc">\\</span></span>
+<span id="cb5-759"><a href="#cb5-759" aria-hidden="true" tabindex="-1"></a>&amp;= p_h \ln \big((1 - f^*)r + f^*\gamma_h\big) + p_t \ln \big((1 - f^*)r + f^*\gamma_t \big) <span class="sc">\\</span></span>
+<span id="cb5-760"><a href="#cb5-760" aria-hidden="true" tabindex="-1"></a>&amp;= p_h \ln \big(r + af^* \big) + p_t \ln \big(r - bf^* \big) <span class="sc">\\</span></span>
+<span id="cb5-761"><a href="#cb5-761" aria-hidden="true" tabindex="-1"></a>&amp;= \ln r + p_h \ln \left(1 + \frac{\Delta}{b} \right) + p_t \ln \left(1 - \frac{\Delta}{a} \right) <span class="sc">\\</span></span>
+<span id="cb5-762"><a href="#cb5-762" aria-hidden="true" tabindex="-1"></a>&amp;= \ln r + p_h \ln \left(\frac{p_h(a+b)}{b} \right) + p_t \ln \left(\frac{p_t(a+b)}{a} \right) <span class="sc">\\</span></span>
+<span id="cb5-763"><a href="#cb5-763" aria-hidden="true" tabindex="-1"></a>&amp;= \ln r + p_h \ln \left(\frac{p_h}{q_h} \right) + p_t \ln \left(\frac{p_t}{q_t} \right) <span class="sc">\\</span></span>
+<span id="cb5-764"><a href="#cb5-764" aria-hidden="true" tabindex="-1"></a>&amp;= \ln r + D\left(p <span class="sc">\|</span> q\right), <span class="sc">\\</span></span>
 <span id="cb5-765"><a href="#cb5-765" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
 <span id="cb5-766"><a href="#cb5-766" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-767"><a href="#cb5-767" aria-hidden="true" tabindex="-1"></a>The Chernoff bound is then $\mathbb{P}(S_n(1) \geq 1) \leq e^{-n D_c}$ <span class="co">[</span><span class="ot">@cover2006elements, ch. 11</span><span class="co">]</span>. @fig-no_loss_probability plots the exact tail probability against this bound.</span>
-<span id="cb5-768"><a href="#cb5-768" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-769"><a href="#cb5-769" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-772"><a href="#cb5-772" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb5-773"><a href="#cb5-773" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb5-774"><a href="#cb5-774" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-no_loss_probability</span></span>
-<span id="cb5-775"><a href="#cb5-775" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "The probability of the risky asset not having lost money after $n$ coin flips, $\\mathbb{P}(S_n(1) \\geq 1)$, together with its Chernoff upper bound $e^{-n D_c}$. This is the same quantity the bottom panel of @fig-risky_wealth estimates by simulation, resolved far into the tail."</span></span>
-<span id="cb5-776"><a href="#cb5-776" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-alt: "A chart of the probability of the risky asset not having lost money after n coin flips, for n up to 500. The exact probability falls steadily by nearly three orders of magnitude, and the Chernoff upper bound lies above it at every n, declining exponentially alongside it."</span></span>
-<span id="cb5-777"><a href="#cb5-777" aria-hidden="true" tabindex="-1"></a><span class="co">##### PROBABILITY OF NOT LOSING MONEY (exact vs Chernoff bound) #####</span></span>
-<span id="cb5-778"><a href="#cb5-778" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> plotting_data <span class="im">import</span> generate_no_loss_probability_data</span>
-<span id="cb5-779"><a href="#cb5-779" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> plotting_functions <span class="im">import</span> create_no_loss_probability_plot</span>
+<span id="cb5-767"><a href="#cb5-767" aria-hidden="true" tabindex="-1"></a>where $q_h = b / (a + b)$ and $q_t = a / (a + b)$ are alternative probabilities of heads and tails, respectively, and where $D(p <span class="sc">\|</span> q)$ is the Kullback-Leibler divergence from the model $q = (q_h, q_t)$ to the actual distribution $p = (p_h, p_t)$.<span class="ot">[^kl_divergence]</span> Importantly, $q$ is the risk-neutral probability distribution for this setup, i.e. the expected gross return of any portfolio under $q$ is exactly the risk-free return $r$:</span>
+<span id="cb5-768"><a href="#cb5-768" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-769"><a href="#cb5-769" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
+<span id="cb5-770"><a href="#cb5-770" aria-hidden="true" tabindex="-1"></a>\mathbb{E}_{q}<span class="co">[</span><span class="ot">Y(f)</span><span class="co">]</span> &amp;= q_h Y_h(f) + q_t Y_t(f) = r,</span>
+<span id="cb5-771"><a href="#cb5-771" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
+<span id="cb5-772"><a href="#cb5-772" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-773"><a href="#cb5-773" aria-hidden="true" tabindex="-1"></a>which is independent of $f$, a property we will come back to in a moment. </span>
+<span id="cb5-774"><a href="#cb5-774" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-775"><a href="#cb5-775" aria-hidden="true" tabindex="-1"></a><span class="ot">[^kl_divergence]: </span>Define the Kullback-Leibler divergence, $D(\mu <span class="sc">\|</span> \nu)$, from a model distribution $\nu$ to a true distribution $\mu$ as $D(\mu <span class="sc">\|</span> \nu) = \sum_s \mu_s \ln \frac{\mu_s}{\nu_s}$ (in nats). The KL divergence measures the discrepancy between two distributions. In particular, after dividing by $\ln 2$, it is the excess number of bits needed to code data generated by $\mu$, on average, using a code optimized for $\nu$. It is zero if and only if the model happens to equal the true distribution.</span>
+<span id="cb5-776"><a href="#cb5-776" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-777"><a href="#cb5-777" aria-hidden="true" tabindex="-1"></a>Using our formula for $W(f^*)$, we see that the optimal portfolio's excess growth rate over the risk-free asset is then equal to $D\left(p \| q\right)$: it is the excess number of nats needed to encode the outcomes drawn from $p$ using a code optimized for the risk-neutral distribution $q$. Since $D\left(p \| q\right) \ge 0$ with equality if and only if $p = q$, we see that, at least for the unconstrained investor, there is an edge whenever the actual distribution of returns differs from the risk-neutral distribution. By "edge" in this context, I mean that the excess growth rate is positive: $W(f^*) - \ln r &gt; 0$. This definition of edge reduces to the usual definition, namely $\Delta &gt; 0$ (implying $f^* &gt; 0$), in the context of long-only portfolios. Nonetheless, the general condition is clear: for the unconstrained investor, there is an edge if and only if $p \neq q$. Importantly, this tells us that, with probability one, in the long run, such an unconstrained investor will always be able to beat the risk-free asset by an exponential amount whenever the actual distribution of returns $p$ differs from the risk-neutral distribution $q$, though for the long-only investor this also requires $f^* &gt; 0$.<span class="ot">[^4]</span></span>
+<span id="cb5-778"><a href="#cb5-778" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-779"><a href="#cb5-779" aria-hidden="true" tabindex="-1"></a><span class="ot">[^4]: </span>If the investor is not only long-only but also constrained to be unleveraged, then, due to the concavity of the growth rate function, choosing $f = 1$ will suffice to have a positive excess growth rate whenever $f^* &gt; 1$.</span>
 <span id="cb5-780"><a href="#cb5-780" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-781"><a href="#cb5-781" aria-hidden="true" tabindex="-1"></a>no_loss_probability_df <span class="op">=</span> generate_no_loss_probability_data(coin_flip_model, num_periods)</span>
-<span id="cb5-782"><a href="#cb5-782" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-783"><a href="#cb5-783" aria-hidden="true" tabindex="-1"></a><span class="co"># D_c, the bound's rate, as the prose quotes it; and the fig-alt's "nearly three orders of magnitude"</span></span>
-<span id="cb5-784"><a href="#cb5-784" aria-hidden="true" tabindex="-1"></a>D_c <span class="op">=</span> <span class="op">-</span>np.log(no_loss_probability_df[<span class="st">"Chernoff bound"</span>].loc[<span class="dv">1</span>])   <span class="co"># the bound is exp(-n D_c)</span></span>
-<span id="cb5-785"><a href="#cb5-785" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">round</span>(D_c, <span class="dv">5</span>) <span class="op">==</span> <span class="fl">0.00964</span></span>
-<span id="cb5-786"><a href="#cb5-786" aria-hidden="true" tabindex="-1"></a>exact <span class="op">=</span> no_loss_probability_df[<span class="st">"Exact"</span>]</span>
-<span id="cb5-787"><a href="#cb5-787" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="fl">2.5</span> <span class="op">&lt;</span> np.log10(exact.loc[<span class="dv">1</span>] <span class="op">/</span> exact.loc[num_periods]) <span class="op">&lt;</span> <span class="dv">3</span></span>
-<span id="cb5-788"><a href="#cb5-788" aria-hidden="true" tabindex="-1"></a>create_no_loss_probability_plot(no_loss_probability_df, alt<span class="op">=</span>fig_alt(<span class="st">"fig-no_loss_probability"</span>))</span>
-<span id="cb5-789"><a href="#cb5-789" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-790"><a href="#cb5-790" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-791"><a href="#cb5-791" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-792"><a href="#cb5-792" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-793"><a href="#cb5-793" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-794"><a href="#cb5-794" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-795"><a href="#cb5-795" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-796"><a href="#cb5-796" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-797"><a href="#cb5-797" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-798"><a href="#cb5-798" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-799"><a href="#cb5-799" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-800"><a href="#cb5-800" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-801"><a href="#cb5-801" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-781"><a href="#cb5-781" aria-hidden="true" tabindex="-1"></a>We have derived a formula for $W(f^*)$. Let's now try to find a formula for $W(f)$ more generally, i.e. where we no longer require $f = f^*$. To do this, notice that there is another probability distribution hiding in plain sight: since $\mathbb{E}_{q}<span class="co">[</span><span class="ot">Y(f)</span><span class="co">]</span> = r$ for all $f$, if we simply divide by $r$, we see that we have derived a new probability distribution $m_f = \left(m_h(f), m_t(f) \right)$ that depends on $f$:</span>
+<span id="cb5-782"><a href="#cb5-782" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-783"><a href="#cb5-783" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
+<span id="cb5-784"><a href="#cb5-784" aria-hidden="true" tabindex="-1"></a>m_h(f) &amp;= \frac{q_h Y_h(f)}{r}, \quad m_t(f) = \frac{q_t Y_t(f)}{r}.</span>
+<span id="cb5-785"><a href="#cb5-785" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
+<span id="cb5-786"><a href="#cb5-786" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-787"><a href="#cb5-787" aria-hidden="true" tabindex="-1"></a>Observe that $m_f$ is just a tilted (reweighted state-by-state and renormalized) version of the risk-neutral distribution $q$ by the discounted portfolio gross returns $Y(f)$, and that it is indeed a probability distribution since $m_h(f) + m_t(f) = 1$, and both terms are non-negative. </span>
+<span id="cb5-788"><a href="#cb5-788" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-789"><a href="#cb5-789" aria-hidden="true" tabindex="-1"></a>We can now derive the key result of this post (in nats):</span>
+<span id="cb5-790"><a href="#cb5-790" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-791"><a href="#cb5-791" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
+<span id="cb5-792"><a href="#cb5-792" aria-hidden="true" tabindex="-1"></a>W(f) &amp;= p_h \ln Y_h(f) + p_t \ln Y_t(f) <span class="sc">\\</span></span>
+<span id="cb5-793"><a href="#cb5-793" aria-hidden="true" tabindex="-1"></a>&amp;= p_h \ln \left(\frac{q_h Y_h(f)}{r} \frac{r}{q_h} \right) + p_t \ln \left(\frac{q_t Y_t(f)}{r} \frac{r}{q_t} \right) <span class="sc">\\</span></span>
+<span id="cb5-794"><a href="#cb5-794" aria-hidden="true" tabindex="-1"></a>&amp;= \ln r + p_h \ln \left(\frac{m_h(f)}{q_h} \right) + p_t \ln \left(\frac{m_t(f)}{q_t} \right), <span class="sc">\\</span></span>
+<span id="cb5-795"><a href="#cb5-795" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
+<span id="cb5-796"><a href="#cb5-796" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-797"><a href="#cb5-797" aria-hidden="true" tabindex="-1"></a>or</span>
+<span id="cb5-798"><a href="#cb5-798" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-799"><a href="#cb5-799" aria-hidden="true" tabindex="-1"></a>\boxed{\,W(f) = \ln r + D<span class="sc">\!</span>\left(p \,<span class="sc">\|</span>\, q\right) - D<span class="sc">\!</span>\left(p \,<span class="sc">\|</span>\, m_f\right)  \,}.</span>
+<span id="cb5-800"><a href="#cb5-800" aria-hidden="true" tabindex="-1"></a>$$ {#eq-growth_rate_as_a_difference_between_two_KL_divergences}</span>
+<span id="cb5-801"><a href="#cb5-801" aria-hidden="true" tabindex="-1"></a>@eq-growth_rate_as_a_difference_between_two_KL_divergences is a very slight generalization of a well known result from Section 6.1 of @cover2006elements, in which the authors there required $G$ to be a diagonal matrix, and thus had no risk-free asset.</span>
 <span id="cb5-802"><a href="#cb5-802" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-803"><a href="#cb5-803" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-804"><a href="#cb5-804" aria-hidden="true" tabindex="-1"></a><span class="fu">## References {.unnumbered}</span></span>
-<span id="cb5-805"><a href="#cb5-805" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-806"><a href="#cb5-806" aria-hidden="true" tabindex="-1"></a>::: {#refs}</span>
-<span id="cb5-807"><a href="#cb5-807" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb5-803"><a href="#cb5-803" aria-hidden="true" tabindex="-1"></a>Dividing the result by $\ln 2$ re-expresses this in bits. From this result, we see that the excess growth rate, $W(f) - \ln r$, is a purely information-theoretic quantity: it is the difference between the KL divergence from the risk-neutral distribution $q$ to the actual distribution $p$ and the KL divergence from the tilted risk-neutral distribution $m_f$ to the actual distribution $p$. The first term is independent of $f$ and determines an upper bound on the excess growth rate, and this upper bound can always be achieved for the unconstrained investor by choosing $f = f^*$, which makes $m_{f^*} = p$. For the unleveraged, long-only investor, the maximum is achieved by choosing $f$ so as to minimize $D(p <span class="sc">\|</span> m_f)$ subject to the constraint $0 \leq f \leq 1$. In either case, we see that a necessary condition for a positive excess growth rate is that the actual distribution of returns $p$ differs from the risk-neutral distribution $q$. Finally, we see that it is possible to guarantee exponentially growing wealth from a portfolio of lemons, provided that</span>
+<span id="cb5-804"><a href="#cb5-804" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-805"><a href="#cb5-805" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-806"><a href="#cb5-806" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
+<span id="cb5-807"><a href="#cb5-807" aria-hidden="true" tabindex="-1"></a>\inf_{f \in \Omega} D(p \,<span class="sc">\|</span>\, m_f) &lt; D(p \,<span class="sc">\|</span>\, q) + \ln r,</span>
+<span id="cb5-808"><a href="#cb5-808" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
+<span id="cb5-809"><a href="#cb5-809" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-810"><a href="#cb5-810" aria-hidden="true" tabindex="-1"></a>where $\Omega$ is the set of allowed values of $f$, e.g. $\Omega = <span class="co">[</span><span class="ot">0, 1</span><span class="co">]</span>$ for an unleveraged, long-only investor. </span>
+<span id="cb5-811"><a href="#cb5-811" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-812"><a href="#cb5-812" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-813"><a href="#cb5-813" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-814"><a href="#cb5-814" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-815"><a href="#cb5-815" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-816"><a href="#cb5-816" aria-hidden="true" tabindex="-1"></a><span class="fu">## Conclusion</span></span>
+<span id="cb5-817"><a href="#cb5-817" aria-hidden="true" tabindex="-1"></a>Unlike Maxwell's demon, Shannon's demon is, in the sense made clear in this post, real, as it is a mathematically sound strategy for increasing the growth rate of a portfolio, which is what drives long-run performance. More scientifically, the key takeaways from this post are:</span>
+<span id="cb5-818"><a href="#cb5-818" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-819"><a href="#cb5-819" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Long-run performance is determined by the growth rate, $W(f) = \mathbb{E}<span class="co">[</span><span class="ot">\ln Y(f)</span><span class="co">]</span>$, _not_ the expected return, $\mathbb{E}<span class="co">[</span><span class="ot">Y(f)</span><span class="co">]</span>$.</span>
+<span id="cb5-820"><a href="#cb5-820" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Unlike the expected return, which is a _linear_ function of $f$, the growth rate is a _concave_ function of $f$.</span>
+<span id="cb5-821"><a href="#cb5-821" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Whenever $0 &lt; f^* &lt; 1$, diversification is required to maximize the long-run growth of a portfolio. Diversification isn't simply a means of reducing risk.</span>
+<span id="cb5-822"><a href="#cb5-822" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>The excess growth rate for a given investment fraction $f$ is the difference between two measures of information: the KL divergence from the risk-neutral distribution $q$ to the actual distribution $p$, and the KL divergence from the tilted risk-neutral distribution $m_f$ to the actual distribution $p$.</span>
+<span id="cb5-823"><a href="#cb5-823" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>It is necessary for the actual distribution $p$ of returns to differ from the risk-neutral distribution $q$ in order for the excess growth rate to be positive.</span>
+<span id="cb5-824"><a href="#cb5-824" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>For the unconstrained investor, the optimal growth rate is achieved when the tilted risk-neutral distribution $m_f$ matches the actual distribution $p$; the constrained investor chooses $f$ as close as possible to $f^*$ as his constraints allow.</span>
+<span id="cb5-825"><a href="#cb5-825" aria-hidden="true" tabindex="-1"></a><span class="ss">7. </span>One can achieve exponentially growing wealth almost surely from a portfolio of lemons provided that $m_f$ can be made sufficiently close to $p$ for some feasible $f$.</span>
+<span id="cb5-826"><a href="#cb5-826" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-827"><a href="#cb5-827" aria-hidden="true" tabindex="-1"></a>To make these points, I have had to assume a lot, e.g. I've assumed a simple, two-state model in which $p$ is known; I've assumed $q$ is unique; I've assumed there are no transaction costs, etc. Importantly, even under these idealized assumptions, we saw that around 17% of wealth paths for the optimal CRP were under water after 500 periods. I have also limited us to CRP strategies where $w$ is a fixed constant. Rolling back one or more of these assumptions is a natural next step and could be the subject of one or more future posts.</span>
+<span id="cb5-828"><a href="#cb5-828" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-829"><a href="#cb5-829" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-830"><a href="#cb5-830" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-831"><a href="#cb5-831" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-832"><a href="#cb5-832" aria-hidden="true" tabindex="-1"></a><span class="fu">## Appendix: the probability the risky asset doesn't lose money {#sec-appendix}</span></span>
+<span id="cb5-833"><a href="#cb5-833" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-834"><a href="#cb5-834" aria-hidden="true" tabindex="-1"></a>Let's consider the probability that the path after $n$ periods at least hasn't lost any money, i.e. that $S_n(1) \geq S_0 = 1$. For this simple model, we can actually compute this probability exactly. Letting $k$ denote the number of heads in $n$ flips, we have</span>
+<span id="cb5-835"><a href="#cb5-835" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-836"><a href="#cb5-836" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
+<span id="cb5-837"><a href="#cb5-837" aria-hidden="true" tabindex="-1"></a>\mathbb{P}(S_n(1) \geq 1) &amp;= \mathbb{P}(W_n(1) \geq 0) <span class="sc">\\</span></span>
+<span id="cb5-838"><a href="#cb5-838" aria-hidden="true" tabindex="-1"></a>&amp;= \mathbb{P}\left(\frac{1}{n} \sum_{i=1}^n \ln \gamma^{(i)} \geq 0\right) <span class="sc">\\</span> </span>
+<span id="cb5-839"><a href="#cb5-839" aria-hidden="true" tabindex="-1"></a>&amp;= \mathbb{P}\left(\frac{k}{n} \ln \gamma_h + \frac{n-k}{n} \ln \gamma_t \geq 0\right) <span class="sc">\\</span> </span>
+<span id="cb5-840"><a href="#cb5-840" aria-hidden="true" tabindex="-1"></a>&amp;= \mathbb{P}\left(\frac{k}{n} \geq c \right) <span class="sc">\\</span> </span>
+<span id="cb5-841"><a href="#cb5-841" aria-hidden="true" tabindex="-1"></a>&amp;= \sum_{\ell =\lceil cn \rceil}^{n} \binom{n}{\ell} p_h^\ell p_t^{n- \ell},</span>
+<span id="cb5-842"><a href="#cb5-842" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
+<span id="cb5-843"><a href="#cb5-843" aria-hidden="true" tabindex="-1"></a>$$ {#eq-probability_of_not_losing_money_after_n_flips}</span>
+<span id="cb5-846"><a href="#cb5-846" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb5-847"><a href="#cb5-847" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb5-848"><a href="#cb5-848" aria-hidden="true" tabindex="-1"></a>cut_off_as_fraction <span class="op">=</span> <span class="op">-</span>np.log(coin_flip_model.gamma_tails) <span class="op">/</span> (np.log(coin_flip_model.gamma_heads) <span class="op">-</span> np.log(coin_flip_model.gamma_tails))</span>
+<span id="cb5-849"><a href="#cb5-849" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-850"><a href="#cb5-850" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> scipy.stats <span class="im">as</span> ss</span>
+<span id="cb5-851"><a href="#cb5-851" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> num_periods</span>
+<span id="cb5-852"><a href="#cb5-852" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> np.ceil(cut_off_as_fraction<span class="op">*</span>num_periods)</span>
+<span id="cb5-853"><a href="#cb5-853" aria-hidden="true" tabindex="-1"></a>p_u <span class="op">=</span> coin_flip_model.p</span>
+<span id="cb5-854"><a href="#cb5-854" aria-hidden="true" tabindex="-1"></a>upper_tail_prob <span class="op">=</span> ss.binom.sf(m <span class="op">-</span> <span class="dv">1</span>, n, p_u)</span>
+<span id="cb5-855"><a href="#cb5-855" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-856"><a href="#cb5-856" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">round</span>(cut_off_as_fraction, <span class="dv">4</span>) <span class="op">==</span> <span class="fl">0.5693</span>   <span class="co"># c, quoted to three places below</span></span>
+<span id="cb5-857"><a href="#cb5-857" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">round</span>(upper_tail_prob, <span class="dv">5</span>) <span class="op">==</span> <span class="fl">0.00100</span>      <span class="co"># P(S_500(1) &gt;= 1) ≈ 0.001, here and in the mirage section</span></span>
+<span id="cb5-858"><a href="#cb5-858" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-859"><a href="#cb5-859" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-860"><a href="#cb5-860" aria-hidden="true" tabindex="-1"></a>where the critical fraction $c = \frac{-\ln \gamma_t}{\ln \gamma_h - \ln \gamma_t} \approx{}$ <span class="in">`{python} f'{cut_off_as_fraction:.3f}'`</span> solves $c \ln \gamma_h + (1 - c) \ln \gamma_t = 0$. For $n = 500$, the exact sum gives $\mathbb{P}(S_{500}(1) \geq 1) \approx 0.001.$</span>
+<span id="cb5-861"><a href="#cb5-861" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-862"><a href="#cb5-862" aria-hidden="true" tabindex="-1"></a>The exact sum of @eq-probability_of_not_losing_money_after_n_flips hides the rate at which the probability of not losing money converges to zero as $n$ grows. I will therefore calculate a Chernoff bound on the probability of this tail event. For the Chernoff bound, the KL divergence is from the generating process, $(p_h, p_t)$, to the nearest "empirical" distribution with a non-negative growth rate, $(c, 1 - c)$:</span>
+<span id="cb5-863"><a href="#cb5-863" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-864"><a href="#cb5-864" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
+<span id="cb5-865"><a href="#cb5-865" aria-hidden="true" tabindex="-1"></a>D_c &amp;:= D \big( (c, 1 - c) <span class="sc">\|</span> (p_h, p_t) \big) <span class="sc">\\</span></span>
+<span id="cb5-866"><a href="#cb5-866" aria-hidden="true" tabindex="-1"></a>&amp;= c \ln \left(\frac{c}{p_h}\right) + \left(1 - c\right) \ln \left(\frac{1 - c}{p_t}\right) <span class="sc">\\</span></span>
+<span id="cb5-867"><a href="#cb5-867" aria-hidden="true" tabindex="-1"></a>&amp;\approx 0.00964.</span>
+<span id="cb5-868"><a href="#cb5-868" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
+<span id="cb5-869"><a href="#cb5-869" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-870"><a href="#cb5-870" aria-hidden="true" tabindex="-1"></a>The Chernoff bound is then $\mathbb{P}(S_n(1) \geq 1) \leq e^{-n D_c}$ <span class="co">[</span><span class="ot">@cover2006elements, ch. 11</span><span class="co">]</span>. @fig-no_loss_probability plots the exact tail probability against this bound.</span>
+<span id="cb5-871"><a href="#cb5-871" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-872"><a href="#cb5-872" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-875"><a href="#cb5-875" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb5-876"><a href="#cb5-876" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb5-877"><a href="#cb5-877" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-no_loss_probability</span></span>
+<span id="cb5-878"><a href="#cb5-878" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "The probability of the risky asset not having lost money after $n$ coin flips, $\\mathbb{P}(S_n(1) \\geq 1)$, together with its Chernoff upper bound $e^{-n D_c}$. This is the same quantity the bottom panel of @fig-risky_wealth estimates by simulation, resolved far into the tail."</span></span>
+<span id="cb5-879"><a href="#cb5-879" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-alt: "A chart of the probability of the risky asset not having lost money after n coin flips, for n up to 500. The exact probability falls steadily by nearly three orders of magnitude, and the Chernoff upper bound lies above it at every n, declining exponentially alongside it."</span></span>
+<span id="cb5-880"><a href="#cb5-880" aria-hidden="true" tabindex="-1"></a><span class="co">##### PROBABILITY OF NOT LOSING MONEY (exact vs Chernoff bound) #####</span></span>
+<span id="cb5-881"><a href="#cb5-881" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> plotting_data <span class="im">import</span> generate_no_loss_probability_data</span>
+<span id="cb5-882"><a href="#cb5-882" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> plotting_functions <span class="im">import</span> create_no_loss_probability_plot</span>
+<span id="cb5-883"><a href="#cb5-883" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-884"><a href="#cb5-884" aria-hidden="true" tabindex="-1"></a>no_loss_probability_df <span class="op">=</span> generate_no_loss_probability_data(coin_flip_model, num_periods)</span>
+<span id="cb5-885"><a href="#cb5-885" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-886"><a href="#cb5-886" aria-hidden="true" tabindex="-1"></a><span class="co"># D_c, the bound's rate, as the prose quotes it; and the fig-alt's "nearly three orders of magnitude"</span></span>
+<span id="cb5-887"><a href="#cb5-887" aria-hidden="true" tabindex="-1"></a>D_c <span class="op">=</span> <span class="op">-</span>np.log(no_loss_probability_df[<span class="st">"Chernoff bound"</span>].loc[<span class="dv">1</span>])   <span class="co"># the bound is exp(-n D_c)</span></span>
+<span id="cb5-888"><a href="#cb5-888" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">round</span>(D_c, <span class="dv">5</span>) <span class="op">==</span> <span class="fl">0.00964</span></span>
+<span id="cb5-889"><a href="#cb5-889" aria-hidden="true" tabindex="-1"></a>exact <span class="op">=</span> no_loss_probability_df[<span class="st">"Exact"</span>]</span>
+<span id="cb5-890"><a href="#cb5-890" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="fl">2.5</span> <span class="op">&lt;</span> np.log10(exact.loc[<span class="dv">1</span>] <span class="op">/</span> exact.loc[num_periods]) <span class="op">&lt;</span> <span class="dv">3</span></span>
+<span id="cb5-891"><a href="#cb5-891" aria-hidden="true" tabindex="-1"></a>create_no_loss_probability_plot(no_loss_probability_df, alt<span class="op">=</span>fig_alt(<span class="st">"fig-no_loss_probability"</span>))</span>
+<span id="cb5-892"><a href="#cb5-892" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-893"><a href="#cb5-893" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-894"><a href="#cb5-894" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-895"><a href="#cb5-895" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-896"><a href="#cb5-896" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-897"><a href="#cb5-897" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-898"><a href="#cb5-898" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-899"><a href="#cb5-899" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-900"><a href="#cb5-900" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-901"><a href="#cb5-901" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-902"><a href="#cb5-902" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-903"><a href="#cb5-903" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-904"><a href="#cb5-904" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-905"><a href="#cb5-905" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-906"><a href="#cb5-906" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-907"><a href="#cb5-907" aria-hidden="true" tabindex="-1"></a><span class="fu">## References {.unnumbered}</span></span>
+<span id="cb5-908"><a href="#cb5-908" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-909"><a href="#cb5-909" aria-hidden="true" tabindex="-1"></a>::: {#refs}</span>
+<span id="cb5-910"><a href="#cb5-910" aria-hidden="true" tabindex="-1"></a>:::</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

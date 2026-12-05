@@ -162,6 +162,22 @@ figure .quarto-layout-row figure figcaption {
   justify-content: center;
 }
 
+/* Plotly figures on a touch screen (blogkit's test, TOUCH_QUERY in
+   blogkit/plotly_html.py): the page's cursor all the way down. On a device
+   that cannot hover, plotly.js sets the page's root cursor to the plot's for
+   the length of every touch (a press on the plot area: crosshair, or pointer
+   without drag-to-zoom) and puts it back as the finger lifts. Cursor is
+   inherited, so each change restyles the whole page, not just the figure: two
+   page-wide style recalculations per tap. With the plot's cursor the same as
+   the page's, Plotly's change changes nothing.
+   Every cursor Plotly's drag code can find there comes from a cursor-* class,
+   so those inherit instead. Here for every Plotly figure (blogkit's,
+   and Stranded's simplex, which writes its own), and only here: a mouse or
+   trackpad that can hover keeps Plotly's cursors. */
+@media (hover: none) and (pointer: coarse) {
+  .js-plotly-plot .plotly [class*="cursor-"] { cursor: inherit !important; }
+}
+
 /* ── Essays listing (Quarto's default listing): uniform thumbnails ─────────
    Scoped to .quarto-listing-default, which only exists on listing pages, so
    post pages and the figures in them are untouched. Quarto's `image-height`
