@@ -345,8 +345,8 @@ create_wealth_plot(
 ```{python}
 #| echo: false
 #| label: fig-growth_convergence
-#| fig-cap: "The empirical growth rate $W_n$ converging on the theoretical growth rate $W(f)$, over the same simulated paths as above. Top: the risky asset alone, whose asymptote lies *below* break-even. Bottom: the growth-optimal CRP, whose asymptote lies *above* it. Each panel shows the individual paths (300 paths shown), the middle 95% of them, and the asymptote (dashed, periwinkle); the neutral dashed line is break-even. The panels carry different vertical scales, and the opening periods swing well outside the frame. Both panels are driven by the same simulated coin flips, so hovering over any path lights up the same sequence in both. This is one run of luck with two allocations."
-#| fig-alt: "Two stacked charts of the empirical growth rate over 500 periods, for the same simulated coin flips. Top: holding only the risky asset, the paths converge toward a negative asymptote of about minus 0.11 nats per period, below the break-even line. Bottom: with the growth-optimal rebalanced portfolio, they converge toward a positive asymptote of about 0.013 nats per period. In both, the spread of the paths narrows over time. Hovering on a path highlights the same coin-flip sequence in both charts."
+#| fig-cap: "The empirical growth rate $W_n$ converging on the theoretical growth rate $W(f)$, over the same simulated paths as above. Top: the risky asset alone, whose asymptote lies *below* break-even. Bottom: the growth-optimal CRP, whose asymptote lies *above* it. Each panel shows the individual paths (300 paths shown), the middle 95% of them, and the asymptote (dashed, periwinkle); the neutral dashed line is break-even. The panels carry different vertical scales, and the opening periods swing well outside the frame. Both panels are driven by the same simulated coin flips, so hovering over (or tapping on) any path lights up the same sequence in both. This is one run of luck with two allocations."
+#| fig-alt: "Two stacked charts of the empirical growth rate over 500 periods, for the same simulated coin flips. Top: holding only the risky asset, the paths converge toward a negative asymptote of about minus 0.11 nats per period, below the break-even line. Bottom: with the growth-optimal rebalanced portfolio, they converge toward a positive asymptote of about 0.013 nats per period. In both, the spread of the paths narrows over time. Hovering over (or tapping on) a path highlights the same coin-flip sequence in both charts."
 ##### EMPIRICAL GROWTH RATE OVER TIME (spaghetti paths), risky asset vs optimal CRP #####
 from plotting_functions import create_growth_rate_convergence_plot
 
@@ -405,9 +405,40 @@ create_growth_rate_convergence_plot(
   a redraw (the dark-mode switch, the compact layout) may replace them. A
   redraw also repaints a lit path faint, in the new mode's colours: the script
   then puts nothing back, and forgets the path.
+
+  On a touch screen (blogkit's test: it cannot hover, and its pointer is
+  coarse) a tap does the hovering. It lights the path nearest the finger in
+  both panels, with a readout in each at that period, and they stay until the
+  next tap, on another path or anywhere else. It is driven by plotly_click,
+  which Plotly emits from its own touchend once it has found that path. The
+  browser then replays the tap as mouse events (mouseover, mousemove,
+  mousedown, mouseup) for pages written for a mouse. Let through, they reach
+  Plotly as a second hover and a press: a second search for the nearest path,
+  a lone readout landing on top of the two, an unhover. So on a touch screen
+  they are stopped at the figure. They come without pointer events of their
+  own, which is how they are told from a real mouse or trackpad on the same
+  device, and that still hovers as on a desktop. Plotly draws one readout for
+  the tap before it emits the click; the script swaps it for the two in the
+  same frame (Fx.unhover also clears Plotly's 50 ms hover throttle, so the two
+  are drawn at once rather than 50 ms later). A swipe that starts on the
+  figure scrolls the page and changes nothing, though Plotly takes it for a
+  click where it began. After a redraw a tapped path is lit again, since no
+  hover will come along to do it.
 -->
 <script>
 (function () {
+  // A touch screen, by blogkit's test (TOUCH_QUERY in blogkit/plotly_html.py).
+  var touchScreen = window.matchMedia("(hover: none) and (pointer: coarse)");
+  // Whether the last pointer on the page was a finger (or a pen) rather than a
+  // mouse or trackpad. The mouse events a browser makes up after a tap come
+  // with no pointer events, so they leave it as the tap set it.
+  var finger = false;
+  ["pointerover", "pointerdown", "pointermove"].forEach(function (type) {
+    window.addEventListener(type, function (e) { finger = e.pointerType !== "mouse"; },
+                            {capture: true, passive: true});
+  });
+  function tapping() { return touchScreen.matches && finger; }
+
   function bind(gd) {
     var lit = gd.layout.meta.hero, litWidth = gd.layout.meta.litWidth + "px";
     var byPath = new Map();   // path key -> one record per panel
@@ -459,10 +490,20 @@ create_growth_rate_convergence_plot(
       if (on !== null) { paint(on, false); on = null; }
       echoed = null;
     }
+    // A readout in each panel, on the lit path at point (period index) pn.
+    function echo(pn) {
+      var recs = byPath.get(on);
+      Plotly.Fx.hover(gd,
+        recs.map(function (r) { return { curveNumber: r.i, pointNumber: pn }; }),
+        recs.map(function (r) { return r.sub; }));
+    }
+    var tapped = null;   // on a touch screen: the path a tap lit, and its period
     gd.on("plotly_hover", function (ev) {
+      if (tapping()) return;
       var pt = ev.points[0];
       var t = gd.data[pt.curveNumber];
       if (!t.meta || t.meta.path === undefined) return;
+      tapped = null;     // a mouse has taken over from the finger
       if (t.meta.path !== on) { douse(); on = t.meta.path; paint(on, true); }
 
       // Read both panels at once. Plotly only labels the subplot the cursor is
@@ -477,22 +518,84 @@ create_growth_rate_convergence_plot(
       var sig = on + ":" + pt.pointNumber;
       if (sig === echoed) return;
       echoed = sig;
-      Plotly.Fx.hover(gd,
-        recs.map(function (r) { return { curveNumber: r.i, pointNumber: pt.pointNumber }; }),
-        recs.map(function (r) { return r.sub; }));
+      echo(pt.pointNumber);
     });
-    gd.on("plotly_unhover", douse);
-    // After a redraw the lit path is faint again (Plotly has restyled it, or
-    // replaced it), so there is nothing to put back: forget it.
-    function redrawn() {
-      if (on === null) return;
-      var stale = byPath.get(on).some(function (r) {
-        return r.faint && (!r.el.isConnected || r.el.style.strokeWidth !== litWidth);
-      });
-      if (stale) {
-        byPath.get(on).forEach(function (r) { r.faint = null; });
-        on = null; echoed = null;
+    gd.on("plotly_unhover", function () { if (!tapping()) douse(); });
+
+    // On a touch screen. Make the figure show `tapped`, whatever Plotly has
+    // drawn for the touch so far.
+    function show() {
+      Plotly.Fx.unhover(gd);
+      if (tapped === null) { douse(); return; }
+      if (tapped.path !== on) { douse(); on = tapped.path; paint(on, true); }
+      echo(tapped.pn);
+    }
+    // The touch under way: where it began, whether it has moved far enough to
+    // be a swipe, and whether Plotly has taken it for a click.
+    var touch = null, SLOP = 10;
+    window.addEventListener("touchstart", function (e) {
+      if (e.touches.length > 1) { if (touch) touch.moved = true; return; }
+      var f = e.touches[0];
+      touch = { x: f.clientX, y: f.clientY, moved: false, clicked: false,
+                onFigure: gd.contains(e.target) };
+    }, {capture: true, passive: true});
+    window.addEventListener("touchmove", function (e) {
+      if (!touch || touch.moved) return;
+      var f = e.touches[0];
+      touch.moved = Math.abs(f.clientX - touch.x) > SLOP || Math.abs(f.clientY - touch.y) > SLOP;
+    }, {capture: true, passive: true});
+    window.addEventListener("touchcancel", function () { touch = null; }, {passive: true});
+    gd.on("plotly_click", function (ev) {
+      if (!tapping()) return;
+      // A swipe is not a tap, though Plotly takes it for one where it began:
+      // the figure goes back to what it showed before it.
+      if (touch) {
+        touch.clicked = true;
+        if (!touch.moved) {
+          var pt = ev.points[0], t = pt && gd.data[pt.curveNumber];
+          tapped = t && t.meta && t.meta.path !== undefined ? { path: t.meta.path, pn: pt.pointNumber } : null;
+        }
       }
+      show();
+    });
+    // On window, after it has bubbled: Plotly handles the touchend on document,
+    // and that is where plotly_click comes from. A touch it did not take for a
+    // click was not on a path: a tap there puts the figure out, and a swipe
+    // from the figure may have cleared the readouts, so they are drawn again.
+    window.addEventListener("touchend", function (e) {
+      if (!touch || e.touches.length) return;
+      var t = touch;
+      touch = null;
+      if (t.clicked || !tapping()) return;
+      if (!t.moved) {
+        if (tapped === null && on === null) return;
+        tapped = null;
+        show();
+      } else if (t.onFigure && tapped !== null) {
+        show();
+      }
+    }, {passive: true});
+    // The mouse events the browser makes up after a tap never reach Plotly.
+    // (Not the click: Plotly does not listen for one on the plot, and the
+    // page's own listeners may want it.)
+    ["mouseover", "mouseout", "mousemove", "mousedown", "mouseup"].forEach(function (type) {
+      gd.addEventListener(type, function (e) { if (tapping()) e.stopPropagation(); }, true);
+    });
+
+    // After a redraw the lit path is faint again (Plotly has restyled it, or
+    // replaced it), so there is nothing to put back: forget it. A tapped path
+    // is then lit again, as there is no hover to do it.
+    function redrawn() {
+      if (on !== null) {
+        var stale = byPath.get(on).some(function (r) {
+          return r.faint && (!r.el.isConnected || r.el.style.strokeWidth !== litWidth);
+        });
+        if (stale) {
+          byPath.get(on).forEach(function (r) { r.faint = null; });
+          on = null; echoed = null;
+        }
+      }
+      if (tapped !== null) show();
     }
     gd.on("plotly_afterplot", redrawn);
     gd.on("plotly_update", redrawn);
