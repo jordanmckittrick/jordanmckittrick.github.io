@@ -101,6 +101,13 @@ with a mouse too, so on a narrow window nothing on the figure catches a
 drag. Otherwise (a mouse or trackpad as the primary input, and the desktop
 layout) the figure keeps Plotly's own interaction.
 
+On a touch screen the figure also takes the page's cursor, from a rule in the
+site's ``styles.css`` rather than from here, so that it reaches every Plotly
+figure on the site, including any blogkit does not write. On a device that
+cannot hover, plotly.js sets the page root's cursor to the plot's for the
+length of every touch; cursor is inherited, so each change restyles the
+whole page, and with the two the same it changes nothing.
+
 The layout still follows the plot's width alone. Like the compact layout,
 the interaction is merged into the figure before its first draw, and is
 switched (and put back to the desktop values) when the input changes, or
