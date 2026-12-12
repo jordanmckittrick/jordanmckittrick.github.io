@@ -3,10 +3,11 @@
 All colour comes from the brand module (``blogkit.brand_plotly``), which also
 registers the default Plotly template, so nothing here hard-codes a hex value:
 
-    HERO       periwinkle  -- the quantity you keep (geometric / growth / median),
+    HERO       periwinkle  -- the quantity you keep (growth rate / median),
                              its 95% band, and the fraction above break-even
-    SECONDARY  lime        -- its Jensen-overstating sibling (arithmetic mean /
-                             ceiling), shown only in contrast to periwinkle
+    SECONDARY  lime        -- its Jensen-overstating sibling (empirical mean /
+                             mirage growth rate), shown only in contrast to
+                             periwinkle
     ACCENT     orange      -- optima and "look here" marks (never a whole series)
     roles                  -- the scaffolding (text, guides, reference lines, the
                              data cloud, label backings), each a light value and
@@ -39,8 +40,8 @@ from coin_flip_with_riskless_asset_model import CoinFlipWithRisklessAssetModel
 
 from blogkit.brand_plotly import (
     HERO, SECONDARY, ACCENT, Role, with_alpha,
-    TEXT, STRONG, REFERENCE_LINE, GUIDE_LINE, SPIKE_LINE, FAINT_PATH,
-    LABEL_BACKING, CALLOUT_BACKING, CALLOUT_BORDER,
+    TEXT, MUTED_TEXT, STRONG, REFERENCE_LINE, GUIDE_LINE, SPIKE_LINE, FAINT_PATH,
+    LABEL_BACKING,
 )
 from blogkit.plotly_html import fig_alt, page_figure  # noqa: F401  (fig_alt: the post imports it from here)
 
@@ -50,6 +51,32 @@ GOLDEN_RATIO = (1 + np.sqrt(5)) / 2
 # to sit on top of the spaghetti cloud: enough to lift the text off the lines,
 # sheer enough to still read as one of them underneath.
 _LABEL_SCRIM = LABEL_BACKING.light
+
+
+# --------------------------------------------------------------------------- #
+#  Numbers in on-figure text
+# --------------------------------------------------------------------------- #
+MINUS = "\u2212"
+
+
+def fmt_signed(x: float, places: int) -> str:
+    """``x`` to ``places`` decimals, with a true minus sign (U+2212) if negative.
+
+    Python writes a negative number with an ASCII hyphen-minus, which sets as a
+    hyphen: shorter and higher than a minus, and narrower than the digits.
+    plotly.js already sets its own axis tick labels with U+2212, so a label
+    written with this matches the axis beside it.
+    """
+    return f"{x:.{places}f}".replace("-", MINUS)
+
+
+# Hover readouts follow the same rule. A bare %{y} in a hovertemplate is the
+# y-axis's own hover label: the axis's hoverformat formats it, and plotly.js
+# sets a negative number, or a negative exponent, there with U+2212, as on its
+# tick labels. A format in the template (%{y:.3f}) goes straight to d3-format,
+# which writes an ASCII hyphen. So a readout is a bare %{y}, and its precision
+# is the axis's hoverformat. The break-even panels keep %{y:.1%}: their axis has
+# no hoverformat, and a fraction is never negative.
 
 
 # --------------------------------------------------------------------------- #
@@ -307,13 +334,13 @@ def create_wealth_plot(
     fig.add_trace(
         go.Scatter(x=summary.index, y=summary["Median"], name="empirical median",
                    line=dict(color=HERO, width=2.5), showlegend=False,
-                   hovertemplate="<b>empirical median:</b> %{y:.3e}<extra></extra>"),
+                   hovertemplate="<b>empirical median:</b> %{y}<extra></extra>"),
         row=1, col=1,
     )
     fig.add_trace(
         go.Scatter(x=summary.index, y=summary["Mean"], name="empirical mean",
                    line=dict(color=SECONDARY, width=2), showlegend=False,
-                   hovertemplate="<b>empirical mean:</b> %{y:.3e}<extra></extra>"),
+                   hovertemplate="<b>empirical mean:</b> %{y}<extra></extra>"),
         row=1, col=1,
     )
     # Float each label above its own line at 80% of the horizon. Plotly has no
@@ -549,15 +576,18 @@ def create_growth_rate_convergence_plot(
     # once, in the upper one. What is left is a bare number. That also keeps the
     # box narrow, which is not incidental -- it sits directly on the cloud it is
     # reporting, so every word in it hides a path.
+    #
+    # The number is a bare %{y}, which the y-axis's hoverformat (".3f", set
+    # below) formats with a true minus sign: see "Numbers in on-figure text".
     _add_growth_convergence_panel(
         fig, simulations_risky, summary_risky, asymptote_risky, 1, 1,
         max_paths=max_paths, seed=seed,
-        hovertemplate="Period: %{x}<br>%{y:.3f}<extra></extra>",
+        hovertemplate="Period: %{x}<br>%{y}<extra></extra>",
     )
     _add_growth_convergence_panel(
         fig, simulations_optimal, summary_optimal, asymptote_optimal, 2, 1,
         max_paths=max_paths, seed=seed,
-        hovertemplate="%{y:.3f}<extra></extra>",
+        hovertemplate="%{y}<extra></extra>",
     )
 
     # Each asymptote is labelled on the side away from break-even, so the tag
@@ -568,13 +598,17 @@ def create_growth_rate_convergence_plot(
     # Compact layout: the same labels, shortened to fit a phone-width panel.
     # The units are in the figure title, and the caption calls the line the
     # asymptote.
+    #
+    # The value is quoted to four places, as the prose quotes W(1) and W(f*),
+    # with a true minus sign.
     compact_layout = {}
     for row, asymptote in ((1, asymptote_risky), (2, asymptote_optimal)):
-        compact_layout[f"annotations[{len(fig.layout.annotations)}].text"] = f"asymptote = {asymptote:.3f}"
+        value = fmt_signed(asymptote, 4)
+        compact_layout[f"annotations[{len(fig.layout.annotations)}].text"] = f"asymptote = {value}"
         fig.add_annotation(
             xref=f"x{row if row > 1 else ''} domain", x=0.99,
             yref=f"y{row if row > 1 else ''}", y=asymptote,
-            text=f"asymptotic growth = {asymptote:.3f} nats / period",
+            text=f"asymptotic growth = {value} nats / period",
             xanchor="right", yanchor="top" if asymptote < 0 else "bottom",
             yshift=-4 if asymptote < 0 else 4,
             showarrow=False, font=dict(size=12, color=HERO),
@@ -644,9 +678,10 @@ def create_no_loss_probability_plot(
     A single log-y panel. The exact probability ``P(S_n >= 1)`` (periwinkle) is
     the true quantity; the Chernoff large-deviation bound ``e^{-n D_KL}`` (lime)
     is its upper bound, shown in contrast -- the same periwinkle/lime
-    "true vs. bound" pairing as the ceiling in the arithmetic-vs-geometric
-    figure, drawn solid there and here alike. Both decay exponentially, so the
-    y-axis is logarithmic; on it, exponential decay reads as a straight line.
+    "true vs. bound" pairing as the mirage growth rate over the growth rate in
+    fig-arithmetic_vs_geometric, drawn solid there and here alike. Both decay
+    exponentially, so the y-axis is logarithmic; on it, exponential decay reads
+    as a straight line.
 
     Parameters
     ----------
@@ -668,12 +703,12 @@ def create_no_loss_probability_plot(
     fig.add_trace(
         go.Scatter(x=n, y=df["Chernoff bound"], name="Chernoff bound",
                    line=dict(color=SECONDARY, width=2), showlegend=False,
-                   hovertemplate="<b>Chernoff bound:</b> %{y:.3e}<extra></extra>"),
+                   hovertemplate="<b>Chernoff bound:</b> %{y}<extra></extra>"),
     )
     fig.add_trace(
         go.Scatter(x=n, y=df["Exact"], name="exact probability",
                    line=dict(color=HERO, width=2.5), showlegend=False,
-                   hovertemplate="<b>exact probability:</b> %{y:.3e}<extra></extra>"),
+                   hovertemplate="<b>exact probability:</b> %{y}<extra></extra>"),
     )
 
     # Direct labels floated above each line at 80% of the horizon -- the same
@@ -736,17 +771,13 @@ def create_no_loss_probability_plot(
 
 
 # --------------------------------------------------------------------------- #
-#  Arithmetic vs geometric, and the drag
+#  The growth rate between its two benchmarks
 # --------------------------------------------------------------------------- #
 # This figure's own scaffolding, light and dark (contrast against the page, #fff
 # then #222, composited as the browser paints it). The drag band is opaque, and
 # keeps its slight blue tint in both modes.
 _DRAG_FILL = Role("rgba(235, 236, 245, 1.0)", "#2d2e37")   # 1.18 -> 1.18
 _DRAG_LABEL = Role("#555a61", "#acacac")                   # on the band: 5.91 -> 5.94
-_GUIDE = Role("#aab0b7", "#575757")                        # the f* guide: 2.19 -> 2.20
-_CALLOUT_BG = CALLOUT_BACKING.light   # opaque so it never veils a curve
-_CALLOUT_BORDER = CALLOUT_BORDER.light
-_ARROW_STANDOFF = 8
 
 
 def _interior_growth_rate_zeros(
@@ -769,20 +800,15 @@ def _interior_growth_rate_zeros(
     return zeros
 
 
-def _direct_label(fig, x, y, text, color, row, col, *, above: bool, xshift: int = 0):
-    """Tiny coloured tag riding on a curve -- replaces a legend entry.
-
-    Sits inside the plotting area, centred on ``x`` and pushed clear of the line
-    by a fixed pixel offset (not a data offset, so it holds whatever the y-range
-    or scale). Lime rides above its curve and periwinkle below, which keeps each
-    tag on the side where the two series are pulling apart. ``xshift`` nudges a
-    tag along the axis when a steep curve would otherwise close on its far end.
-    """
-    fig.add_annotation(x=x, y=y, text=text, xanchor="center",
-                       yanchor="bottom" if above else "top",
-                       yshift=6 if above else -6, xshift=xshift,
-                       showarrow=False, font=dict(size=12, color=color),
-                       row=row, col=col)
+def _bracket(x: float, y0: float, y1: float) -> list[dict]:
+    """A light vertical bracket at ``x`` from ``y0`` to ``y1``, as three shapes:
+    the upright and a 9 px cap on each end (capped in pixels, so the caps keep
+    their size at every width)."""
+    line = dict(color=MUTED_TEXT.light, width=1)
+    upright = dict(type="line", x0=x, x1=x, y0=y0, y1=y1, line=line)
+    caps = [dict(type="line", xsizemode="pixel", xanchor=x, x0=-4.5, x1=4.5, y0=y, y1=y, line=line)
+            for y in (y0, y1)]
+    return [upright, *caps]
 
 
 def create_arithmetic_vs_geometric_plot(
@@ -791,222 +817,161 @@ def create_arithmetic_vs_geometric_plot(
     *,
     alt: str | None = None,
 ) -> go.Figure:
-    """Two-panel arithmetic-vs-geometric figure with the compounding drag.
+    """The growth rate W(f) between its two benchmarks, and the drag.
 
-    Top: gross returns (levels). Bottom: the same two quantities in log space
-    (growth rate, nats/period), the shaded band being the drag
-    ``log E[Y] - E[log Y]`` (leading term the volatility drag sigma^2/2, but
-    carrying every higher cumulant too).
+    One panel against the allocation f, in nats per period: the growth rate
+    W(f) = E[ln Y(f)] (periwinkle), concave, between the mirage growth rate
+    ln E[Y(f)] above it (lime) and the chord (1 - f) W(0) + f W(1) below it
+    (a thin ink line). The shaded band from W up to the mirage growth rate is
+    the drag phi_mirage(f), so W = ln E[Y] - phi_mirage; a light bracket marks
+    the gap from the chord up to W, phi_chord(f), so W = chord + phi_chord.
+    The growth-optimal f* (a star) is where the mirage growth rate, net of the
+    drag, is largest. W's two zero crossings are marked on the break-even line.
 
-    Curves are labelled directly, riding on the lines themselves rather than via
-    a legend: the bottom panel repeats the top panel's two colours (periwinkle =
-    the quantity you keep, lime = its Jensen-overstating sibling), so a single
-    shared legend would show each colour twice and read as ambiguous. The figure
-    draws neither a title nor subplot headings: each panel's y-axis names it, and
-    a rendered figure carries its caption instead.
+    Every curve is labelled directly, in ink (the curve carries the colour,
+    its label does not), so there is no legend; the figure draws no title,
+    since a rendered figure carries its caption instead. ``df`` is
+    ``plotting_data.generate_arithmetic_vs_geometric_data``'s frame.
     """
     f = df.index.to_numpy()
     f_star = float(opt_result_for_CRP.x)
-    growth_star = -float(opt_result_for_CRP.fun)   # W(f*), nats per period
-    geometric_star = float(np.exp(growth_star))
+    growth_star = -float(opt_result_for_CRP.fun)      # W(f*), nats per period
+    growth = df["Growth Rate"].to_numpy()             # W(f) = E[ln Y(f)]
+    mirage = df["Mirage Growth Rate"].to_numpy()      # ln E[Y(f)]
+    chord = df["Chord"].to_numpy()                    # (1 - f) W(0) + f W(1)
+    zeros = _interior_growth_rate_zeros(f, growth)
 
-    arithmetic = df["Arithmetic Gross Return"].to_numpy()
-    geometric = df["Geometric Gross Return"].to_numpy()
-    growth = df["Growth Rate"].to_numpy()             # E[ln Y], nats per period
-    ceiling = df["Growth Rate Ceiling"].to_numpy()    # ln E[Y], nats per period
-    zeros = _interior_growth_rate_zeros(f, df["Growth Rate"].to_numpy())
-
-    # Curves are tagged here rather than at f = 1: the two series have separated
-    # cleanly by this point, and the tags stay inside the plotting area. Anchored
-    # at f = 0.82 so the longest tag ("arithmetic mean"), centred on this x, still
-    # clears the right edge.
-    at_label = int(np.argmin(np.abs(f - 0.82)))
-    label_x = f[at_label]
+    def at(x: float) -> int:
+        """Index of the grid point nearest ``x``."""
+        return int(np.argmin(np.abs(f - x)))
 
     # Compact layout (a phone): the attributes it changes, filled in as each
-    # label is placed. Every label is placed for the narrowest plot, about
-    # 210 px between the axes. Callouts are placed in data units (axref/ayref
-    # set to the axis), so each keeps its place among the curves at every
-    # compact width.
+    # mark is placed, next to the desktop value it replaces. Labels are placed
+    # for the narrowest plot, about 220 px between the axes at 360 px.
     compact = {}
+    fig = go.Figure()
 
-    # No subplot titles: each panel's y-axis already names it ("Gross return per
-    # period", "Growth rate (nats / period)"), so headings would just repeat it.
-    # The "bottom is the log of the top" note lives in the figure caption instead.
-    fig = make_subplots(
-        rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.10,
-    )
-
-    # ---- Top: gross returns (levels) ----
+    # ---- The curves: the band first (beneath), crisp lines on top ----------
+    # The drag band, from W up to the mirage growth rate, as one closed shape
+    # (fill="toself"). Not fill="tonexty": the hover box is drawn as a legend,
+    # and any tonexty trace turns its order to "reversed", which no layout
+    # setting undoes while the figure has no legend of its own.
     fig.add_trace(
-        go.Scatter(x=f, y=arithmetic, line=dict(color=SECONDARY, width=2),
-                   name="arithmetic mean", showlegend=False,
-                   hovertemplate="<b>arithmetic mean:</b> %{y:.3f}<extra></extra>"),
-        row=1, col=1,
-    )
+        go.Scatter(x=np.concatenate([f, f[::-1]]), y=np.concatenate([growth, mirage[::-1]]),
+                   fill="toself", fillcolor=_DRAG_FILL.light, line=dict(width=0),
+                   showlegend=False, hoverinfo="skip"))
+    # The hover box lists the curves in trace order, which is the order they
+    # lie in, top to bottom. ``zorder`` draws W over the other two where they
+    # meet, at f = 0 and f = 1.
     fig.add_trace(
-        go.Scatter(x=f, y=geometric, line=dict(color=HERO, width=3),
-                   name="geometric mean", showlegend=False,
-                   hovertemplate="<b>geometric mean:</b> %{y:.3f}<extra></extra>"),
-        row=1, col=1,
-    )
-    # Both curves climb/fall left-to-right through their tags, closing on the
-    # trailing edge, so nudge each a character left to keep clear of the line.
-    #
-    # Compact: centred tags would close on their curves at this width, so each
-    # ends near the right-hand end of its curve instead, above the rising lime
-    # line and below the falling periwinkle one (see _compact_curve_label).
-    i = len(fig.layout.annotations)
-    _direct_label(fig, label_x, arithmetic[at_label], "arithmetic mean", SECONDARY, 1, 1, above=True, xshift=-7)
-    _direct_label(fig, label_x, geometric[at_label], "geometric mean", HERO, 1, 1, above=False, xshift=-7)
-    compact[f"annotations[{i}]"] = _compact_curve_label(
-        f, arithmetic, "arithmetic mean", SECONDARY, at=0.95, reach=0.55, side="above")
-    compact[f"annotations[{i + 1}]"] = _compact_curve_label(
-        f, geometric, "geometric mean", HERO, at=0.92, reach=0.52, side="below")
-
-    fig.add_hline(y=1.0, line_width=1.5, line_dash="dash", line_color=STRONG.light,
-                  row=1, col=1)
+        go.Scatter(x=f, y=mirage, line=dict(color=SECONDARY, width=2),
+                   name="mirage growth rate", showlegend=False, zorder=1,
+                   hovertemplate="<b>mirage growth rate:</b> %{y}<extra></extra>"))
     fig.add_trace(
-        go.Scatter(x=[f_star], y=[geometric_star], mode="markers",
-                   marker=dict(color=ACCENT, size=13, symbol="star"),
-                   hoverinfo="skip", showlegend=False, zorder=5),
-        row=1, col=1,
-    )
-    # label sent DOWN-right into open space below the curves (clear of the lime line)
-    #
-    # Compact: on two lines, sent down-LEFT instead, into the open space under
-    # both curves left of f* (down-right is where "geometric mean" now sits):
-    # centred half way to f*, below where both curves start.
-    i = len(fig.layout.annotations)
-    fig.add_annotation(
-        x=f_star, y=geometric_star,
-        text=f"f* = {f_star:.3f},  geo = {geometric_star:.3f}",
-        showarrow=True, arrowhead=3, standoff=_ARROW_STANDOFF, ax=70, ay=34,
-        font=dict(size=12), bgcolor=_CALLOUT_BG,
-        bordercolor=_CALLOUT_BORDER, borderwidth=1, row=1, col=1,
-    )
-    compact.update({
-        f"annotations[{i}].text": f"f* = {f_star:.3f}<br>geo = {geometric_star:.3f}",
-        f"annotations[{i}].axref": "x", f"annotations[{i}].ax": 0.5 * f_star,
-        f"annotations[{i}].ayref": "y", f"annotations[{i}].ay": float(geometric[0]) - 0.04,
-    })
-
-    # ---- Bottom: log space. Opaque fill first (beneath), crisp lines on top ----
-    fig.add_trace(  # invisible upper boundary for the fill
-        go.Scatter(x=f, y=ceiling, line=dict(width=0),
-                   showlegend=False, hoverinfo="skip"),
-        row=2, col=1,
-    )
-    fig.add_trace(  # fill between growth and the ceiling boundary = the drag band
-        go.Scatter(x=f, y=growth, fill="tonexty", fillcolor=_DRAG_FILL.light,
-                   line=dict(width=0), showlegend=False, hoverinfo="skip"),
-        row=2, col=1,
-    )
-    fig.add_trace(  # visible ceiling line, on top of the fill
-        go.Scatter(x=f, y=ceiling, line=dict(color=SECONDARY, width=2),
-                   name="ceiling", showlegend=False,
-                   hovertemplate="<b>ceiling:</b> %{y:.4f}<extra></extra>"),
-        row=2, col=1,
-    )
-    fig.add_trace(  # visible growth line, on top of the fill
         go.Scatter(x=f, y=growth, line=dict(color=HERO, width=3),
-                   name="growth rate", showlegend=False,
-                   hovertemplate="<b>growth rate:</b> %{y:.4f}<extra></extra>"),
-        row=2, col=1,
-    )
-    # The growth curve steepens as it falls, so it closes on the tag's trailing
-    # edge; nudge the tag a character to the left to keep clear of the line.
-    #
-    # Compact: as in the top panel, each tag ends near the right-hand end of its
-    # curve; "growth rate" at the very end, below the curve's lowest point, so
-    # it stays clear of the right-hand "growth = 0" callout.
-    i = len(fig.layout.annotations)
-    _direct_label(fig, label_x, ceiling[at_label], "ceiling", SECONDARY, 2, 1, above=True)
-    _direct_label(fig, label_x, growth[at_label], "growth rate", HERO, 2, 1,
-                  above=False, xshift=-7)
-    compact[f"annotations[{i}]"] = _compact_curve_label(
-        f, ceiling, "ceiling", SECONDARY, at=0.92, reach=0.75, side="above", xref="x2", yref="y2")
-    compact[f"annotations[{i + 1}]"] = _compact_curve_label(
-        f, growth, "growth rate", HERO, at=1.0, reach=0.72, side="below", xref="x2", yref="y2")
-
-    fig.add_hline(y=0.0, line_width=1.5, line_dash="dash", line_color=STRONG.light,
-                  row=2, col=1)
+                   name="growth rate", showlegend=False, zorder=2,
+                   hovertemplate="<b>growth rate:</b> %{y}<extra></extra>"))
+    fig.add_trace(
+        go.Scatter(x=f, y=chord, line=dict(color=STRONG.light, width=1.2),
+                   name="chord", showlegend=False, zorder=1,
+                   hovertemplate="<b>chord:</b> %{y}<extra></extra>"))
     fig.add_trace(
         go.Scatter(x=[f_star], y=[growth_star], mode="markers",
                    marker=dict(color=ACCENT, size=13, symbol="star"),
-                   hoverinfo="skip", showlegend=False, zorder=5),
-        row=2, col=1,
-    )
-    # label sent UP-left into open space ABOVE break-even (clear of the "growth = 0" tags below)
-    #
-    # Compact: the open space up-left is a narrow wedge between the axis and the
-    # ceiling line, so the callout goes on two lines, and without "at f* = ...",
-    # which the top panel's callout already gives (same f*, same guide line).
-    # Centred between the axis and the f* guide, which it clears at 360 px.
+                   hoverinfo="skip", showlegend=False, zorder=5))
+    fig.add_trace(
+        go.Scatter(x=zeros, y=[0.0] * len(zeros), mode="markers",
+                   marker=dict(color=STRONG.light, size=9, symbol="x"),
+                   hoverinfo="skip", showlegend=False, zorder=5))
+    fig.add_hline(y=0.0, line_width=1.2, line_dash="dash", line_color=REFERENCE_LINE.light,
+                  layer="below")   # break-even
+
+    label_font = dict(size=12, color=TEXT.light)
+
+    # ---- Curve labels ---------------------------------------------------------
+    # Placed by _compact_curve_label in both layouts: each label ends at ``at``,
+    # its body runs toward ``reach`` (as far as the text reaches at the
+    # layout's narrowest width: a 472 px plot for the desktop layout, 309 px
+    # for the compact one), and it sits just clear of the curve's highest or
+    # lowest point over that stretch, on the side the curve moves away from.
     i = len(fig.layout.annotations)
+    # The mirage growth rate rises: right-anchored above it, in the open space
+    # over the band.
+    fig.add_annotation(**_compact_curve_label(
+        f, mirage, "mirage growth rate", TEXT.light, at=0.66, reach=0.44, side="above"))
+    compact[f"annotations[{i}]"] = _compact_curve_label(
+        f, mirage, "mirage growth rate", TEXT.light, at=0.66, reach=0.14, side="above")
+    # W falls steeply past f*: left-anchored above it, on the band. Compact:
+    # further left, so the text still ends inside the frame, and still below
+    # the break-even line.
+    fig.add_annotation(**_compact_curve_label(
+        f, growth, "growth rate", TEXT.light, at=0.80, reach=0.94, side="above"))
+    compact[f"annotations[{i + 1}]"] = _compact_curve_label(
+        f, growth, "growth rate", TEXT.light, at=0.725, reach=1.02, side="above")
+    # The chord falls: right-anchored below it, in the open space under the
+    # curves.
+    fig.add_annotation(**_compact_curve_label(
+        f, chord, "chord", TEXT.light, at=0.45, reach=0.40, side="below"))
+    compact[f"annotations[{i + 2}]"] = _compact_curve_label(
+        f, chord, "chord", TEXT.light, at=0.45, reach=0.29, side="below")
+
+    # ---- The drag band's label ------------------------------------------------
+    # At a generic f past f*, never at f* itself, where phi_mirage happens to
+    # equal phi_demon. Centred in the band's open part, between the break-even
+    # line (which crosses the band there) and the mirage growth rate.
+    k = at(0.75)
+    fig.add_annotation(x=f[k], y=0.5 * (max(growth[k], 0.0) + mirage[k]),
+                       text="drag φ<sub>mirage</sub>", showarrow=False,
+                       font=dict(size=12, color=_DRAG_LABEL.light))
+
+    # ---- phi_chord: a light bracket from the chord up to W --------------------
+    # Desktop: near f = 0.5, where the gap is widest; its label to the left,
+    # half way up. Compact: at f = 0.66, where the gap is still 92% of its
+    # widest, since at f = 0.47 the bracket would run through the "0.589" label.
+    s = len(fig.layout.shapes)
+    i = len(fig.layout.annotations)
+    for j, (kb, layout) in enumerate(((at(0.47), None), (at(0.66), compact))):
+        shapes = _bracket(f[kb], chord[kb], growth[kb])
+        label = dict(x=f[kb], y=0.5 * (chord[kb] + growth[kb]), text="φ<sub>chord</sub>",
+                     xanchor="right", xshift=-6, showarrow=False, font=label_font)
+        if layout is None:
+            for shape in shapes:
+                fig.add_shape(**shape)
+            fig.add_annotation(**label)
+        else:
+            layout.update({f"shapes[{s + n}]": shape for n, shape in enumerate(shapes)})
+            layout[f"annotations[{i}]"] = label
+
+    # ---- f* and W(f*) -----------------------------------------------------------
+    # Up and to the right of the star, on the band: W falls away below the
+    # text and the mirage growth rate climbs away above it.
     fig.add_annotation(
         x=f_star, y=growth_star,
-        text=f"max growth = {growth_star:.4f} nats at f* = {f_star:.3f}",
-        showarrow=True, arrowhead=3, standoff=_ARROW_STANDOFF, ax=-70, ay=-56,
-        font=dict(size=12), bgcolor=_CALLOUT_BG,
-        bordercolor=_CALLOUT_BORDER, borderwidth=1, row=2, col=1,
-    )
-    compact.update({
-        f"annotations[{i}].text": f"max growth<br>= {growth_star:.4f} nats",
-        f"annotations[{i}].axref": "x2", f"annotations[{i}].ax": 0.45 * f_star,
-        f"annotations[{i}].ayref": "y2", f"annotations[{i}].ay": 0.65 * float(ceiling.max()),
-    })
-    label_i = int(np.argmin(np.abs(f - 0.8)))   # "drag" tag out near f=0.8, in the bulk of the band
-    fig.add_annotation(
-        x=f[label_i], y=0.5 * ceiling[label_i],   # halfway between break-even (0) and the ceiling
-        text="drag", showarrow=False, font=dict(size=12, color=_DRAG_LABEL.light),
-        row=2, col=1,
-    )
-    # Interior growth-rate zeros: labelled BELOW the break-even line.
-    #
-    # Compact: on one line the two callouts overlap (the zeros are about 90 px
-    # apart), so each goes on two lines, lower down: below where the growth
-    # curve starts, so the left one clears the curve's dip at small f.
-    for fz in zeros:
-        fig.add_trace(
-            go.Scatter(x=[fz], y=[0.0], mode="markers",
-                       marker=dict(color=STRONG.light, size=11, symbol="x"),
-                       hoverinfo="skip", showlegend=False, zorder=5),
-            row=2, col=1,
-        )
-        i = len(fig.layout.annotations)
-        fig.add_annotation(x=fz, y=0.0, text=f"growth = 0 at f = {fz:.3f}",
-                           showarrow=True, arrowhead=3, standoff=_ARROW_STANDOFF,
-                           ax=0, ay=28, font=dict(size=11),
-                           bgcolor=_CALLOUT_BG, bordercolor=_CALLOUT_BORDER,
-                           borderwidth=1, row=2, col=1)
-        compact.update({
-            f"annotations[{i}].text": f"growth = 0<br>at f = {fz:.3f}",
-            f"annotations[{i}].axref": "x2", f"annotations[{i}].ax": fz,
-            f"annotations[{i}].ayref": "y2", f"annotations[{i}].ay": float(growth[0]) - 0.038,
-        })
+        text=(f"f<sup>*</sup> = {fmt_signed(f_star, 2)}"
+              f"<br>W(f<sup>*</sup>) = {fmt_signed(growth_star, 4)}"),
+        xanchor="left", yanchor="bottom", xshift=8, yshift=2, align="left",
+        showarrow=False, font=label_font)
 
-    # f* guide BELOW the traces so the stars always sit on top of it.
-    fig.add_vline(x=f_star, line_width=1.0, line_dash="dash", line_color=_GUIDE.light,
-                  layer="below", row="all", col=1)
+    # ---- W's zero crossings -----------------------------------------------------
+    # Under the hump, between the break-even line and the chord: the first to
+    # the right of its mark, the second to the left.
+    for fz, side in zip(zeros, ("left", "right")):
+        fig.add_annotation(x=fz, y=0.0, text=fmt_signed(fz, 3),
+                           xanchor=side, yanchor="top", xshift=5 if side == "left" else -5,
+                           yshift=-4, showarrow=False, font=label_font)
 
-    fig.update_yaxes(title_text="Gross return per period", hoverformat=".3f", row=1, col=1)
-    fig.update_yaxes(title_text="Growth rate (nats / period)", hoverformat=".4f", row=2, col=1)
-    fig.update_xaxes(title_text="Fraction f invested in the risky asset",
-                     hoverformat=".3f", row=2, col=1)
+    # Fixed ranges: autorange would also widen them to fit the labels, by a
+    # different amount at each width.
+    fig.update_yaxes(title_text="Growth rate (nats / period)", hoverformat=".4f",
+                     range=[-0.125, 0.205], autorange=False)
+    fig.update_xaxes(title_text="Fraction f invested in the risky asset", hoverformat=".3f",
+                     range=[-0.02, 1.02], autorange=False)
     fig.update_layout(
-        # No figure-level title: it collided with the top subplot heading, and
-        # the heading is the more useful of the two. The top margin now only has
-        # to clear that heading, and the labels ride on the curves rather than
-        # off the right edge, so the wide right margin is gone too.
         hovermode="x unified", hoverlabel=dict(namelength=-1),
-        width=820, height=700, margin=dict(t=40, r=40),
+        width=820, height=480, margin=dict(t=20, r=24),
         showlegend=False,
     )
-    # Compact layout: a little shorter, and the labels placed above. The x-axis
-    # is fixed to f = 0..1 with a little room on the left: autorange would
-    # start it at exactly 0 now that no callout reaches past the curves, and
-    # the "0" tick label would run into the lower panel's bottom y tick label.
-    compact.update({"height": 620, "margin.r": _COMPACT_MARGIN_R,
-                    "xaxis2.autorange": False, "xaxis2.range": [-0.05, 1.0]})
-    return _with_alt(fig, alt, {"layout": compact}, roles=(_DRAG_FILL, _DRAG_LABEL, _GUIDE))
+    # Compact layout: a little shorter, and a narrower left margin (the tick
+    # labels and axis title still fit), for a wider plot.
+    compact.update({"height": 440, "margin.l": 60, "margin.r": _COMPACT_MARGIN_R})
+    return _with_alt(fig, alt, {"layout": compact}, roles=(_DRAG_FILL, _DRAG_LABEL))

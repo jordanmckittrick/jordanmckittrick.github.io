@@ -12,19 +12,23 @@ def generate_arithmetic_vs_geometric_data(
     coin_flip_model: CoinFlipWithRisklessAssetModel,
     num_points: int = 1001,
 ) -> pd.DataFrame:
-    """Arithmetic vs geometric portfolio return across the allocation f.
+    """The growth rate W(f) and its two benchmarks, across the allocation f.
 
-    For each fraction f in [0, 1] placed in the risky asset (the rest in
-    the riskless asset), tabulates the competing return notions. The
-    arithmetic-geometric gap -- the volatility drag, and the subject of
-    the post -- is log(E[Y]) - E[log Y] >= 0 by Jensen's inequality.
+    For each fraction f in [0, 1] placed in the risky asset (the rest in the
+    riskless asset), tabulates the growth rate and the two curves the post
+    measures it against, all in nats per period:
 
-    The returned df has columns:
-    arithmetic_gross_return: E[Y]
-    growth_rate: E[log Y]
-    geometric_gross_return: exp(E[log Y])
-    growth_rate_ceiling: log(E[Y])
-    arithmetic_geometric_gap: log(E[Y]) - E[log Y]
+    Growth Rate:         W(f) = E[ln Y(f)]
+    Mirage Growth Rate:  ln E[Y(f)], the growth rate of expected wealth
+    Chord:               (1 - f) W(0) + f W(1), the straight line between
+                         the two assets' own growth rates
+
+    and the two Jensen gaps between them:
+
+    Drag:       phi_mirage(f) = ln E[Y(f)] - W(f) >= 0 (a gap across states)
+    Chord Gap:  phi_chord(f) = W(f) - chord(f) >= 0 on [0, 1] (across assets)
+
+    so that W(f) = ln E[Y(f)] - phi_mirage(f) = chord(f) + phi_chord(f).
 
     Returns a tidy frame, one row per f, indexed by f.
     """
@@ -33,15 +37,15 @@ def generate_arithmetic_vs_geometric_data(
     for fi in f:
         weights = np.array([1 - fi, fi])
         arithmetic = coin_flip_model.arithmetic_portfolio_gross_return(weights)  # E[Y]
-        growth_rate = coin_flip_model.expected_log_portfolio_gross_return(weights)  # E[log Y]
-        rows.append((arithmetic, growth_rate))
+        growth_rate = coin_flip_model.expected_log_portfolio_gross_return(weights)  # E[ln Y]
+        rows.append((np.log(arithmetic), growth_rate))
 
-    df = pd.DataFrame(rows, columns=["Arithmetic Gross Return", "Growth Rate"])
+    df = pd.DataFrame(rows, columns=["Mirage Growth Rate", "Growth Rate"])
     df.insert(0, "f", f)
-    # Geometric return and ceiling are transforms of the two columns above:
-    df["Geometric Gross Return"] = np.exp(df["Growth Rate"])      # exp(E[log Y])
-    df["Growth Rate Ceiling"] = np.log(df["Arithmetic Gross Return"])  # log(E[Y]), Jensen
-    df["Arithmetic-Geometric Gap"] = df["Growth Rate Ceiling"] - df["Growth Rate"]
+    W_0, W_1 = df["Growth Rate"].iloc[0], df["Growth Rate"].iloc[-1]   # cash alone, the risky asset alone
+    df["Chord"] = (1 - f) * W_0 + f * W_1
+    df["Drag"] = df["Mirage Growth Rate"] - df["Growth Rate"]
+    df["Chord Gap"] = df["Growth Rate"] - df["Chord"]
     return df.set_index("f")
 
 
