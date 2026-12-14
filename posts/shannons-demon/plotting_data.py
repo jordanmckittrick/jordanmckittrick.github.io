@@ -12,23 +12,27 @@ def generate_arithmetic_vs_geometric_data(
     coin_flip_model: CoinFlipWithRisklessAssetModel,
     num_points: int = 1001,
 ) -> pd.DataFrame:
-    """The growth rate W(f) and its two benchmarks, across the allocation f.
+    """The ladder of growth rates under W(f), across the allocation f.
 
     For each fraction f in [0, 1] placed in the risky asset (the rest in the
-    riskless asset), tabulates the growth rate and the two curves the post
-    measures it against, all in nats per period:
+    riskless asset), tabulates the four rungs of the post's ledger, from the
+    bottom up, all in nats per period:
 
-    Growth Rate:         W(f) = E[ln Y(f)]
-    Mirage Growth Rate:  ln E[Y(f)], the growth rate of expected wealth
     Chord:               (1 - f) W(0) + f W(1), the straight line between
                          the two assets' own growth rates
+    Buy-and-Hold:        W_bh = max(W(0), W(1)), the growth rate of a
+                         buy-and-hold strategy (the same at every f)
+    Growth Rate:         W(f) = E[ln Y(f)]
+    Mirage Growth Rate:  ln E[Y(f)], the growth rate of expected wealth
 
-    and the two Jensen gaps between them:
+    and the gap from each rung to the next:
 
-    Drag:       phi_mirage(f) = ln E[Y(f)] - W(f) >= 0 (a gap across states)
-    Chord Gap:  phi_chord(f) = W(f) - chord(f) >= 0 on [0, 1] (across assets)
+    phi_select:  W_bh - chord(f) >= 0
+    phi_demon:   W(f) - W_bh, the one gap that changes sign: positive at f*,
+                 negative where W falls below the buy-and-hold rate
+    phi_mirage:  ln E[Y(f)] - W(f) >= 0, the drag
 
-    so that W(f) = ln E[Y(f)] - phi_mirage(f) = chord(f) + phi_chord(f).
+    so that chord(f) + phi_select + phi_demon + phi_mirage = ln E[Y(f)].
 
     Returns a tidy frame, one row per f, indexed by f.
     """
@@ -43,9 +47,11 @@ def generate_arithmetic_vs_geometric_data(
     df = pd.DataFrame(rows, columns=["Mirage Growth Rate", "Growth Rate"])
     df.insert(0, "f", f)
     W_0, W_1 = df["Growth Rate"].iloc[0], df["Growth Rate"].iloc[-1]   # cash alone, the risky asset alone
+    df["Buy-and-Hold"] = max(W_0, W_1)
     df["Chord"] = (1 - f) * W_0 + f * W_1
-    df["Drag"] = df["Mirage Growth Rate"] - df["Growth Rate"]
-    df["Chord Gap"] = df["Growth Rate"] - df["Chord"]
+    df["phi_select"] = df["Buy-and-Hold"] - df["Chord"]
+    df["phi_demon"] = df["Growth Rate"] - df["Buy-and-Hold"]
+    df["phi_mirage"] = df["Mirage Growth Rate"] - df["Growth Rate"]
     return df.set_index("f")
 
 

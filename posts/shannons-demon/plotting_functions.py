@@ -771,13 +771,39 @@ def create_no_loss_probability_plot(
 
 
 # --------------------------------------------------------------------------- #
-#  The growth rate between its two benchmarks
+#  The ladder of growth rates
 # --------------------------------------------------------------------------- #
+# The figure's symbols, set as the prose sets them: an italic letter (or phi)
+# with an upright subscript, as \text{...} is in LaTeX. They are in the figure's
+# own font, which is the body's serif (``blogkit.brand_plotly.FONT``; the page
+# loads Libre Baskerville's italic for readers without Apple's Baskerville).
+_F = "<i>f</i>"
+_F_STAR = "<i>f</i><sup>*</sup>"
+_W_BH = "<i>W</i><sub>bh</sub>"
+_PHI_SELECT = "<i>φ</i><sub>select</sub>"
+_PHI_DEMON = "<i>φ</i><sub>demon</sub>"
+_PHI_MIRAGE = "<i>φ</i><sub>mirage</sub>"
+_GAP_LABEL_HEIGHT = 16          # px: a phi label's box, subscript included
+# The x-axis title, desktop and compact (on a phone the long one runs past the
+# figure's right edge).
+_X_TITLE = f"{_F}, the fraction of wealth in the risky asset"
+_X_TITLE_COMPACT = f"{_F}, the fraction in the risky asset"
+
 # This figure's own scaffolding, light and dark (contrast against the page, #fff
-# then #222, composited as the browser paints it). The drag band is opaque, and
-# keeps its slight blue tint in both modes.
-_DRAG_FILL = Role("rgba(235, 236, 245, 1.0)", "#2d2e37")   # 1.18 -> 1.18
-_DRAG_LABEL = Role("#555a61", "#acacac")                   # on the band: 5.91 -> 5.94
+# then #222). phi_demon's two regions: a periwinkle tint where the demon gains
+# (W above the buy-and-hold rate) and a hatched grey where it loses, told apart
+# by pattern as well as by hue. Both are opaque, so the break-even line is
+# drawn above them.
+_GAIN_FILL = Role("#e9e9fe", "#2e2e40")      # 1.20 -> 1.20 (periwinkle at 16%; W on it: 3.11 / 3.57)
+_LOSS_FILL = Role("#f0f0f0", "#2c2c2c")      # 1.14 -> 1.14
+_LOSS_HATCH = Role("#b8b8b8", "#505050")     # 1.98 -> 1.97
+
+
+def _sign_change(f: np.ndarray, y: np.ndarray) -> float:
+    """The one interior f where ``y`` changes sign, by linear interpolation
+    between the grid points either side of it."""
+    i = int(np.where(y[:-1] * y[1:] < 0.0)[0][0])
+    return float(f[i] - y[i] * (f[i + 1] - f[i]) / (y[i + 1] - y[i]))
 
 
 def _interior_growth_rate_zeros(
@@ -800,15 +826,16 @@ def _interior_growth_rate_zeros(
     return zeros
 
 
-def _bracket(x: float, y0: float, y1: float) -> list[dict]:
-    """A light vertical bracket at ``x`` from ``y0`` to ``y1``, as three shapes:
-    the upright and a 9 px cap on each end (capped in pixels, so the caps keep
-    their size at every width)."""
-    line = dict(color=MUTED_TEXT.light, width=1)
-    upright = dict(type="line", x0=x, x1=x, y0=y0, y1=y1, line=line)
-    caps = [dict(type="line", xsizemode="pixel", xanchor=x, x0=-4.5, x1=4.5, y0=y, y1=y, line=line)
-            for y in (y0, y1)]
-    return [upright, *caps]
+def _region(f: np.ndarray, lower: np.ndarray, upper: np.ndarray, fill: dict) -> go.Scatter:
+    """The region between two curves over ``f``, as one closed shape.
+
+    Not fill="tonexty": the hover box is drawn as a legend, and any tonexty
+    trace turns its order to "reversed", which no layout setting undoes while
+    the figure has no legend of its own.
+    """
+    return go.Scatter(x=np.concatenate([f, f[::-1]]), y=np.concatenate([lower, upper[::-1]]),
+                      fill="toself", line=dict(width=0), mode="lines",
+                      showlegend=False, hoverinfo="skip", **fill)
 
 
 def create_arithmetic_vs_geometric_plot(
@@ -817,16 +844,19 @@ def create_arithmetic_vs_geometric_plot(
     *,
     alt: str | None = None,
 ) -> go.Figure:
-    """The growth rate W(f) between its two benchmarks, and the drag.
+    """The ladder of growth rates under W(f), across the allocation f.
 
-    One panel against the allocation f, in nats per period: the growth rate
-    W(f) = E[ln Y(f)] (periwinkle), concave, between the mirage growth rate
-    ln E[Y(f)] above it (lime) and the chord (1 - f) W(0) + f W(1) below it
-    (a thin ink line). The shaded band from W up to the mirage growth rate is
-    the drag phi_mirage(f), so W = ln E[Y] - phi_mirage; a light bracket marks
-    the gap from the chord up to W, phi_chord(f), so W = chord + phi_chord.
-    The growth-optimal f* (a star) is where the mirage growth rate, net of the
-    drag, is largest. W's two zero crossings are marked on the break-even line.
+    One panel against f, in nats per period, with the four rungs of the
+    post's ledger, from the bottom up: the chord (1 - f) W(0) + f W(1) (a thin
+    ink line), the buy-and-hold rate W_bh (a dashed ink line), the growth rate
+    W(f) = E[ln Y(f)] (periwinkle) and the mirage growth rate ln E[Y(f)]
+    (lime). Three arrows at one f measure the gaps between them, each from the
+    rung subtracted up to the one it is subtracted from: phi_select,
+    phi_demon and phi_mirage. phi_demon is shaded across f: a periwinkle tint
+    where it is positive (the demon's gain) and hatched grey where it is
+    negative. The growth-optimal f* is a star, W's two zero crossings are
+    crosses on the break-even line, and no number is printed on the figure
+    (the hover readout has them).
 
     Every curve is labelled directly, in ink (the curve carries the colour,
     its label does not), so there is no legend; the figure draws no title,
@@ -836,45 +866,58 @@ def create_arithmetic_vs_geometric_plot(
     f = df.index.to_numpy()
     f_star = float(opt_result_for_CRP.x)
     growth_star = -float(opt_result_for_CRP.fun)      # W(f*), nats per period
-    growth = df["Growth Rate"].to_numpy()             # W(f) = E[ln Y(f)]
     mirage = df["Mirage Growth Rate"].to_numpy()      # ln E[Y(f)]
+    growth = df["Growth Rate"].to_numpy()             # W(f) = E[ln Y(f)]
+    bh = df["Buy-and-Hold"].to_numpy()                # W_bh, the same at every f
     chord = df["Chord"].to_numpy()                    # (1 - f) W(0) + f W(1)
     zeros = _interior_growth_rate_zeros(f, growth)
+    f_even = _sign_change(f, df["phi_demon"].to_numpy())   # W = W_bh again (2 f* for a fair coin)
 
     def at(x: float) -> int:
         """Index of the grid point nearest ``x``."""
         return int(np.argmin(np.abs(f - x)))
 
+    # The y-axis is drawn at a fixed scale in each layout (the figure's height
+    # is fixed, and so is its range), so a clearance in pixels is a fixed
+    # distance in nats: px per nat, desktop and compact.
+    y_range = (-0.125, 0.205)
+    # Compact: the same height as before, with less margin above and below the
+    # plot (the x-axis title still fits), for a taller plot.
+    height, margin_t, margin_b = 480, 20, 80
+    height_compact, margin_t_compact, margin_b_compact = 440, 14, 66
+    y_scale = (height - margin_t - margin_b) / (y_range[1] - y_range[0])
+    y_scale_compact = (height_compact - margin_t_compact - margin_b_compact) / (y_range[1] - y_range[0])
+
     # Compact layout (a phone): the attributes it changes, filled in as each
     # mark is placed, next to the desktop value it replaces. Labels are placed
-    # for the narrowest plot, about 220 px between the axes at 360 px.
+    # for the narrowest plot, 217 px between the axes at 360 px.
     compact = {}
     fig = go.Figure()
 
-    # ---- The curves: the band first (beneath), crisp lines on top ----------
-    # The drag band, from W up to the mirage growth rate, as one closed shape
-    # (fill="toself"). Not fill="tonexty": the hover box is drawn as a legend,
-    # and any tonexty trace turns its order to "reversed", which no layout
-    # setting undoes while the figure has no legend of its own.
-    fig.add_trace(
-        go.Scatter(x=np.concatenate([f, f[::-1]]), y=np.concatenate([growth, mirage[::-1]]),
-                   fill="toself", fillcolor=_DRAG_FILL.light, line=dict(width=0),
-                   showlegend=False, hoverinfo="skip"))
-    # The hover box lists the curves in trace order, which is the order they
-    # lie in, top to bottom. ``zorder`` draws W over the other two where they
-    # meet, at f = 0 and f = 1.
-    fig.add_trace(
-        go.Scatter(x=f, y=mirage, line=dict(color=SECONDARY, width=2),
-                   name="mirage growth rate", showlegend=False, zorder=1,
-                   hovertemplate="<b>mirage growth rate:</b> %{y}<extra></extra>"))
-    fig.add_trace(
-        go.Scatter(x=f, y=growth, line=dict(color=HERO, width=3),
-                   name="growth rate", showlegend=False, zorder=2,
-                   hovertemplate="<b>growth rate:</b> %{y}<extra></extra>"))
-    fig.add_trace(
-        go.Scatter(x=f, y=chord, line=dict(color=STRONG.light, width=1.2),
-                   name="chord", showlegend=False, zorder=1,
-                   hovertemplate="<b>chord:</b> %{y}<extra></extra>"))
+    # ---- phi_demon, shaded: the regions first (beneath), crisp lines on top ---
+    # Split where W crosses W_bh, so each region is one closed shape: the tint
+    # from W_bh up to W where the demon gains, the hatching from W up to W_bh
+    # where it loses.
+    gain, loss = f < f_even, f > f_even
+    fig.add_trace(_region(np.append(f[gain], f_even), np.append(bh[gain], bh[0]),
+                          np.append(growth[gain], bh[0]),
+                          dict(fillcolor=_GAIN_FILL.light)))
+    fig.add_trace(_region(np.insert(f[loss], 0, f_even), np.insert(growth[loss], 0, bh[0]),
+                          np.insert(bh[loss], 0, bh[0]),
+                          dict(fillpattern=dict(shape="/", size=7, solidity=0.15,
+                                                bgcolor=_LOSS_FILL.light, fgcolor=_LOSS_HATCH.light))))
+
+    # ---- The four rungs --------------------------------------------------------
+    # The hover box lists them in trace order, which is the order they lie in
+    # at f*, top to bottom. ``zorder`` draws W over the others where they meet.
+    for y, name, line, z in (
+        (mirage, "mirage growth rate", dict(color=SECONDARY, width=2), 1),
+        (growth, "growth rate", dict(color=HERO, width=3), 2),
+        (bh, _W_BH, dict(color=STRONG.light, width=1.2, dash="dash"), 1),
+        (chord, "chord", dict(color=STRONG.light, width=1.2), 1),
+    ):
+        fig.add_trace(go.Scatter(x=f, y=y, line=line, name=name, showlegend=False, zorder=z,
+                                 hovertemplate=f"<b>{name}:</b> %{{y}}<extra></extra>"))
     fig.add_trace(
         go.Scatter(x=[f_star], y=[growth_star], mode="markers",
                    marker=dict(color=ACCENT, size=13, symbol="star"),
@@ -883,95 +926,102 @@ def create_arithmetic_vs_geometric_plot(
         go.Scatter(x=zeros, y=[0.0] * len(zeros), mode="markers",
                    marker=dict(color=STRONG.light, size=9, symbol="x"),
                    hoverinfo="skip", showlegend=False, zorder=5))
-    fig.add_hline(y=0.0, line_width=1.2, line_dash="dash", line_color=REFERENCE_LINE.light,
-                  layer="below")   # break-even
 
     label_font = dict(size=12, color=TEXT.light)
 
     # ---- Curve labels ---------------------------------------------------------
     # Placed by _compact_curve_label in both layouts: each label ends at ``at``,
     # its body runs toward ``reach`` (as far as the text reaches at the
-    # layout's narrowest width: a 472 px plot for the desktop layout, 309 px
+    # layout's narrowest width: a 576 px plot for the desktop layout, 309 px
     # for the compact one), and it sits just clear of the curve's highest or
     # lowest point over that stretch, on the side the curve moves away from.
     i = len(fig.layout.annotations)
-    # The mirage growth rate rises: right-anchored above it, in the open space
-    # over the band.
+    # The mirage growth rate rises: right-anchored above it.
     fig.add_annotation(**_compact_curve_label(
         f, mirage, "mirage growth rate", TEXT.light, at=0.66, reach=0.44, side="above"))
     compact[f"annotations[{i}]"] = _compact_curve_label(
         f, mirage, "mirage growth rate", TEXT.light, at=0.66, reach=0.14, side="above")
-    # W falls steeply past f*: left-anchored above it, on the band. Compact:
-    # further left, so the text still ends inside the frame, and still below
-    # the break-even line.
+    # W: just right of the hump, above the curve.
     fig.add_annotation(**_compact_curve_label(
-        f, growth, "growth rate", TEXT.light, at=0.80, reach=0.94, side="above"))
+        f, growth, "growth rate", TEXT.light, at=0.40, reach=0.49, side="above"))
+    # Compact: right of the ladder and of W's second zero crossing, above the
+    # break-even line (there is no room by the hump between the star's label,
+    # the ladder's and the mirage growth rate).
     compact[f"annotations[{i + 1}]"] = _compact_curve_label(
-        f, growth, "growth rate", TEXT.light, at=0.725, reach=1.02, side="above")
-    # The chord falls: right-anchored below it, in the open space under the
-    # curves.
+        f, np.maximum(growth, 0.0), "growth rate", TEXT.light, at=0.625, reach=0.92, side="above")
+    # The chord falls: right-anchored below it.
     fig.add_annotation(**_compact_curve_label(
-        f, chord, "chord", TEXT.light, at=0.45, reach=0.40, side="below"))
+        f, chord, "chord", TEXT.light, at=0.30, reach=0.25, side="below"))
     compact[f"annotations[{i + 2}]"] = _compact_curve_label(
-        f, chord, "chord", TEXT.light, at=0.45, reach=0.29, side="below")
+        f, chord, "chord", TEXT.light, at=0.30, reach=0.14, side="below")
+    # W_bh: at the right-hand end of its line, above it, where W has dropped away.
+    fig.add_annotation(x=1.0, y=bh[-1], text=_W_BH, xanchor="right", yanchor="bottom",
+                       yshift=3, showarrow=False, font=label_font)
 
-    # ---- The drag band's label ------------------------------------------------
-    # At a generic f past f*, never at f* itself, where phi_mirage happens to
-    # equal phi_demon. Centred in the band's open part, between the break-even
-    # line (which crosses the band there) and the mirage growth rate.
-    k = at(0.75)
-    fig.add_annotation(x=f[k], y=0.5 * (max(growth[k], 0.0) + mirage[k]),
-                       text="drag φ<sub>mirage</sub>", showarrow=False,
-                       font=dict(size=12, color=_DRAG_LABEL.light))
+    # ---- f*: the star's label, up and to the left of it ------------------------
+    # Low and close: on a phone the mirage growth rate passes just above it,
+    # and the ladder's phi_mirage label just to its right.
+    fig.add_annotation(x=f_star, y=growth_star, text=_F_STAR, xanchor="right", yanchor="bottom",
+                       xshift=-7, yshift=2, showarrow=False, font=label_font)
 
-    # ---- phi_chord: a light bracket from the chord up to W --------------------
-    # Desktop: near f = 0.5, where the gap is widest; its label to the left,
-    # half way up. Compact: at f = 0.66, where the gap is still 92% of its
-    # widest, since at f = 0.47 the bracket would run through the "0.589" label.
-    s = len(fig.layout.shapes)
+    # ---- The ladder: three arrows at one f, from each rung to the next ----------
+    # Each arrow runs from the rung subtracted (its tail) up to the one it is
+    # subtracted from (its head), so each reads "head minus tail". Its label is
+    # to its left, level with the arrow's middle, unless that would bring it
+    # within 3 px of a line over the stretch the label covers (``reach``, at the
+    # layout's narrowest width): then it moves just far enough along the arrow.
+    # Desktop at f = 0.55; compact at 0.53, since at 0.55 the arrowhead on W
+    # comes within 0.4 px of the cross at W's zero crossing (f = 0.589) on a
+    # 360 px phone. ``reach``: how far left of the arrow its label can reach
+    # (the widest label, at the layout's narrowest plot, with room for a
+    # wider fallback font).
     i = len(fig.layout.annotations)
-    for j, (kb, layout) in enumerate(((at(0.47), None), (at(0.66), compact))):
-        shapes = _bracket(f[kb], chord[kb], growth[kb])
-        label = dict(x=f[kb], y=0.5 * (chord[kb] + growth[kb]), text="φ<sub>chord</sub>",
-                     xanchor="right", xshift=-6, showarrow=False, font=label_font)
-        if layout is None:
-            for shape in shapes:
-                fig.add_shape(**shape)
-            fig.add_annotation(**label)
-        else:
-            layout.update({f"shapes[{s + n}]": shape for n, shape in enumerate(shapes)})
-            layout[f"annotations[{i}]"] = label
-
-    # ---- f* and W(f*) -----------------------------------------------------------
-    # Up and to the right of the star, on the band: W falls away below the
-    # text and the mirage growth rate climbs away above it.
-    fig.add_annotation(
-        x=f_star, y=growth_star,
-        text=(f"f<sup>*</sup> = {fmt_signed(f_star, 2)}"
-              f"<br>W(f<sup>*</sup>) = {fmt_signed(growth_star, 4)}"),
-        xanchor="left", yanchor="bottom", xshift=8, yshift=2, align="left",
-        showarrow=False, font=label_font)
-
-    # ---- W's zero crossings -----------------------------------------------------
-    # Under the hump, between the break-even line and the chord: the first to
-    # the right of its mark, the second to the left.
-    for fz, side in zip(zeros, ("left", "right")):
-        fig.add_annotation(x=fz, y=0.0, text=fmt_signed(fz, 3),
-                           xanchor=side, yanchor="top", xshift=5 if side == "left" else -5,
-                           yshift=-4, showarrow=False, font=label_font)
+    for f_ladder, reach, scale, layout in ((0.55, 0.10, y_scale, None),
+                                           (0.53, 0.21, y_scale_compact, compact)):
+        j = at(f_ladder)
+        span = (f >= f[j] - reach) & (f <= f[j])
+        clear = (_GAP_LABEL_HEIGHT / 2 + 3) / scale      # half the label and 3 px, in nats
+        for n, (tail, head, text, below, above) in enumerate((
+            (chord, bh, _PHI_SELECT, chord, bh),
+            (bh, growth, _PHI_DEMON, bh, np.minimum(growth, 0.0)),
+            (growth, mirage, _PHI_MIRAGE, np.maximum(growth, 0.0), mirage),
+        )):
+            lo, hi = below[span].max() + clear, above[span].min() - clear
+            y = float(np.clip(0.5 * (tail[j] + head[j]), lo, hi)) if lo <= hi else 0.5 * (lo + hi)
+            arrow = dict(x=f[j], y=head[j], ax=f[j], ay=tail[j], xref="x", yref="y",
+                         axref="x", ayref="y", text="", showarrow=True, arrowhead=2,
+                         arrowsize=1, arrowwidth=1.2, arrowcolor=TEXT.light,
+                         standoff=0, startstandoff=0, borderpad=0, borderwidth=0)
+            label = dict(x=f[j], y=y, text=text, xanchor="right", yanchor="middle",
+                         xshift=-7, showarrow=False, font=label_font)
+            if layout is None:
+                fig.add_annotation(**arrow)
+                fig.add_annotation(**label)
+            else:
+                layout[f"annotations[{i + 2 * n}]"] = arrow
+                layout[f"annotations[{i + 2 * n + 1}]"] = label
 
     # Fixed ranges: autorange would also widen them to fit the labels, by a
     # different amount at each width.
-    fig.update_yaxes(title_text="Growth rate (nats / period)", hoverformat=".4f",
-                     range=[-0.125, 0.205], autorange=False)
-    fig.update_xaxes(title_text="Fraction f invested in the risky asset", hoverformat=".3f",
-                     range=[-0.02, 1.02], autorange=False)
+    fig.update_yaxes(title_text="nats per period", hoverformat=".4f",
+                     range=list(y_range), autorange=False,
+                     # break-even: a thin solid line, over the shading
+                     zeroline=True, zerolinecolor=REFERENCE_LINE.light, zerolinewidth=1,
+                     zerolinelayer="above traces")
+    # The hover box's title, "f = 0.380": a unified hover title does not take the
+    # axis's hoverformat, so it is written into the template (f is never
+    # negative, so d3-format's hyphen-minus never shows).
+    x_hoverformat = ".3f"
+    fig.update_xaxes(title_text=_X_TITLE, hoverformat=x_hoverformat, range=[-0.02, 1.02],
+                     autorange=False, unifiedhovertitle=dict(text=f"{_F} = %{{x:{x_hoverformat}}}"))
+    compact["xaxis.title.text"] = _X_TITLE_COMPACT
     fig.update_layout(
         hovermode="x unified", hoverlabel=dict(namelength=-1),
-        width=820, height=480, margin=dict(t=20, r=24),
+        width=820, height=height, margin=dict(t=margin_t, b=margin_b, r=24),
         showlegend=False,
     )
-    # Compact layout: a little shorter, and a narrower left margin (the tick
-    # labels and axis title still fit), for a wider plot.
-    compact.update({"height": 440, "margin.l": 60, "margin.r": _COMPACT_MARGIN_R})
-    return _with_alt(fig, alt, {"layout": compact}, roles=(_DRAG_FILL, _DRAG_LABEL))
+    # Compact layout: a little shorter, and narrower margins (the tick labels
+    # and axis titles still fit), for a bigger plot.
+    compact.update({"height": height_compact, "margin.t": margin_t_compact, "margin.b": margin_b_compact,
+                    "margin.l": 60, "margin.r": _COMPACT_MARGIN_R})
+    return _with_alt(fig, alt, {"layout": compact}, roles=(_GAIN_FILL, _LOSS_FILL, _LOSS_HATCH))
