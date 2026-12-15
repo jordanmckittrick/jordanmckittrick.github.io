@@ -803,7 +803,9 @@ _W_BH = "<i>W</i><sub>bh</sub>"
 _PHI_SELECT = "<i>φ</i><sub>select</sub>"
 _PHI_DEMON = "<i>φ</i><sub>demon</sub>"
 _PHI_MIRAGE = "<i>φ</i><sub>mirage</sub>"
-_GAP_LABEL_HEIGHT = 16          # px: a phi label's box, subscript included
+_GAP_LABEL_HEIGHT = 16          # px: a phi label's box at 12 px, subscript included
+_PHI_SIZE = 14.4                # px: the phi labels in both layouts, 20% over the
+                                # curve labels' 12 (the subscript keeps its 70%)
 _STAR_SIZE = 13                 # px: f*'s star, tip to tip
 # The x-axis title, desktop and compact (on a phone the long one runs past the
 # figure's right edge).
@@ -825,26 +827,6 @@ def _sign_change(f: np.ndarray, y: np.ndarray) -> float:
     between the grid points either side of it."""
     i = int(np.where(y[:-1] * y[1:] < 0.0)[0][0])
     return float(f[i] - y[i] * (f[i + 1] - f[i]) / (y[i + 1] - y[i]))
-
-
-def _interior_growth_rate_zeros(
-    f: np.ndarray, growth_rate: np.ndarray, edge_tol: float = 1e-3
-) -> list[float]:
-    """Interior f where the growth rate crosses zero (strict sign change).
-
-    Crossings within ``edge_tol`` of either endpoint are dropped as the trivial
-    pure-play zeros; only genuine interior (over-betting) zeros are returned, so
-    the canonical fair coin yields none.
-    """
-    lo, hi = float(f.min()), float(f.max())
-    margin = edge_tol * (hi - lo)
-    zeros = []
-    for i in np.where(growth_rate[:-1] * growth_rate[1:] < 0.0)[0]:
-        f0, f1, g0, g1 = f[i], f[i + 1], growth_rate[i], growth_rate[i + 1]
-        fz = float(f0 - g0 * (f1 - f0) / (g1 - g0))
-        if lo + margin < fz < hi - margin:
-            zeros.append(fz)
-    return zeros
 
 
 def _region(f: np.ndarray, lower: np.ndarray, upper: np.ndarray, fill: dict) -> go.Scatter:
@@ -876,8 +858,9 @@ def create_arithmetic_vs_geometric_plot(
     phi_demon and phi_mirage. phi_demon is shaded across f: a periwinkle tint
     where it is positive (the demon's gain) and hatched grey where it is
     negative. The growth-optimal f* is a star, with no label (the caption says
-    what it marks), W's two zero crossings are crosses on the break-even line,
-    and no number is printed on the figure (the hover readout has them).
+    what it marks); W's zero crossings are where it meets the solid break-even
+    line, unmarked; and no number is printed on the figure (the hover readout
+    has them).
 
     Every curve is labelled directly, in ink (the curve carries the colour,
     its label does not), so there is no legend; the figure draws no title,
@@ -891,7 +874,6 @@ def create_arithmetic_vs_geometric_plot(
     growth = df["Growth Rate"].to_numpy()             # W(f) = E[ln Y(f)]
     bh = df["Buy-and-Hold"].to_numpy()                # W_bh, the same at every f
     chord = df["Chord"].to_numpy()                    # (1 - f) W(0) + f W(1)
-    zeros = _interior_growth_rate_zeros(f, growth)
     f_even = _sign_change(f, df["phi_demon"].to_numpy())   # W = W_bh again (2 f* for a fair coin)
 
     def at(x: float) -> int:
@@ -944,16 +926,12 @@ def create_arithmetic_vs_geometric_plot(
         go.Scatter(x=[f_star], y=[growth_star], mode="markers",
                    marker=dict(color=ACCENT, size=_STAR_SIZE, symbol="star"),
                    hoverinfo="skip", showlegend=False, zorder=5))
-    fig.add_trace(
-        go.Scatter(x=zeros, y=[0.0] * len(zeros), mode="markers",
-                   marker=dict(color=STRONG.light, size=9, symbol="x"),
-                   hoverinfo="skip", showlegend=False, zorder=5))
 
     label_font = dict(size=12, color=TEXT.light)
 
     # ---- Curve labels ---------------------------------------------------------
     # Placed by _compact_curve_label in both layouts (but for W's on the
-    # desktop, which sits over the hump): each label ends at ``at``,
+    # desktop, pinned to the curve): each label ends at ``at``,
     # its body runs toward ``reach`` (as far as the text reaches at the
     # layout's narrowest width: a 576 px plot for the desktop layout, 309 px
     # for the compact one), and it sits just clear of the curve's highest or
@@ -964,24 +942,29 @@ def create_arithmetic_vs_geometric_plot(
         f, mirage, "mirage growth rate", TEXT.light, at=0.66, reach=0.44, side="above"))
     compact[f"annotations[{i}]"] = _compact_curve_label(
         f, mirage, "mirage growth rate", TEXT.light, at=0.66, reach=0.14, side="above")
-    # W: over its hump, centred on f*, half the star and 3 px above the top of
-    # the curve. There the words have the most room under the mirage growth
-    # rate, and stay left of the ladder.
-    fig.add_annotation(x=f_star, y=growth_star, text="growth rate", xanchor="center",
-                       yanchor="bottom", yshift=_STAR_SIZE / 2 + 3, showarrow=False,
-                       font=label_font)
-    # Compact: right of the ladder and of W's second zero crossing, above the
-    # break-even line (by the hump there is no room between the mirage growth
-    # rate and the ladder).
+    # W: away from the star (where the label would read as the star's), under
+    # its right flank as it falls past W_bh: the box's top right corner is
+    # pinned to the curve at f = 0.83 (1 px above it), so the words hang below
+    # and left of the curve, about 5 px off it, in the open space between the
+    # dashed W_bh line and the chord (20 px or more from each).
+    k = at(0.83)
+    fig.add_annotation(x=f[k], y=growth[k], text="growth rate", xanchor="right",
+                       yanchor="top", yshift=1, showarrow=False, font=label_font)
+    # Compact: there is no room for the words there on a phone (in Libre
+    # Baskerville they would cross the phi_select arrow or the chord), nor by
+    # the hump, between the mirage growth rate and the ladder. So they start
+    # where W drops below the break-even line, right of the ladder, and sit
+    # just above that line.
     compact[f"annotations[{i + 1}]"] = _compact_curve_label(
-        f, np.maximum(growth, 0.0), "growth rate", TEXT.light, at=0.625, reach=0.92, side="above")
+        f, np.maximum(growth, 0.0), "growth rate", TEXT.light, at=0.60, reach=0.96, side="above")
     # The chord falls: right-anchored below it.
     fig.add_annotation(**_compact_curve_label(
         f, chord, "chord", TEXT.light, at=0.30, reach=0.25, side="below"))
     compact[f"annotations[{i + 2}]"] = _compact_curve_label(
         f, chord, "chord", TEXT.light, at=0.30, reach=0.14, side="below")
-    # W_bh: at the right-hand end of its line, above it, where W has dropped away.
-    fig.add_annotation(x=1.0, y=bh[-1], text=_W_BH, xanchor="right", yanchor="bottom",
+    # W_bh: just above its line at f = 0.9, where the space above it is empty
+    # (beyond f = 2 f* = 0.760, W is below W_bh, and so is the hatching).
+    fig.add_annotation(x=0.9, y=bh[0], text=_W_BH, xanchor="center", yanchor="bottom",
                        yshift=3, showarrow=False, font=label_font)
 
     # ---- The ladder: three arrows at one f, from each rung to the next ----------
@@ -1002,10 +985,12 @@ def create_arithmetic_vs_geometric_plot(
     # rate, with no room for Libre Baskerville's wider text; to the right is
     # open space, between W falling away and the mirage growth rate climbing.
     i = len(fig.layout.annotations)
-    for f_ladder, reach, scale, layout in ((0.5, 0.10, y_scale, None),
-                                           (0.5, 0.23, y_scale_compact, compact)):
+    phi_font = dict(label_font, size=_PHI_SIZE)
+    grow = _PHI_SIZE / label_font["size"]               # reach and box were measured at 12 px
+    for f_ladder, reach, scale, layout in ((0.5, 0.10 * grow, y_scale, None),
+                                           (0.5, 0.23 * grow, y_scale_compact, compact)):
         j = at(f_ladder)
-        clear = (_GAP_LABEL_HEIGHT / 2 + 3) / scale      # half the label and 3 px, in nats
+        clear = (_GAP_LABEL_HEIGHT * grow / 2 + 3) / scale   # half the label and 3 px, in nats
         for n, (tail, head, text, below, above, right) in enumerate((
             (chord, bh, _PHI_SELECT, chord, bh, False),
             (bh, growth, _PHI_DEMON, bh, np.minimum(growth, 0.0), False),
@@ -1020,7 +1005,7 @@ def create_arithmetic_vs_geometric_plot(
                          standoff=0, startstandoff=0, borderpad=0, borderwidth=0)
             label = dict(x=f[j], y=y, text=text, xanchor="left" if right else "right",
                          yanchor="middle", xshift=7 if right else -7, showarrow=False,
-                         font=label_font)
+                         font=phi_font)
             if layout is None:
                 fig.add_annotation(**arrow)
                 fig.add_annotation(**label)
