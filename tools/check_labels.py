@@ -450,8 +450,9 @@ async (opts) => {
     const T = [];
     const paper = norm(fl.paper_bgcolor || '#fff');
     const groups = [
-      ['.scatterlayer path.js-line', 'line'], ['.errorbars path', 'error bar'],
-      ['.scatterlayer path.point', 'marker'], ['.shapelayer path', 'shape'],
+      // a trace with a zorder is drawn in its own layer (scatterlayer2, 3, ...)
+      ['[class*="scatterlayer"] path.js-line', 'line'], ['.errorbars path', 'error bar'],
+      ['[class*="scatterlayer"] path.point', 'marker'], ['.shapelayer path', 'shape'],
       ['.annotation-arrow-g path', 'arrow'], ['path.zl', 'zero line'],
       ['path.xlines-above, path.ylines-above, path.xlines-below, path.ylines-below', 'axis line'],
     ];

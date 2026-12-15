@@ -794,13 +794,14 @@ assert [round(z, 3) for z in zero_crossings] == [0.171, 0.589]
 
 fig_arith_geo = create_arithmetic_vs_geometric_plot(arith_geo_df, opt_result_for_CRP, alt=fig_alt("fig-arithmetic_vs_geometric"))
 
-# Its labels: the three curves, W_bh's line, the star (f*), then the ladder's three
-# arrows (an arrow is an annotation with no text), each followed by its label. No
-# number is printed on the figure: the hover readout has them. The compact layout
-# (phones) moves some labels, and the ladder, but changes none of their text.
+# Its labels: the three curves and W_bh's line, then the ladder's three arrows (an
+# arrow is an annotation with no text), each followed by its label. The star (f*)
+# has none: the caption says what it marks. No number is printed on the figure:
+# the hover readout has them. The compact layout (phones) moves some labels but
+# changes none of their text.
 arith_geo_labels = [a.text for a in fig_arith_geo.layout.annotations]
 assert arith_geo_labels == [
-    "mirage growth rate", "growth rate", "chord", "<i>W</i><sub>bh</sub>", "<i>f</i><sup>*</sup>",
+    "mirage growth rate", "growth rate", "chord", "<i>W</i><sub>bh</sub>",
     "", "<i>φ</i><sub>select</sub>", "", "<i>φ</i><sub>demon</sub>", "", "<i>φ</i><sub>mirage</sub>"]
 assert not any(c.isdigit() for text in arith_geo_labels for c in text)
 compact_arith_geo = fig_arith_geo._blogkit_html["compact"]["layout"]

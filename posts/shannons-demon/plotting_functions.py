@@ -799,12 +799,12 @@ def create_no_loss_probability_plot(
 # own font, which is the body's serif (``blogkit.brand_plotly.FONT``; the page
 # loads Libre Baskerville's italic for readers without Apple's Baskerville).
 _F = "<i>f</i>"
-_F_STAR = "<i>f</i><sup>*</sup>"
 _W_BH = "<i>W</i><sub>bh</sub>"
 _PHI_SELECT = "<i>φ</i><sub>select</sub>"
 _PHI_DEMON = "<i>φ</i><sub>demon</sub>"
 _PHI_MIRAGE = "<i>φ</i><sub>mirage</sub>"
 _GAP_LABEL_HEIGHT = 16          # px: a phi label's box, subscript included
+_STAR_SIZE = 13                 # px: f*'s star, tip to tip
 # The x-axis title, desktop and compact (on a phone the long one runs past the
 # figure's right edge).
 _X_TITLE = f"{_F}, the fraction of wealth in the risky asset"
@@ -875,9 +875,9 @@ def create_arithmetic_vs_geometric_plot(
     rung subtracted up to the one it is subtracted from: phi_select,
     phi_demon and phi_mirage. phi_demon is shaded across f: a periwinkle tint
     where it is positive (the demon's gain) and hatched grey where it is
-    negative. The growth-optimal f* is a star, W's two zero crossings are
-    crosses on the break-even line, and no number is printed on the figure
-    (the hover readout has them).
+    negative. The growth-optimal f* is a star, with no label (the caption says
+    what it marks), W's two zero crossings are crosses on the break-even line,
+    and no number is printed on the figure (the hover readout has them).
 
     Every curve is labelled directly, in ink (the curve carries the colour,
     its label does not), so there is no legend; the figure draws no title,
@@ -942,7 +942,7 @@ def create_arithmetic_vs_geometric_plot(
                                  hovertemplate=f"<b>{name}:</b> %{{y}}<extra></extra>"))
     fig.add_trace(
         go.Scatter(x=[f_star], y=[growth_star], mode="markers",
-                   marker=dict(color=ACCENT, size=13, symbol="star"),
+                   marker=dict(color=ACCENT, size=_STAR_SIZE, symbol="star"),
                    hoverinfo="skip", showlegend=False, zorder=5))
     fig.add_trace(
         go.Scatter(x=zeros, y=[0.0] * len(zeros), mode="markers",
@@ -952,7 +952,8 @@ def create_arithmetic_vs_geometric_plot(
     label_font = dict(size=12, color=TEXT.light)
 
     # ---- Curve labels ---------------------------------------------------------
-    # Placed by _compact_curve_label in both layouts: each label ends at ``at``,
+    # Placed by _compact_curve_label in both layouts (but for W's on the
+    # desktop, which sits over the hump): each label ends at ``at``,
     # its body runs toward ``reach`` (as far as the text reaches at the
     # layout's narrowest width: a 576 px plot for the desktop layout, 309 px
     # for the compact one), and it sits just clear of the curve's highest or
@@ -963,13 +964,15 @@ def create_arithmetic_vs_geometric_plot(
         f, mirage, "mirage growth rate", TEXT.light, at=0.66, reach=0.44, side="above"))
     compact[f"annotations[{i}]"] = _compact_curve_label(
         f, mirage, "mirage growth rate", TEXT.light, at=0.66, reach=0.14, side="above")
-    # W: just right of the hump, above the curve. (In Libre Baskerville, about
-    # 30% wider than Apple's Baskerville, the words reach f = 0.55.)
-    fig.add_annotation(**_compact_curve_label(
-        f, growth, "growth rate", TEXT.light, at=0.40, reach=0.55, side="above"))
+    # W: over its hump, centred on f*, half the star and 3 px above the top of
+    # the curve. There the words have the most room under the mirage growth
+    # rate, and stay left of the ladder.
+    fig.add_annotation(x=f_star, y=growth_star, text="growth rate", xanchor="center",
+                       yanchor="bottom", yshift=_STAR_SIZE / 2 + 3, showarrow=False,
+                       font=label_font)
     # Compact: right of the ladder and of W's second zero crossing, above the
-    # break-even line (there is no room by the hump between the star's label,
-    # the ladder's and the mirage growth rate).
+    # break-even line (by the hump there is no room between the mirage growth
+    # rate and the ladder).
     compact[f"annotations[{i + 1}]"] = _compact_curve_label(
         f, np.maximum(growth, 0.0), "growth rate", TEXT.light, at=0.625, reach=0.92, side="above")
     # The chord falls: right-anchored below it.
@@ -981,34 +984,26 @@ def create_arithmetic_vs_geometric_plot(
     fig.add_annotation(x=1.0, y=bh[-1], text=_W_BH, xanchor="right", yanchor="bottom",
                        yshift=3, showarrow=False, font=label_font)
 
-    # ---- f*: the star's label, up and to the left of it ------------------------
-    # Low and close: on a phone the mirage growth rate passes just above it,
-    # and the ladder's phi_mirage label just to its right.
-    fig.add_annotation(x=f_star, y=growth_star, text=_F_STAR, xanchor="right", yanchor="bottom",
-                       xshift=-7, yshift=2, showarrow=False, font=label_font)
-
     # ---- The ladder: three arrows at one f, from each rung to the next ----------
     # Each arrow runs from the rung subtracted (its tail) up to the one it is
     # subtracted from (its head), so each reads "head minus tail". Its label is
     # to its left, level with the arrow's middle, unless that would bring it
     # within 3 px of a line over the stretch the label covers (``reach``, at the
     # layout's narrowest width): then it moves just far enough along the arrow.
-    # Desktop at f = 0.5625: at 0.55 the "growth rate" label, in Libre
-    # Baskerville at the narrowest desktop plot, ran into the phi_mirage arrow
-    # (at 0.5625 the arrowhead on W is still 4.5 px from the cross at W's zero
-    # crossing there). Compact at 0.53, since at 0.55 the arrowhead on W comes within 0.4 px of
-    # the cross at W's zero crossing (f = 0.589) on a 360 px phone. ``reach``:
-    # how far from the arrow its label can reach (the widest label, at the
-    # layout's narrowest plot, in Libre Baskerville).
+    # Both layouts at f = 0.5, where W (0.0085 nats) is still two-thirds of its
+    # maximum: the phi_demon arrowhead ends visibly on the curve, clear of the
+    # break-even line. (From f = 0.53 on, W is 0.006 nats or less above zero,
+    # and the head can be read as pointing at the line.) ``reach``: how far from
+    # the arrow its label can reach (the widest label, at the layout's
+    # narrowest plot, in Libre Baskerville).
     #
     # Compact: phi_mirage's label is to the right of its arrow. To the left, on
-    # a phone, it sits over W's hump, between the f* label below it and the
-    # mirage growth rate above, with no room for Libre Baskerville's wider
-    # text; to the right is open space, between W falling away and the mirage
-    # growth rate climbing.
+    # a phone, it would sit over W's hump and the star, under the mirage growth
+    # rate, with no room for Libre Baskerville's wider text; to the right is
+    # open space, between W falling away and the mirage growth rate climbing.
     i = len(fig.layout.annotations)
-    for f_ladder, reach, scale, layout in ((0.5625, 0.10, y_scale, None),
-                                           (0.53, 0.23, y_scale_compact, compact)):
+    for f_ladder, reach, scale, layout in ((0.5, 0.10, y_scale, None),
+                                           (0.5, 0.23, y_scale_compact, compact)):
         j = at(f_ladder)
         clear = (_GAP_LABEL_HEIGHT / 2 + 3) / scale      # half the label and 3 px, in nats
         for n, (tail, head, text, below, above, right) in enumerate((
