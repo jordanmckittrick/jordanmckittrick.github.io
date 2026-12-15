@@ -800,6 +800,12 @@ def create_no_loss_probability_plot(
 # loads Libre Baskerville's italic for readers without Apple's Baskerville).
 _F = "<i>f</i>"
 _W_BH = "<i>W</i><sub>bh</sub>"
+# phi is U+03C6, which Apple's Baskerville draws with a straight stroke, as the
+# prose's \phi. U+03D5 (stroked in every font tested) is in neither Apple's
+# Baskerville nor Georgia, nor Libre Baskerville, which has no Greek: it falls
+# back to Times New Roman on a Mac, and to Lucida Grande, a sans-serif, behind
+# Libre Baskerville and Georgia. So other readers get Georgia's (or Noto
+# Serif's) looped U+03C6, TeX's \varphi.
 _PHI_SELECT = "<i>φ</i><sub>select</sub>"
 _PHI_DEMON = "<i>φ</i><sub>demon</sub>"
 _PHI_MIRAGE = "<i>φ</i><sub>mirage</sub>"
@@ -807,6 +813,13 @@ _GAP_LABEL_HEIGHT = 16          # px: a phi label's box at 12 px, subscript incl
 _PHI_SIZE = 14.4                # px: the phi labels in both layouts, 20% over the
                                 # curve labels' 12 (the subscript keeps its 70%)
 _STAR_SIZE = 13                 # px: f*'s star, tip to tip
+# A phi label's xshift from its arrow, on the arrow's left and on its right
+# (phi_mirage, on a phone): the box sits about 1-2 px outside the ink (plotly's
+# padding and the glyphs' side bearings), so the ink is 4-5 px from the
+# arrow's line, measured across, in Apple's Baskerville and in Libre
+# Baskerville (whose phi is Georgia's) alike. Whole px: plotly.js rounds an
+# annotation's position to them.
+_PHI_XSHIFT_LEFT, _PHI_XSHIFT_RIGHT = -3, 2
 # The x-axis title, desktop and compact (on a phone the long one runs past the
 # figure's right edge).
 _X_TITLE = f"{_F}, the fraction of wealth in the risky asset"
@@ -953,10 +966,12 @@ def create_arithmetic_vs_geometric_plot(
     # Compact: there is no room for the words there on a phone (in Libre
     # Baskerville they would cross the phi_select arrow or the chord), nor by
     # the hump, between the mirage growth rate and the ladder. So they start
-    # where W drops below the break-even line, right of the ladder, and sit
-    # just above that line.
+    # just right of the ladder, at f = 0.56, and sit 3 px above W where it
+    # starts down towards the break-even line (0.589), the curve visibly
+    # falling away under the words; below the phi_mirage label, and clear of
+    # the arrows and the star.
     compact[f"annotations[{i + 1}]"] = _compact_curve_label(
-        f, np.maximum(growth, 0.0), "growth rate", TEXT.light, at=0.60, reach=0.96, side="above")
+        f, np.maximum(growth, 0.0), "growth rate", TEXT.light, at=0.56, reach=0.92, side="above")
     # The chord falls: right-anchored below it.
     fig.add_annotation(**_compact_curve_label(
         f, chord, "chord", TEXT.light, at=0.30, reach=0.25, side="below"))
@@ -1004,8 +1019,8 @@ def create_arithmetic_vs_geometric_plot(
                          arrowsize=1, arrowwidth=1.2, arrowcolor=TEXT.light,
                          standoff=0, startstandoff=0, borderpad=0, borderwidth=0)
             label = dict(x=f[j], y=y, text=text, xanchor="left" if right else "right",
-                         yanchor="middle", xshift=7 if right else -7, showarrow=False,
-                         font=phi_font)
+                         yanchor="middle", xshift=_PHI_XSHIFT_RIGHT if right else _PHI_XSHIFT_LEFT,
+                         showarrow=False, font=phi_font)
             if layout is None:
                 fig.add_annotation(**arrow)
                 fig.add_annotation(**label)
