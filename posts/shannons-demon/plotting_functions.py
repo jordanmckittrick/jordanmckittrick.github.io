@@ -356,6 +356,14 @@ def create_wealth_plot(
     # risen to meet them, while the flatter median stays put. The extra 0.03 of
     # the decade-range is worth about one letter-height at 13px on this panel.
     #
+    # A curve can still climb more than its lift under the words, as the optimal
+    # CRP's mean does over the last fifth of the horizon. Its label then ends at
+    # 80% of the horizon instead of starting there ("top left"), over the stretch
+    # before it, where a climbing curve is lower, and is lifted from the highest
+    # point of that stretch. ``i_back`` is how far back the words reach at the
+    # narrowest desktop plot (576 px) in Libre Baskerville, the wider of the
+    # figure's two fonts.
+    #
     # Compact layout: at phone width those labels would run off the right edge,
     # so they are hidden and drawn again as annotations that end at the
     # right-hand end of their curves. The mean is the upper curve in both
@@ -365,16 +373,23 @@ def create_wealth_plot(
     i_label = int(round(0.8 * (len(summary) - 1)))
     x_label = summary.index[i_label]
     span = np.log10(summary["CI Upper"].max()) - np.log10(summary["CI Lower"].min())
+    i_back = int(round(0.55 * (len(summary) - 1)))
     i_reach = int(round(0.45 * (len(summary) - 1)))   # how far back a label reaches at 360 px
     label_traces, compact_labels = [], []
     for label, col_name, color, clearance in (
             ("empirical median", "Median", HERO, 0.08),
             ("empirical mean", "Mean", SECONDARY, 0.11)):
         lift = 10.0 ** (clearance * span)
+        values = summary[col_name].to_numpy()
+        climb = np.log10(values[i_label:].max() / values[i_label])   # decades, under the words
+        if climb < clearance * span:
+            base, textposition = values[i_label], "top right"
+        else:
+            base, textposition = values[i_back:i_label + 1].max(), "top left"
         label_traces.append(len(fig.data))
         fig.add_trace(
-            go.Scatter(x=[x_label], y=[summary[col_name].iloc[i_label] * lift],
-                       mode="text", text=[f"<b>{label}</b>"], textposition="top right",
+            go.Scatter(x=[x_label], y=[base * lift],
+                       mode="text", text=[f"<b>{label}</b>"], textposition=textposition,
                        textfont=dict(size=13, color=color),
                        cliponaxis=False, hoverinfo="skip", showlegend=False),
             row=1, col=1,
@@ -416,9 +431,15 @@ def create_wealth_plot(
     _apply_spikes(fig)
     # Compact layout: shorter, and the labels drawn as annotations (see above).
     # Without a subplot heading the top margin only has to clear the top tick
-    # label.
+    # label. The bottom margin is 56 px, about 10 px more than the x-axis's tick
+    # labels and title need (automargin's 45 px), and the figure 10 px taller, so
+    # the panels keep their heights: the lower panel's rotated title, centred on
+    # a panel shorter than it, reaches below the panel, and in Libre Baskerville
+    # (about 30% wider than Apple's Baskerville) it would run 6 px past the
+    # bottom of the figure.
     compact = {
-        "layout": {"height": 480, "margin.r": _COMPACT_MARGIN_R, "annotations": compact_labels},
+        "layout": {"height": 490, "margin.b": 56, "margin.r": _COMPACT_MARGIN_R,
+                   "annotations": compact_labels},
         "traces": {i: {"visible": False} for i in label_traces},
     }
     if not title:
@@ -890,7 +911,8 @@ def create_arithmetic_vs_geometric_plot(
 
     # Compact layout (a phone): the attributes it changes, filled in as each
     # mark is placed, next to the desktop value it replaces. Labels are placed
-    # for the narrowest plot, 217 px between the axes at 360 px.
+    # for the narrowest plot: at 360 px, 209 px between the axes, or 203 px in
+    # Libre Baskerville, whose wider tick labels push the plot's left edge.
     compact = {}
     fig = go.Figure()
 
@@ -941,9 +963,10 @@ def create_arithmetic_vs_geometric_plot(
         f, mirage, "mirage growth rate", TEXT.light, at=0.66, reach=0.44, side="above"))
     compact[f"annotations[{i}]"] = _compact_curve_label(
         f, mirage, "mirage growth rate", TEXT.light, at=0.66, reach=0.14, side="above")
-    # W: just right of the hump, above the curve.
+    # W: just right of the hump, above the curve. (In Libre Baskerville, about
+    # 30% wider than Apple's Baskerville, the words reach f = 0.55.)
     fig.add_annotation(**_compact_curve_label(
-        f, growth, "growth rate", TEXT.light, at=0.40, reach=0.49, side="above"))
+        f, growth, "growth rate", TEXT.light, at=0.40, reach=0.55, side="above"))
     # Compact: right of the ladder and of W's second zero crossing, above the
     # break-even line (there is no room by the hump between the star's label,
     # the ladder's and the mirage growth rate).
@@ -970,30 +993,39 @@ def create_arithmetic_vs_geometric_plot(
     # to its left, level with the arrow's middle, unless that would bring it
     # within 3 px of a line over the stretch the label covers (``reach``, at the
     # layout's narrowest width): then it moves just far enough along the arrow.
-    # Desktop at f = 0.55; compact at 0.53, since at 0.55 the arrowhead on W
-    # comes within 0.4 px of the cross at W's zero crossing (f = 0.589) on a
-    # 360 px phone. ``reach``: how far left of the arrow its label can reach
-    # (the widest label, at the layout's narrowest plot, with room for a
-    # wider fallback font).
+    # Desktop at f = 0.5625: at 0.55 the "growth rate" label, in Libre
+    # Baskerville at the narrowest desktop plot, ran into the phi_mirage arrow
+    # (at 0.5625 the arrowhead on W is still 4.5 px from the cross at W's zero
+    # crossing there). Compact at 0.53, since at 0.55 the arrowhead on W comes within 0.4 px of
+    # the cross at W's zero crossing (f = 0.589) on a 360 px phone. ``reach``:
+    # how far from the arrow its label can reach (the widest label, at the
+    # layout's narrowest plot, in Libre Baskerville).
+    #
+    # Compact: phi_mirage's label is to the right of its arrow. To the left, on
+    # a phone, it sits over W's hump, between the f* label below it and the
+    # mirage growth rate above, with no room for Libre Baskerville's wider
+    # text; to the right is open space, between W falling away and the mirage
+    # growth rate climbing.
     i = len(fig.layout.annotations)
-    for f_ladder, reach, scale, layout in ((0.55, 0.10, y_scale, None),
-                                           (0.53, 0.21, y_scale_compact, compact)):
+    for f_ladder, reach, scale, layout in ((0.5625, 0.10, y_scale, None),
+                                           (0.53, 0.23, y_scale_compact, compact)):
         j = at(f_ladder)
-        span = (f >= f[j] - reach) & (f <= f[j])
         clear = (_GAP_LABEL_HEIGHT / 2 + 3) / scale      # half the label and 3 px, in nats
-        for n, (tail, head, text, below, above) in enumerate((
-            (chord, bh, _PHI_SELECT, chord, bh),
-            (bh, growth, _PHI_DEMON, bh, np.minimum(growth, 0.0)),
-            (growth, mirage, _PHI_MIRAGE, np.maximum(growth, 0.0), mirage),
+        for n, (tail, head, text, below, above, right) in enumerate((
+            (chord, bh, _PHI_SELECT, chord, bh, False),
+            (bh, growth, _PHI_DEMON, bh, np.minimum(growth, 0.0), False),
+            (growth, mirage, _PHI_MIRAGE, np.maximum(growth, 0.0), mirage, layout is not None),
         )):
+            span = (f >= f[j]) & (f <= f[j] + reach) if right else (f >= f[j] - reach) & (f <= f[j])
             lo, hi = below[span].max() + clear, above[span].min() - clear
             y = float(np.clip(0.5 * (tail[j] + head[j]), lo, hi)) if lo <= hi else 0.5 * (lo + hi)
             arrow = dict(x=f[j], y=head[j], ax=f[j], ay=tail[j], xref="x", yref="y",
                          axref="x", ayref="y", text="", showarrow=True, arrowhead=2,
                          arrowsize=1, arrowwidth=1.2, arrowcolor=TEXT.light,
                          standoff=0, startstandoff=0, borderpad=0, borderwidth=0)
-            label = dict(x=f[j], y=y, text=text, xanchor="right", yanchor="middle",
-                         xshift=-7, showarrow=False, font=label_font)
+            label = dict(x=f[j], y=y, text=text, xanchor="left" if right else "right",
+                         yanchor="middle", xshift=7 if right else -7, showarrow=False,
+                         font=label_font)
             if layout is None:
                 fig.add_annotation(**arrow)
                 fig.add_annotation(**label)
@@ -1021,7 +1053,12 @@ def create_arithmetic_vs_geometric_plot(
         showlegend=False,
     )
     # Compact layout: a little shorter, and narrower margins (the tick labels
-    # and axis titles still fit), for a bigger plot.
+    # and axis titles still fit), for a bigger plot. The x-axis title is centred
+    # on the plot, which the y-axis's tick labels and title push right of the
+    # figure's centre; in Libre Baskerville it would run 9 px past the right
+    # edge of a 360 px phone. So the y-axis title sits 8 px from its tick
+    # labels (plotly.js's default leaves about 16), and the right margin is
+    # 15 px wider: the plot moves 11 px left, and is 8 px narrower.
     compact.update({"height": height_compact, "margin.t": margin_t_compact, "margin.b": margin_b_compact,
-                    "margin.l": 60, "margin.r": _COMPACT_MARGIN_R})
+                    "margin.l": 60, "margin.r": _COMPACT_MARGIN_R + 15, "yaxis.title.standoff": 8})
     return _with_alt(fig, alt, {"layout": compact}, roles=(_GAIN_FILL, _LOSS_FILL, _LOSS_HATCH))

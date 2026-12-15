@@ -892,36 +892,37 @@ which is independent of $f$, a property we will come back to in a moment.
 
 
 ### Information theory and the growth rate
-We have derived a formula for $W(f^*)$. Let's now try to find a formula for $W(f)$ more generally. To do this, notice that there is another probability distribution hiding in plain sight: since $\mathbb{E}_{q}[Y(f)] = r$ for all $f$, if we simply divide by $r,$ we see that we have derived a new probability distribution $m_f = \left(m_h(f), m_t(f) \right)$ that depends on $f$:
+We have derived a formula for $W(f^*)$ in terms of a KL divergence. Let's now see if we can do this for $W(f)$ as well, for a general $f \neq f^*$. To do this, we search for an expression for $W(f^*) - W(f)$ in terms of a KL divergence. We are aided by @eq-derivation_of_optimal_growth_rate_in_terms_of_edge, from which we see that 
+$$
+Y_i(f^*) = r \frac{p_i}{q_i},
+$$ {#eq-the_optimal_payoff_equals_r_times_p_over_q}
+where $i \in \lbrace h, t \rbrace.$ It follows that
 $$
 \begin{aligned}
-m_h(f) &= \frac{q_h Y_h(f)}{r}, \quad m_t(f) = \frac{q_t Y_t(f)}{r}.
+W(f^*) - W(f) &= \mathbb{E} \left[\ln \frac{Y(f^*)}{Y(f)} \right] \\
+&= \mathbb{E} \left[\ln \frac{r p}{q Y(f)} \right] \\
+&= \mathbb{E} \left[\ln \frac{p}{m(f)} \right] \\
+&= D\!\left(p \,\|\, m(f)\right), \\
 \end{aligned}
+$$ {#eq-growth_shortfall_as_a_KL_divergence}
+where $m(f) := (m_h(f), m_t(f))$ is just $q$ after tilting by the payoff $Y(f):$ 
 $$
-Observe that $m_f$ is just a tilted version of the risk-neutral distribution $q$ by the discounted portfolio gross returns $Y(f)$, and that it is indeed a probability distribution since $m_h(f) + m_t(f) = 1$, and both terms are non-negative. In addition, notice that $Y_h(f^*) = r \frac{p_h}{q_h},$ which follows from @eq-derivation_of_optimal_growth_rate_in_terms_of_edge; hence, $m_{f^*} = p.$
-
-We can now derive the key result of this post:
+m_i(f) = \frac{q_i Y_i(f)}{\mathbb{E}_q[Y(f)]} = \frac{q_i Y_i(f)}{r}.
+$$ {#eq-m_is_just_a_tilted_q}
+Because $D\!\left(p \,\|\, m(f)\right)$ is the amount by which the growth rate decreases due to using a sub-optimal portfolio, I call it the _growth shortfall_. From @eq-optimal_growth_rate and @eq-growth_shortfall_as_a_KL_divergence, we have deduced
 $$
-\begin{aligned}
-W(f) &= p_h \ln Y_h(f) + p_t \ln Y_t(f) \\
-&= p_h \ln \left(\frac{q_h Y_h(f)}{r} \frac{r}{q_h} \right) + p_t \ln \left(\frac{q_t Y_t(f)}{r} \frac{r}{q_t} \right) \\
-&= \ln r + p_h \ln \left(\frac{m_h(f)}{q_h} \right) + p_t \ln \left(\frac{m_t(f)}{q_t} \right), \\
-\end{aligned}
-$$
-or
-$$
-\boxed{\,W(f) = \ln r + D\!\left(p \,\|\, q\right) - D\!\left(p \,\|\, m_f\right)  \,}.
+\boxed{\,W(f) = \ln r + D\!\left(p \,\|\, q\right) - D\!\left(p \,\|\, m(f)\right)  \,}.
 $$ {#eq-growth_rate_as_a_difference_between_two_KL_divergences}
 @eq-growth_rate_as_a_difference_between_two_KL_divergences appears already in a different form in Section 6.1 of @cover2006elements, where the authors required $G$ to be a diagonal matrix.
 
-From this result, we see that the excess growth rate, $W(f) - \ln r$, is a purely information-theoretic quantity, as it is the difference of two KL divergences. The first KL divergence is the edge, which is independent of $f$ and which determines an upper bound on the excess growth rate. I call the second term, $D(p \| m_f),$ the _growth shortfall_ since $D(p \| m_f) = W(f^*) - W(f) \geq 0.$  The growth shortfall is a penalty to our growth rate that results from choosing a sub-optimal portfolio. In words, we have
+From this result, we see that the excess growth rate, $W(f) - \ln r$, is a purely information-theoretic quantity, as it is the difference of two KL divergences. The first KL divergence is the edge, which is independent of $f$ and which determines an upper bound on the excess growth rate. By contrast, the growth shortfall does depend on $f.$ In words, we have
 $$
 \text{excess growth rate } = \text{ edge } - \text{ growth shortfall}.
 $$
-The upper bound, i.e. the edge, can always be achieved for the unconstrained investor by choosing $f = f^*$. For the unleveraged, long-only investor, the maximum is achieved by choosing $f$ so as to minimize $D(p \| m_f),$ subject to the constraint $0 \leq f \leq 1$. For this investor, it is possible to guarantee that the wealth of a constant rebalanced portfolio of lemons grows exponentially fast asymptotically, provided that
+The upper bound can always be achieved for the unconstrained investor by choosing $f = f^*$, since $m(f^*) = p,$ which follows from @eq-m_is_just_a_tilted_q and @eq-the_optimal_payoff_equals_r_times_p_over_q. For the unleveraged, long-only investor, the maximum is achieved by choosing $f$ so as to minimize $D\!\left(p \,\|\, m(f)\right),$ subject to the constraint $0 \leq f \leq 1$. For this investor, it is possible to guarantee that the wealth of a portfolio of lemons grows exponentially fast asymptotically, provided that
 $$
 \begin{aligned}
-\inf_{f \in [0,1]} D(p \,\|\, m_f) < \ln r + D(p \,\|\, q).
+\inf_{f \in [0,1]} D(p \,\|\, m(f)) < \ln r + D(p \,\|\, q).
 \end{aligned}
 $$
 
